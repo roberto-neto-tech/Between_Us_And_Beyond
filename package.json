@@ -1,0 +1,17 @@
+{
+  "name": "nosso-caminho",
+  "version": "1.0.0",
+  "private": true,
+  "description": "App Nosso Caminho — as histórias e recordações do Roberto e da Marina",
+  "type": "module",
+  "scripts": {
+    "check": "node test/check.mjs",
+    "build:test": "node test/build.mjs",
+    "build:test:novo": "node test/build.mjs --novo",
+    "shots": "node test/shots.mjs",
+    "test": "npm run check && npm run build:test && npm run shots"
+  },
+  "devDependencies": {
+    "playwright": "^1.48.0"
+  }
+}

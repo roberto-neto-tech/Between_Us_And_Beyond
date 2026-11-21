@@ -1,0 +1,223 @@
+{
+  "comida": 0,
+  "corIcone": "ambar",
+  "fim": "2026-10-03",
+  "icone": "🐚",
+  "inicio": "2026-09-25",
+  "mochila": "Caminho de Santiago 2026",
+  "nome": "Caminho de Santiago",
+  "notas": "## Dicas mais importantes\n- Reserva — No Caminho Português, sobretudo da primeira vez, reservar os albergues dos primeiros 3 dias. Dá paz de espírito e permite encontrar o ritmo sem pressa de procurar alojamento\n- Mochila — Em Portugal e na Galiza existe transporte de mochilas entre etapas por uma pequena taxa (5–7 €). Usar nos dias mais longos se for preciso\n- Horário — Começar a caminhar cedo, por volta das 7h–8h, para terminar antes das 14h–15h. Evita o sol mais forte e garante lugar nos albergues\n\n## Cuidados principais\n- Bolhas — A causa número 1 de desistência. Cobrir os pontos de atrito (calcanhares, dedos) com vaselina antes de começar. Ao mínimo desconforto, parar e tratar logo, sem esperar pelo almoço\n- Ritmo — Não começar a correr. O corpo precisa de 3 a 4 dias para se \"calibrar\". Manter um ritmo lento e constante\n- Hidratação — Beber mesmo sem sede. O calor pode apanhar de surpresa nas horas de sol mais intenso\n\n## O Caminho em maio\n- Clima — Temperaturas amenas, 15–22 °C em média, ideais para caminhar\n- Paisagem — A primavera no auge, com campos floridos e vegetação exuberante\n- Alojamento — A maioria dos albergues já está aberta e ainda há poucos peregrinos, o que facilita encontrar lugar\n\n## Apps para o Caminho\n- Camino Ninja — Mapa offline, estimativa de tempo, albergues atualizados e planeamento diário. Gratuita e sem anúncios\n- Gronze Maps — Rotas, perfis de elevação, distâncias e lista completa de albergues com contactos, preços e fotos\n- Buen Camino — Mapas da rota principal e variantes, planeador de etapas, alertas em tempo real e navegação GPS. Fácil para iniciantes\n- Wise Pilgrim — Guia pormenorizado das etapas, fotos e avisos recentes, todas as alternativas do Caminho\n- Maps.me — Não é específica do Caminho, mas é excelente para navegação offline\n\n> Recomendação final: usar Camino Ninja + Maps.me para segurança e orientação.",
+  "outros": 0,
+  "percurso": "Caminho Português Central · Valença → Santiago",
+  "preparacao": "## Preparação física\n- 6–8 semanas antes — Caminhadas de 8–12 km, 3 vezes por semana\n- Fins de semana — Uma caminhada longa de 15–20 km. Idealmente treinar até um \"longão\" de 20–22 km com a mochila perto do peso real (6–8 kg), para simular as etapas mais longas\n- Mochila — Praticar com a mochila real, com 5–7 kg, para habituar o corpo\n- Calçado — Alternar o calçado nas caminhadas para perceber qual funciona melhor\n- Força — Treino leve de pernas e costas: agachamentos, pranchas, alongamentos\n\n> Conseguir caminhar confortavelmente 15–18 km em terreno misto (cidade e terra batida) dois dias seguidos ao fim de semana é um bom sinal de que se aguentam as etapas fáceis e moderadas.\n\n## Preparação mental\n- Ritmo — O Caminho é gestão de ritmo, não competição\n- Corpo — Adaptar a caminhada ao corpo e ouvir os sinais de cansaço\n- Aceitar — Chove, aparecem bolhas, há etapas mais duras. Tudo faz parte\n\n## Preparação logística\n- Alojamento — Reservar os albergues das primeiras 2–3 noites\n- Rota — Escolher o percurso (ver Rotas)\n- Credencial — Fazer a credencial do peregrino na Casa do Peregrino ou na Sé do Porto",
+  "rotas": [
+    {
+      "etapas": [
+        {
+          "de": "Porto (Sé)",
+          "dia": 1,
+          "km": 24,
+          "nota": "Aclimatação. Início cénico pela Foz do Douro e passadiços de madeira à beira-mar.",
+          "para": "Labruge",
+          "troco": "Costa"
+        },
+        {
+          "de": "Labruge",
+          "dia": 2,
+          "km": 13,
+          "nota": "Dia Curto de Recuperação: Essencial para cuidar dos pés, tratar bolhas e adaptar o corpo.",
+          "para": "Póvoa de Varzim",
+          "troco": "Costa"
+        },
+        {
+          "de": "Póvoa de Varzim",
+          "dia": 3,
+          "km": 20,
+          "nota": "Caminhada agradável e plana, maioritariamente junto ao oceano.",
+          "para": "Esposende",
+          "troco": "Costa"
+        },
+        {
+          "de": "Esposende",
+          "dia": 4,
+          "km": 23,
+          "nota": "Travessia da foz do Rio Cávado. Chegada a Viana, cidade linda para explorar.",
+          "para": "Viana do Castelo",
+          "troco": "Costa"
+        },
+        {
+          "de": "Viana do Castelo",
+          "dia": 5,
+          "km": 28,
+          "nota": "Etapa mais longa. Opções de caminho: costeiro (mais bonito, mas mais duro) ou interior.",
+          "para": "Caminha",
+          "troco": "Costa"
+        },
+        {
+          "de": "Caminha",
+          "dia": 6,
+          "km": 30,
+          "nota": "Dia Longo: Segue pelo interior. Cruza o Rio Minho em Valença para entrar em Espanha.",
+          "para": "Valença do Minho",
+          "troco": "Costa"
+        },
+        {
+          "de": "Valença",
+          "dia": 7,
+          "km": 19,
+          "nota": "Início em Tui (Espanha). Caminho Central, terreno mais interior e urbano.",
+          "para": "O Porriño (ES)",
+          "troco": "Central"
+        },
+        {
+          "de": "O Porriño",
+          "dia": 8,
+          "km": 15,
+          "nota": "Dia Curto de Transição: Redondela é o ponto onde o Caminho da Costa se junta ao Caminho Central.",
+          "para": "Redondela",
+          "troco": "Central"
+        },
+        {
+          "de": "Redondela",
+          "dia": 9,
+          "km": 20,
+          "nota": "Etapa muito bonita. Vistas da Ria de Vigo e passagem pela Ponte de Pontesampaio.",
+          "para": "Pontevedra",
+          "troco": "Central"
+        },
+        {
+          "de": "Pontevedra",
+          "dia": 10,
+          "km": 22,
+          "nota": "Caminho rural e arborizado. Caldas é famosa pelas águas termais.",
+          "para": "Caldas de Reis",
+          "troco": "Central"
+        },
+        {
+          "de": "Caldas de Reis",
+          "dia": 11,
+          "km": 19,
+          "nota": "Chegada a Padrón, onde a lenda diz ter chegado a barca com o corpo de Santiago.",
+          "para": "Padrón",
+          "troco": "Central"
+        },
+        {
+          "de": "Padrón",
+          "dia": 12,
+          "km": 25,
+          "nota": "Dia da Chegada: Última etapa até à Catedral de Santiago.",
+          "para": "Santiago de Compostela",
+          "troco": "Central"
+        }
+      ],
+      "nome": "Opção A — Costa até Valença, depois Central",
+      "resumo": "Porto → Labruge → Póvoa → Esposende → Viana → Caminha → Valença → Santiago",
+      "total": 258
+    },
+    {
+      "etapas": [
+        {
+          "de": "Porto (Sé)",
+          "dia": 1,
+          "km": 27,
+          "nota": "Início fácil e plano. Lindo ao longo da costa.",
+          "para": "Vila do Conde",
+          "troco": "Costa"
+        },
+        {
+          "de": "Vila do Conde",
+          "dia": 2,
+          "km": 23,
+          "nota": "Passo por Apúlia e dunas. Muito agradável.",
+          "para": "Esposende",
+          "troco": "Costa"
+        },
+        {
+          "de": "Esposende",
+          "dia": 3,
+          "km": 24,
+          "nota": "Travessia do Rio Lima por ponte metálica, chegada fantástica a Viana.",
+          "para": "Viana do Castelo",
+          "troco": "Costa"
+        },
+        {
+          "de": "Viana do Castelo",
+          "dia": 4,
+          "km": 28,
+          "nota": "Uma das etapas mais bonitas, sempre junto ao mar. Em Caminha aproveite para descansar e preparar travessia para Espanha.",
+          "para": "Caminha",
+          "troco": "Costa"
+        },
+        {
+          "de": "Caminha",
+          "dia": 5,
+          "km": 3,
+          "nota": "Travessia de barco pelo Minho → A Guarda. Depois pode subir ao Monte Santa Tegra se tiver energia (vista única). Dia leve para poupar forças.",
+          "para": "A Guarda (Espanha)",
+          "troco": "Costa"
+        },
+        {
+          "de": "A Guarda → Oia",
+          "dia": 6,
+          "km": 25,
+          "nota": "Paisagens oceânicas, mosteiro de Oia e Baiona com bom ambiente.",
+          "para": "Baiona",
+          "troco": "Central"
+        },
+        {
+          "de": "Baiona",
+          "dia": 7,
+          "km": 23,
+          "nota": "Percurso hurbano e costeiro. Vigo tem excelentes serviços.",
+          "para": "Vigo",
+          "troco": "Central"
+        },
+        {
+          "de": "Vigo",
+          "dia": 8,
+          "km": 16,
+          "nota": "Etapa curta, mas com subidas. Em Redondela junta-se ao Caminho Central.",
+          "para": "Redondela",
+          "troco": "Central"
+        },
+        {
+          "de": "Redondela",
+          "dia": 9,
+          "km": 20,
+          "nota": "Clássica etapa por Pontesampaio, aldeias e bosques.",
+          "para": "Pontevedra",
+          "troco": "Central"
+        },
+        {
+          "de": "Pontevedra",
+          "dia": 10,
+          "km": 23,
+          "nota": "Muito verde, percurso fluido e agradável.",
+          "para": "Caldas de Reis",
+          "troco": "Central"
+        },
+        {
+          "de": "Caldas de Reis",
+          "dia": 11,
+          "km": 19,
+          "nota": "Conhecida pelas águas termais e história jacobeia.",
+          "para": "Padrón",
+          "troco": "Central"
+        },
+        {
+          "de": "Padrón",
+          "dia": 12,
+          "km": 24,
+          "nota": "Chegada triunfal. Ir cedo para assistir à missa do peregrino (se desejar).",
+          "para": "Santiago de Compostela",
+          "troco": "Central"
+        }
+      ],
+      "nome": "Opção B — Costa por A Guarda e Baiona",
+      "resumo": "Porto → Vila do Conde → Esposende → Viana → Caminha → A Guarda → Baiona → Vigo → Santiago",
+      "total": 255
+    }
+  ],
+  "updatedAt": "2026-11-04T10:00:00",
+  "usarFoto": false
+}

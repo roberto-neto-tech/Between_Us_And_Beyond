@@ -1,0 +1,403 @@
+{
+ "db": {
+  "diario": [
+   {
+    "id": "2026-11-01",
+    "date": "2026-11-01",
+    "roberto": "Exemplo: adorei o teu riso ao pequeno-almoço.",
+    "marina": "Exemplo: gostei de passear contigo à beira-mar.",
+    "updatedAt": "2026-11-01T10:00:00"
+   },
+   {
+    "id": "2026-10-31",
+    "date": "2026-10-31",
+    "roberto": "Exemplo: a forma como cantas no carro.",
+    "marina": "",
+    "updatedAt": "2026-11-01T10:00:00"
+   },
+   {
+    "id": "2026-10-30",
+    "date": "2026-10-30",
+    "roberto": "",
+    "marina": "Exemplo: o café que me trouxeste.",
+    "updatedAt": "2026-11-01T10:00:00"
+   }
+  ],
+  "caminhos": [
+   {
+    "id": "caminho-teste",
+    "nome": "Caminho de Exemplo",
+    "percurso": "Ponto A → Ponto B",
+    "inicio": "2027-05-10",
+    "fim": "2027-05-12",
+    "icone": "🥾",
+    "corIcone": "menta",
+    "usarFoto": false,
+    "mochila": "Viagem de exemplo",
+    "preparacao": "## Treino\n- Semana 1 — Caminhar 8 km\n> Dica de exemplo.",
+    "notas": "",
+    "comida": 20,
+    "outros": 0,
+    "updatedAt": "2026-11-01T10:00:00"
+   }
+  ],
+  "caminho": [
+   {
+    "id": "d1",
+    "viagem": "caminho-teste",
+    "ordem": 1,
+    "dia": "Dia 1",
+    "data": "2027-05-10",
+    "rota": "A → Meio",
+    "km": 18,
+    "palavra": "Começar",
+    "frase": "“Frase de exemplo.”",
+    "estadia": "Albergue Exemplo",
+    "pequenoAlmoco": "Sim",
+    "custo": 30,
+    "detalhe": "## Ao longo do dia\n- 08:00 — Sair cedo\n- ~9 km — Café",
+    "memoria": "",
+    "fotos": [
+     "93d7cd6ce8ca79f85dcee05872e8059d"
+    ],
+    "updatedAt": "2026-11-01T10:00:00"
+   },
+   {
+    "id": "d2",
+    "viagem": "caminho-teste",
+    "ordem": 2,
+    "dia": "Dia 2",
+    "data": "2027-05-11",
+    "rota": "Meio → B",
+    "km": 21,
+    "palavra": "Chegar",
+    "frase": "",
+    "estadia": "Hotel Exemplo",
+    "pequenoAlmoco": "Não",
+    "custo": 55,
+    "detalhe": "",
+    "memoria": "Memória de exemplo.",
+    "fotos": [],
+    "updatedAt": "2026-11-01T10:00:00"
+   }
+  ],
+  "momentos": [
+   {
+    "id": "mo1",
+    "titulo": "Jantar de exemplo",
+    "categoria": "Restaurante",
+    "data": "2026-10-20",
+    "local": "Lisboa",
+    "pais": "Portugal",
+    "companhia": "",
+    "texto": "Texto de exemplo.",
+    "mapa": "",
+    "fotos": [
+     "a8a63b4d63a08aed720d0f5f249e07d9",
+     "fe5067706fde605fcc635835a1e52fc8"
+    ],
+    "autor": "roberto",
+    "updatedAt": "2026-11-01T10:00:00"
+   }
+  ],
+  "fotos": [
+   {
+    "id": "8e20420342b829f723c8ff0f03398299",
+    "asset": "8e20420342b829f723c8ff0f03398299",
+    "original": "8e20420342b829f723c8ff0f03398299",
+    "album": "Álbum de exemplo",
+    "criado": "2026-11-01T10:00:00",
+    "quem": "roberto"
+   },
+   {
+    "id": "a8a63b4d63a08aed720d0f5f249e07d9",
+    "asset": "a8a63b4d63a08aed720d0f5f249e07d9",
+    "original": "a8a63b4d63a08aed720d0f5f249e07d9",
+    "album": "Álbum de exemplo",
+    "criado": "2026-11-01T10:00:00",
+    "quem": "marina"
+   }
+  ],
+  "config": [
+   {
+    "id": "inicio",
+    "album": "",
+    "incluirOutras": true,
+    "updatedAt": "2026-11-01T10:00:00"
+   }
+  ],
+  "musicas": [
+   {
+    "id": "mu1",
+    "link": "https://open.spotify.com/track/exemplo",
+    "plataforma": "spotify",
+    "titulo": "Música de exemplo",
+    "artista": "Artista",
+    "nota": "Nota de exemplo",
+    "quem": "roberto",
+    "data": "2026-11-01",
+    "criado": "2026-11-01T10:00:00"
+   },
+   {
+    "id": "mu2",
+    "link": "https://music.youtube.com/watch?v=exemplo",
+    "plataforma": "youtube",
+    "titulo": "Outra música",
+    "artista": "Banda",
+    "capa": "93d7cd6ce8ca79f85dcee05872e8059d",
+    "quem": "marina",
+    "data": "2026-11-02",
+    "criado": "2026-11-02T10:00:00"
+   }
+  ],
+  "cartas": [
+   {
+    "id": "ca1",
+    "x": 40,
+    "y": 40,
+    "w": 360,
+    "h": 240,
+    "z": 1,
+    "cor": "rosa",
+    "canto": "arredondado",
+    "fonte": "m",
+    "morse": false,
+    "de": "marina",
+    "data": "2026-10-01",
+    "texto": "Carta de exemplo.\nCom duas linhas."
+   },
+   {
+    "id": "ca2",
+    "x": 440,
+    "y": 80,
+    "w": 300,
+    "h": 200,
+    "z": 2,
+    "cor": "noite",
+    "canto": "bolha",
+    "fonte": "m",
+    "morse": false,
+    "de": "roberto",
+    "data": "2026-10-05",
+    "texto": "Outra carta de exemplo."
+   },
+   {
+    "id": "ca3",
+    "x": 120,
+    "y": 340,
+    "w": 320,
+    "h": 180,
+    "z": 3,
+    "cor": "grafite",
+    "canto": "recortado",
+    "fonte": "g",
+    "morse": true,
+    "de": "marina",
+    "data": "2026-10-09",
+    "texto": ".--. .- .-. .- / - ."
+   }
+  ],
+  "notasGrupos": [
+   {
+    "id": "ideias",
+    "nome": "Ideias",
+    "cor": "amarelo",
+    "ordem": 1
+   },
+   {
+    "id": "para-fazer",
+    "nome": "Para fazer",
+    "cor": "azul",
+    "ordem": 2
+   },
+   {
+    "id": "presentes",
+    "nome": "Presentes",
+    "cor": "rosa",
+    "ordem": 3
+   }
+  ],
+  "notas": [
+   {
+    "id": "n1",
+    "texto": "Nota de exemplo",
+    "grupo": "para-fazer",
+    "feito": false,
+    "x": 30,
+    "y": 30,
+    "w": 220,
+    "h": 180,
+    "z": 1,
+    "autor": "roberto"
+   },
+   {
+    "id": "n2",
+    "texto": "Ideia de exemplo",
+    "grupo": "ideias",
+    "feito": true,
+    "x": 280,
+    "y": 50,
+    "w": 220,
+    "h": 170,
+    "z": 2,
+    "autor": "marina"
+   },
+   {
+    "id": "n3",
+    "texto": "Surpresa de exemplo",
+    "grupo": "presentes",
+    "x": 60,
+    "y": 260,
+    "w": 230,
+    "h": 180,
+    "z": 3,
+    "surpresa": true,
+    "de": "marina",
+    "vista": false,
+    "autor": "marina"
+   }
+  ],
+  "data/users/{uid}": [
+   {
+    "id": "perfil",
+    "eu": "roberto"
+   }
+  ],
+  "data/users/{uid}/privado/notas": [
+   {
+    "id": "p1",
+    "texto": "Nota privada de exemplo",
+    "grupo": "ideias",
+    "x": 320,
+    "y": 280,
+    "w": 220,
+    "h": 170,
+    "z": 4,
+    "autor": "roberto"
+   }
+  ],
+  "mochila": [
+   {
+    "id": "m1",
+    "viagem": "Viagem de exemplo",
+    "ordem": 1,
+    "nome": "Sapatilhas",
+    "categoria": "Roupa e calçado",
+    "nota": "",
+    "preco": 80,
+    "estado": "mochila"
+   },
+   {
+    "id": "m2",
+    "viagem": "Viagem de exemplo",
+    "ordem": 2,
+    "nome": "Meias",
+    "categoria": "Roupa e calçado",
+    "nota": "",
+    "preco": 0,
+    "estado": "separado"
+   },
+   {
+    "id": "m3",
+    "viagem": "Viagem de exemplo",
+    "ordem": 3,
+    "nome": "Protetor solar",
+    "categoria": "Higiene",
+    "nota": "",
+    "preco": 9.5,
+    "estado": "falta"
+   },
+   {
+    "id": "m4",
+    "viagem": "Viagem de exemplo",
+    "ordem": 4,
+    "nome": "Pensos",
+    "categoria": "Saúde e farmácia",
+    "nota": "",
+    "preco": 4,
+    "estado": "falta"
+   },
+   {
+    "id": "m5",
+    "viagem": "Viagem de exemplo",
+    "ordem": 5,
+    "nome": "Credencial",
+    "categoria": "Documentos e dinheiro",
+    "nota": "",
+    "preco": 2,
+    "estado": "mochila"
+   },
+   {
+    "id": "m6",
+    "viagem": "Viagem de exemplo",
+    "ordem": 6,
+    "nome": "Garrafa",
+    "categoria": "Equipamento",
+    "nota": "",
+    "preco": 15,
+    "estado": "separado"
+   }
+  ],
+  "objetivos": [
+   {
+    "id": "o1",
+    "texto": "Objetivo de exemplo",
+    "ano": 2027,
+    "quem": "roberto",
+    "feito": false,
+    "dataConclusao": "",
+    "obs": "",
+    "criado": "2026-11-01T10:00:00"
+   },
+   {
+    "id": "o2",
+    "texto": "Objetivo cumprido",
+    "ano": 2027,
+    "quem": "roberto",
+    "feito": true,
+    "dataConclusao": "2027-02-01",
+    "obs": "Observação",
+    "criado": "2026-11-01T10:00:00"
+   },
+   {
+    "id": "o3",
+    "texto": "Objetivo da Marina",
+    "ano": 2027,
+    "quem": "marina",
+    "feito": false,
+    "dataConclusao": "",
+    "obs": "",
+    "criado": "2026-11-01T10:00:00"
+   }
+  ],
+  "perguntas": [
+   {
+    "id": "p01",
+    "grupo": "Proust",
+    "secao": "",
+    "ordem": 1,
+    "q": "Pergunta de exemplo?",
+    "marina": "Resposta exemplo",
+    "roberto": ""
+   },
+   {
+    "id": "p02",
+    "grupo": "Proust",
+    "secao": "",
+    "ordem": 2,
+    "q": "Outra pergunta?",
+    "marina": "",
+    "roberto": "Resposta"
+   },
+   {
+    "id": "r01",
+    "grupo": "Romântico",
+    "secao": "Secção exemplo",
+    "ordem": 1,
+    "q": "Pergunta romântica?",
+    "marina": "",
+    "roberto": ""
+   }
+  ]
+ }
+}

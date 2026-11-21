@@ -1,0 +1,6 @@
+node_modules/
+test/out/
+importacao/
+*.xlsx
+__pycache__/
+.DS_Store
