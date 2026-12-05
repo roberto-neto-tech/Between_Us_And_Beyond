@@ -29,7 +29,7 @@ Couply, e é isto que entra na primeira versão pública. O resto da especifica�
 Notas privadas, músicas, objetivos/lista de desejos, decks temáticos de perguntas além da
 pergunta do dia, mensagens rápidas ("a pensar em ti").
 
-## Decisões em aberto
+## Decisões tomadas
 
-- Pergunta do dia: igual para todos os casais ou sequência própria de cada casal? O que acontece
-  quando acabarem as perguntas do questionário de Proust (são cerca de 35)?
+- **Pergunta do dia:** começa pelas ~35 perguntas do questionário de Proust e continua com um
+  banco de perguntas próprio da app (centenas, no mesmo espírito), para nunca acabar.
