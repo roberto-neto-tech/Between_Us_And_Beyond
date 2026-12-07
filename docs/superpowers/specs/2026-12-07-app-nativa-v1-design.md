@@ -2,6 +2,21 @@
 
 Data: 07/12/2026 · Marina e Roberto · Estado: **validado pela Marina e pelo Roberto**
 
+### Alterações depois da validação (07/12/2026)
+- **Nome do projeto e da app:** *Between Us and Beyond* / *Entre Nós e Mais Além*; nome do espaço
+  escolhido de uma lista ou personalizado (5.11).
+- **Visual:** 3 direções desenhadas a partir do que as apps mais descarregadas têm em comum (fundo
+  neutro, uma cor de destaque, títulos grandes, cartões suaves, grelha de 8) — ver anexo.
+- **Temas (5.12):** as 3 direções ficam como temas prontos (Linho & Coral por defeito, Lilás ao
+  Anoitecer, Sálvia & Pêssego), claro/escuro/automático, e temas personalizados criados por cada um.
+- **Letra:** Plus Jakarta Sans em toda a app; Caveat (manuscrita) nos textos do diário.
+- **Botões no Linho & Coral:** coral das maquetas com letra escura (opção 2), para se ler bem e não
+  se confundir com o vermelho de "Apagar".
+- **Regras de pormenor:** ícones sempre desenhados e centrados pela caixa (nunca letras como "+"),
+  ação principal no cabeçalho (nunca um botão por cima do conteúdo), nada cortado, alvos de toque
+  ≥ 44 pt, contraste mínimo 4,5. Cada ecrã só é aceite depois de passar a verificação automática
+  (`npm run visual`: 3 temas × claro/escuro × 2 tamanhos de iPhone) e uma revisão de design.
+
 ## Autoria
 
 - **A ideia da app é da Marina e do Roberto**, e estão a fazê-la juntos.
