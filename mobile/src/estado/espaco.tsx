@@ -27,8 +27,12 @@ export function EspacoProvider({ children }: { children: ReactNode }) {
 
   const recarregar = useCallback(async () => {
     const n = ++pedido.current;
-    const fim = (dados: Dados, erro: unknown = null) => {
-      if (n === pedido.current) setEstado({ para: userId, dados, erro });
+    const fim = (dados: Dados) => {
+      if (n === pedido.current) setEstado({ para: userId, dados, erro: null });
+    };
+    // Um recarregar que falha não apaga o que já se sabia desta sessão: só marca o erro.
+    const falhou = (erro: unknown) => {
+      if (n === pedido.current) setEstado((a) => ({ para: userId, dados: a.para === userId ? a.dados : VAZIO, erro }));
     };
     if (!userId) return fim(VAZIO);
     try {
@@ -36,7 +40,7 @@ export function EspacoProvider({ children }: { children: ReactNode }) {
       if (r) return fim({ espaco: r.espaco, eu: r.eu, par: r.par });
       fim({ espaco: null, eu: await api.meuPerfil(), par: null });
     } catch (e) {
-      fim(VAZIO, e);
+      falhou(e);
     }
   }, [userId]);
 

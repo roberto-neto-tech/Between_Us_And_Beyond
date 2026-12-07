@@ -19,17 +19,23 @@ export function Heroi({ titulo, subtitulo }: { titulo: string; subtitulo: string
 export function ErroGeral({ texto }: { texto?: string | null }) {
   const { c, d } = useTema();
   if (!texto) return null;
+  // Invólucro a toda a largura (margens de 16 do ecrã); o texto fica numa coluna estreita ao centro.
   return (
-    <Text accessibilityLiveRegion="polite" style={{ ...d.tipo.erro, color: c.perigo, textAlign: 'center', maxWidth: d.largura.texto, alignSelf: 'center' }}>
-      {texto}
-    </Text>
+    <View>
+      <Text
+        accessibilityLiveRegion="polite"
+        style={{ ...d.tipo.ajuda, color: c.perigo, textAlign: 'center', maxWidth: d.largura.texto, alignSelf: 'center' }}
+      >
+        {texto}
+      </Text>
+    </View>
   );
 }
 
 /** Linha fina com texto ao meio ("ou com o email"). */
 export function Divisor({ texto }: { texto: string }) {
   const { c, d } = useTema();
-  const linha = { flex: 1, height: 1, backgroundColor: c.linha };
+  const linha = { flex: 1, height: 1, backgroundColor: c.linhaForte };
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: d.esp.m }}>
       <View style={linha} />

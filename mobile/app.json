@@ -8,7 +8,14 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.betweenusandbeyond.app"
+      "bundleIdentifier": "com.betweenusandbeyond.app",
+      "usesAppleSignIn": true,
+      "infoPlist": {
+        "CFBundleDevelopmentRegion": "pt-PT",
+        "CFBundleLocalizations": [
+          "pt-PT"
+        ]
+      }
     },
     "android": {
       "adaptiveIcon": {

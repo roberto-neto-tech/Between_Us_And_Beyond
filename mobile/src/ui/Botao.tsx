@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { ajustarParaContraste, useTema } from '../tema';
 import { fundoAcao, pontos135 } from './cores';
+import { useFocoVisivel } from './foco';
 import { Icone, type NomeIcone } from './Icone';
 import { LogoGoogle } from './LogoGoogle';
 
@@ -33,6 +34,7 @@ export function Botao({ titulo, aoPremir, variante = 'primario', aCarregar = fal
   const inativo = desativado || aCarregar;
   const [tam, setTam] = useState({ w: 0, h: 0 });
   const pontos = pontos135(tam.w, tam.h);
+  const foco = useFocoVisivel();
 
   return (
     <Pressable
@@ -42,6 +44,8 @@ export function Botao({ titulo, aoPremir, variante = 'primario', aCarregar = fal
       disabled={inativo}
       onPress={aoPremir}
       testID={testID}
+      {...foco.props}
+      style={[{ borderRadius: raio.botao }, foco.anel]}
     >
       {({ pressed }) => (
         <View

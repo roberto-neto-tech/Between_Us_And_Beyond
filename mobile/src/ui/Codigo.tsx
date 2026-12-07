@@ -24,7 +24,7 @@ export function Codigo({ codigo, testID }: Props) {
             height: alt.campoCodigo,
             borderRadius: raio.botao,
             borderWidth: 1,
-            borderColor: c.linha,
+            borderColor: c.linhaForte,
             backgroundColor: c.cartao,
             alignItems: 'center',
             justifyContent: 'center',

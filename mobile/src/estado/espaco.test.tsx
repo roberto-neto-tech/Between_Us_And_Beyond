@@ -1,4 +1,5 @@
 import { act, render, screen } from '@testing-library/react-native';
+import { useEffect } from 'react';
 import { Text } from 'react-native';
 import { EspacoProvider, useEspaco } from './espaco';
 import { SessaoProvider, useSessao } from './sessao';
@@ -17,9 +18,13 @@ jest.mock('../api', () => ({
 }));
 const { api } = jest.requireMock('../api') as { api: Record<string, jest.Mock> };
 
+let mockRecarregar: () => Promise<void> = async () => {};
 function Estado() {
   const s = useSessao();
   const e = useEspaco();
+  useEffect(() => {
+    mockRecarregar = e.recarregar;
+  }, [e.recarregar]);
   return <Text testID="estado">{JSON.stringify({ u: s.userId, c: e.carregando, eu: e.eu?.nome ?? null, esp: e.espaco?.codigo ?? null, erro: !!e.erro })}</Text>;
 }
 const ler = () => JSON.parse(screen.getByTestId('estado').props.children);
@@ -66,5 +71,19 @@ describe('SessaoProvider + EspacoProvider', () => {
     api.meuEspaco.mockRejectedValue(new Error('Network request failed'));
     await montarEstado();
     expect(ler()).toMatchObject({ c: false, erro: true });
+  });
+
+  it('um recarregar que falha mantém o espaço, eu e par e só marca o erro', async () => {
+    api.sessao.mockResolvedValue({ userId: 'u1' });
+    api.meuEspaco.mockResolvedValueOnce({ espaco: { codigo: 'K7MQ2P' }, eu: { nome: 'Marina' }, par: null });
+    await montarEstado();
+    expect(ler()).toEqual({ u: 'u1', c: false, eu: 'Marina', esp: 'K7MQ2P', erro: false });
+    api.meuEspaco.mockRejectedValueOnce(new Error('Network request failed'));
+    await act(async () => mockRecarregar());
+    expect(ler()).toEqual({ u: 'u1', c: false, eu: 'Marina', esp: 'K7MQ2P', erro: true });
+    // E volta ao normal quando o recarregar seguinte dá certo.
+    api.meuEspaco.mockResolvedValueOnce({ espaco: { codigo: 'K7MQ2P' }, eu: { nome: 'Marina' }, par: null });
+    await act(async () => mockRecarregar());
+    expect(ler()).toMatchObject({ erro: false, esp: 'K7MQ2P' });
   });
 });

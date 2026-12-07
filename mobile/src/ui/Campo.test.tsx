@@ -26,9 +26,22 @@ describe('Campo', () => {
   it('com foco, a borda fica no destaque', async () => {
     await montar(<Campo rotulo="Email" valor="" aoMudar={() => {}} testID="c" />);
     await fireEvent(screen.getByTestId('c'), 'focus');
-    expect(estilo(screen.getByTestId('c').props.style).borderColor).toBe(linho.destaqueTexto);
+    const f = estilo(screen.getByTestId('c').props.style);
+    expect(f.borderColor).toBe(linho.destaqueTexto);
+    // Borda de 2 sem mexer no texto: o recheio perde o que a borda ganha.
+    expect(f.borderWidth).toBe(2);
+    expect(Number(f.paddingHorizontal) + Number(f.borderWidth)).toBe(16 + 1);
+    expect(f.height).toBe(48);
     await fireEvent(screen.getByTestId('c'), 'blur');
-    expect(estilo(screen.getByTestId('c').props.style).borderColor).toBe(linho.linhaForte);
+    expect(estilo(screen.getByTestId('c').props.style)).toMatchObject({ borderColor: linho.linhaForte, borderWidth: 1, paddingHorizontal: 16 });
+  });
+
+  it('ajuda em baixo, no suave, só sem erro', async () => {
+    const r = await montar(<Campo rotulo="Código" valor="" aoMudar={() => {}} ajuda="Enviámos um código novo." />);
+    expect(estilo(screen.getByText('Enviámos um código novo.').props.style).color).toBe(linho.suave);
+    await r.unmount();
+    await montar(<Campo rotulo="Código" valor="" aoMudar={() => {}} ajuda="Enviámos um código novo." erro="Errado." />);
+    expect(screen.queryByText('Enviámos um código novo.')).toBeNull();
   });
 
   it('erro em baixo, no perigo, e borda no perigo', async () => {

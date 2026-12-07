@@ -13,6 +13,7 @@ const base = (): PropsEntrar => ({
   aoGoogle: jest.fn(),
   aoEnviarCodigo: jest.fn(),
   aoEntrar: jest.fn(),
+  aoReenviar: jest.fn(),
   aoOutroEmail: jest.fn(),
 });
 
@@ -46,5 +47,20 @@ describe('Entrar', () => {
     expect(screen.getByText('O código tem 6 dígitos. Confirma no teu email.')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Usar outro email' }));
     expect(p.aoOutroEmail).toHaveBeenCalled();
+  });
+
+  it('"Reenviar código" e o aviso por baixo do campo', async () => {
+    const p = { ...base(), fase: 'codigo' as const, email: 'marina@exemplo.pt' };
+    await montar(<Entrar {...p} avisoCodigo="Enviámos um código novo." />);
+    expect(screen.getByText('Enviámos um código novo.')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Reenviar código' }));
+    expect(p.aoReenviar).toHaveBeenCalled();
+  });
+
+  it('com a Apple a carregar, o botão da Apple fica esbatido e sem toques', async () => {
+    await montar(<Entrar {...base()} mostrarApple aCarregar="apple" />);
+    const caixa = screen.getByTestId('apple-caixa');
+    expect(caixa.props.pointerEvents).toBe('none');
+    expect(caixa.props.accessibilityState).toMatchObject({ busy: true, disabled: true });
   });
 });

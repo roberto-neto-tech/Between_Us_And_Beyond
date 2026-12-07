@@ -2,6 +2,8 @@
   "/dev/catalogo",
   "/dev/ecra?nome=entrar&estado=inicial",
   "/dev/ecra?nome=entrar&estado=codigo",
+  "/dev/ecra?nome=entrar&estado=codigo-erro",
+  "/dev/ecra?nome=entrar&estado=reenviado",
   "/dev/ecra?nome=entrar&estado=erro",
   "/dev/ecra?nome=entrar&estado=erro-google",
   "/dev/ecra?nome=perfil&estado=inicial",
@@ -9,5 +11,6 @@
   "/dev/ecra?nome=perfil&estado=erro",
   "/dev/ecra?nome=espaco&estado=escolher",
   "/dev/ecra?nome=espaco&estado=criado",
-  "/dev/ecra?nome=espaco&estado=codigo-erro"
+  "/dev/ecra?nome=espaco&estado=codigo-erro",
+  "/dev/ecra?nome=inicio&estado=erro"
 ]

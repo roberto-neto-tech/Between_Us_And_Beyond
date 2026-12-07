@@ -13,6 +13,7 @@ export default function EntrarRota() {
   const [codigo, setCodigo] = useState('');
   const [erroCampo, setErroCampo] = useState<string | null>(null);
   const [erroGeral, setErroGeral] = useState<string | null>(null);
+  const [aviso, setAviso] = useState<string | null>(null);
   const [aCarregar, setACarregar] = useState<AcaoEntrar | null>(null);
   const [mostrarApple, setMostrarApple] = useState(false);
 
@@ -24,8 +25,9 @@ export default function EntrarRota() {
   }, []);
 
   async function correr(acao: AcaoEntrar, f: () => Promise<void>) {
-    const doCampo = acao === 'email' || acao === 'codigo';
+    const doCampo = acao !== 'apple' && acao !== 'google';
     setErroCampo(null);
+    setAviso(null);
     setErroGeral(null);
     setACarregar(acao);
     try {
@@ -51,9 +53,11 @@ export default function EntrarRota() {
       aoMudarCodigo={(s) => {
         setCodigo(normalizarCodigoEmail(s));
         setErroCampo(null);
+        setAviso(null);
       }}
       erroCampo={erroCampo}
       erroGeral={erroGeral}
+      avisoCodigo={aviso}
       aCarregar={aCarregar}
       mostrarApple={mostrarApple}
       aoApple={() => correr('apple', () => api.entrarComApple())}
@@ -70,8 +74,16 @@ export default function EntrarRota() {
         if (!codigoEmailCompleto(codigo)) return setErroCampo(t('erro_codigo_email_incompleto'));
         void correr('codigo', () => api.confirmarCodigoEmail(emailLimpo, codigo));
       }}
+      aoReenviar={() =>
+        correr('reenviar', async () => {
+          await api.enviarCodigoEmail(emailLimpo);
+          setCodigo('');
+          setAviso(t('entrar_reenviado'));
+        })
+      }
       aoOutroEmail={() => {
         setErroCampo(null);
+        setAviso(null);
         setCodigo('');
         setFase('email');
       }}

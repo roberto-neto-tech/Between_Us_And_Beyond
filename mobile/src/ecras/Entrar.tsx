@@ -6,7 +6,7 @@ import { Botao, Campo, Ecra } from '../ui';
 import { Acoes, Divisor, ErroGeral, Heroi } from './comum';
 
 export type FaseEntrar = 'email' | 'codigo';
-export type AcaoEntrar = 'apple' | 'google' | 'email' | 'codigo';
+export type AcaoEntrar = 'apple' | 'google' | 'email' | 'codigo' | 'reenviar';
 
 export type PropsEntrar = {
   fase: FaseEntrar;
@@ -16,6 +16,8 @@ export type PropsEntrar = {
   aoMudarCodigo: (s: string) => void;
   /** Erro do campo visível (email ou código). */
   erroCampo?: string | null;
+  /** Aviso por baixo do campo do código (ex.: "Enviámos um código novo."). */
+  avisoCodigo?: string | null;
   /** Erro da Apple/Google (por baixo desses botões). */
   erroGeral?: string | null;
   aCarregar?: AcaoEntrar | null;
@@ -25,6 +27,7 @@ export type PropsEntrar = {
   aoGoogle: () => void;
   aoEnviarCodigo: () => void;
   aoEntrar: () => void;
+  aoReenviar: () => void;
   aoOutroEmail: () => void;
 };
 
@@ -46,7 +49,8 @@ export function Entrar(p: PropsEntrar) {
             aoMudar={p.aoMudarCodigo}
             aoSubmeter={p.aoEntrar}
             erro={p.erroCampo}
-            placeholder="000000"
+            ajuda={p.avisoCodigo}
+            placeholder={t('entrar_codigo_exemplo')}
             keyboardType="number-pad"
             textContentType="oneTimeCode"
             autoComplete="one-time-code"
@@ -57,6 +61,13 @@ export function Entrar(p: PropsEntrar) {
           />
           <Acoes>
             <Botao titulo={t('entrar_entrar')} aoPremir={p.aoEntrar} aCarregar={p.aCarregar === 'codigo'} desativado={ocupado} />
+            <Botao
+              titulo={t('entrar_reenviar')}
+              variante="neutro"
+              aoPremir={p.aoReenviar}
+              aCarregar={p.aCarregar === 'reenviar'}
+              desativado={ocupado}
+            />
             <Botao titulo={t('entrar_outro_email')} variante="neutro" aoPremir={p.aoOutroEmail} desativado={ocupado} />
           </Acoes>
         </View>
@@ -70,18 +81,27 @@ export function Entrar(p: PropsEntrar) {
       <View style={{ gap: esp.xl }}>
         <Acoes>
           {p.mostrarApple ? (
-            <AppleAuthentication.AppleAuthenticationButton
-              buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
-              buttonStyle={
-                escuro ? AppleAuthentication.AppleAuthenticationButtonStyle.WHITE : AppleAuthentication.AppleAuthenticationButtonStyle.BLACK
-              }
-              testID="botao-apple"
-              cornerRadius={raio.botao}
-              style={{ height: alt.botao, width: '100%' }}
-              onPress={() => {
-                if (!ocupado) p.aoApple();
-              }}
-            />
+            // O botão oficial não tem estado ocupado: o invólucro esbate-o e não deixa tocar.
+            <View
+              testID="apple-caixa"
+              accessibilityState={{ disabled: ocupado, busy: p.aCarregar === 'apple' }}
+              pointerEvents={ocupado ? 'none' : 'auto'}
+              style={{ opacity: ocupado ? 0.5 : 1 }}
+            >
+              <AppleAuthentication.AppleAuthenticationButton
+                testID="botao-apple"
+                accessibilityLabel={t('entrar_apple')}
+                buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
+                buttonStyle={
+                  escuro ? AppleAuthentication.AppleAuthenticationButtonStyle.WHITE : AppleAuthentication.AppleAuthenticationButtonStyle.BLACK
+                }
+                cornerRadius={raio.botao}
+                style={{ height: alt.botao, width: '100%' }}
+                onPress={() => {
+                  if (!ocupado) p.aoApple();
+                }}
+              />
+            </View>
           ) : null}
           <Botao
             titulo={t('entrar_google')}

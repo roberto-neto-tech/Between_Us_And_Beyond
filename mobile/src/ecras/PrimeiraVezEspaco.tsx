@@ -54,7 +54,7 @@ export function PrimeiraVezEspaco(p: PropsEspaco) {
             aoMudar={p.aoMudarCodigo}
             aoSubmeter={p.aoEntrar}
             erro={p.erro}
-            placeholder="ABC234"
+            placeholder={t('espaco_codigo_exemplo')}
             autoCapitalize="characters"
             autoCorrect={false}
             autoComplete="off"
@@ -76,7 +76,7 @@ export function PrimeiraVezEspaco(p: PropsEspaco) {
       <Heroi titulo={t('espaco_titulo')} subtitulo={t('espaco_subtitulo')} />
       <Acoes>
         <Botao titulo={t('espaco_criar')} aoPremir={p.aoCriar} aCarregar={p.aCarregar} />
-        <Botao titulo={t('espaco_tenho_codigo')} variante="secundario" aoPremir={p.aoTenhoCodigo} desativado={p.aCarregar} />
+        <Botao titulo={t('espaco_tenho_codigo')} variante="neutro" aoPremir={p.aoTenhoCodigo} desativado={p.aCarregar} />
         <ErroGeral texto={p.erro} />
       </Acoes>
     </Ecra>

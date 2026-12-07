@@ -57,7 +57,7 @@ export function PrimeiraVezPerfil(p: PropsPerfil) {
             testID="tratamento"
           />
           {nome && p.tratamento && !p.erroTratamento ? (
-            <Text style={{ ...tipo.erro, color: c.suave }}>{t('perfil_exemplo', { frase: perguntaDiario(nome, p.tratamento) })}</Text>
+            <Text style={{ ...tipo.ajuda, color: c.suave }}>{t('perfil_exemplo', { frase: perguntaDiario(nome, p.tratamento) })}</Text>
           ) : null}
         </View>
         <View style={{ gap: esp.m }}>

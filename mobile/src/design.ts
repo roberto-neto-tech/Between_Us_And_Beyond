@@ -63,7 +63,7 @@ export const tipo = {
   paragrafo: { fontFamily: fontes.m, fontSize: 15, fontWeight: '500', lineHeight: 22 },
   corpoP: { fontFamily: fontes.sb, fontSize: 14, fontWeight: '600' },
   /** Erros e ajudas por baixo dos campos. */
-  erro: { fontFamily: fontes.m, fontSize: 13, fontWeight: '500', lineHeight: 18 },
+  ajuda: { fontFamily: fontes.m, fontSize: 13, fontWeight: '500', lineHeight: 18 },
   meta: { fontFamily: fontes.m, fontSize: 12, fontWeight: '500' },
   rotulo: {
     fontFamily: fontes.b,

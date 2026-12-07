@@ -10,6 +10,8 @@ describe('traduzirErro', () => {
     ['texto_vazio', 'Escreve pelo menos uma palavra.'],
     ['texto_longo', 'Texto demasiado longo (máx. 2000 caracteres).'],
     ['espaco_fechado', 'Este espaço está só para leitura.'],
+    ['codigo_errado', 'Esse código não está certo ou já expirou. Pede um novo.'],
+    ['muitos_pedidos', 'Já pediste vários códigos. Espera um minuto e tenta outra vez.'],
   ];
   it.each(casos)('traduz %s', (codigo, texto) => {
     expect(traduzirErro({ message: codigo })).toBe(texto);

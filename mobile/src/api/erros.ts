@@ -37,6 +37,8 @@ export function traduzirErro(e: unknown): string {
 
 const TEXTOS_ERRO: Record<string, true> = {
   erro_codigo_invalido: true,
+  erro_codigo_errado: true,
+  erro_muitos_pedidos: true,
   erro_espaco_cheio: true,
   erro_proprio_espaco: true,
   erro_ja_tem_par: true,

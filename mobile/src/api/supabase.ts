@@ -11,6 +11,7 @@ import { supabase } from '../lib/supabase';
 import type { Api } from './api';
 import { criarCacheUrls } from './cacheUrls';
 import { ErroApp, codigoDe, eErroDeRede } from './erros';
+import { erroAoConfirmarCodigo, erroAoEnviarCodigo } from './errosAuth';
 import {
   colunasDeEspaco,
   diaDiarioDe,
@@ -128,11 +129,11 @@ export const apiSupabase: Api = {
   },
   async enviarCodigoEmail(email) {
     const { error } = await supabase.auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: true } });
-    if (error) falhar(error);
+    if (error) falhar(erroAoEnviarCodigo(error) ?? error);
   },
   async confirmarCodigoEmail(email, codigo) {
     const { error } = await supabase.auth.verifyOtp({ email: email.trim(), token: codigo.trim(), type: 'email' });
-    if (error) falhar(error);
+    if (error) falhar(erroAoConfirmarCodigo(error) ?? error);
   },
   async entrarComApple() {
     if (Platform.OS !== 'ios') return entrarComOAuth('apple');

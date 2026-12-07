@@ -1,20 +1,36 @@
-import { traduzirErro } from '../src/api';
-import { ErroGeral, Heroi } from '../src/ecras/comum';
+import { useState } from 'react';
+import { api, traduzirErro } from '../src/api';
+import { ErroConta } from '../src/ecras/ErroConta';
 import { useEspaco } from '../src/estado/espaco';
-import { t } from '../src/textos';
-import { useTema } from '../src/tema';
-import { Botao, Ecra } from '../src/ui';
+import { Ecra } from '../src/ui';
 
 // Início: o _layout redireciona para o passo certo. Só se vê se falhar a carregar a conta.
 export default function Inicio() {
-  const { erro, recarregar, carregando } = useEspaco();
-  const { d } = useTema();
+  const { erro, recarregar } = useEspaco();
+  const [aTentar, setATentar] = useState(false);
+  const [aTerminar, setATerminar] = useState(false);
   if (!erro) return <Ecra>{null}</Ecra>;
   return (
-    <Ecra centrar espaco={d.esp.xxl}>
-      <Heroi titulo={t('nomeApp')} subtitulo={t('entrar_subtitulo')} />
-      <ErroGeral texto={traduzirErro(erro)} />
-      <Botao titulo={t('tentarOutraVez')} aoPremir={() => void recarregar()} aCarregar={carregando} />
-    </Ecra>
+    <ErroConta
+      erro={traduzirErro(erro)}
+      aTentar={aTentar}
+      aTerminar={aTerminar}
+      aoTentar={async () => {
+        setATentar(true);
+        await recarregar();
+        setATentar(false);
+      }}
+      aoTerminarSessao={async () => {
+        setATerminar(true);
+        try {
+          // A sessão muda para nenhuma e o _layout leva para entrar.
+          await api.terminarSessao();
+        } catch {
+          // Sem rede, a sessão local termina na mesma no Supabase; se não, fica o ecrã de erro.
+        } finally {
+          setATerminar(false);
+        }
+      }}
+    />
   );
 }
