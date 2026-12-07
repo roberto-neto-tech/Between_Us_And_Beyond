@@ -4,3 +4,4 @@ importacao/
 *.xlsx
 __pycache__/
 .DS_Store
+deno.lock
