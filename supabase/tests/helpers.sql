@@ -38,3 +38,13 @@ begin
   end;
   raise exception 'Esperava-se um erro "%", mas o sql correu sem falhar: %', padrao, sql;
 end $$;
+
+-- Cria uma conta (auth.users) e o respetivo perfil, mesmo que se esteja a agir como outro papel.
+create or replace function tests.utilizador(p_email text, p_nome text, p_tratamento text default 'ele')
+returns uuid language plpgsql security definer set search_path = public as $$
+declare uid uuid := gen_random_uuid();
+begin
+  insert into auth.users (id, email) values (uid, p_email);
+  insert into public.perfis (user_id, nome, tratamento) values (uid, p_nome, p_tratamento);
+  return uid;
+end $$;

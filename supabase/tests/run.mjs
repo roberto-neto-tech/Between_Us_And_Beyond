@@ -42,7 +42,7 @@ process.on("SIGINT", () => { desligar(); process.exit(130); });
 process.on("SIGTERM", () => { desligar(); process.exit(143); });
 
 async function main() {
-  const mk = run("initdb", ["-D", dados, "-U", "postgres", "--auth=trust", "-E", "UTF8", "--no-sync"]);
+  const mk = run("initdb", ["-D", dados, "-U", "postgres", "--auth=trust", "--locale=C", "-E", "UTF8", "--no-sync"]);
   if (mk.status !== 0) throw new Error("initdb falhou: " + mk.stderr);
   spawnSync("mkdir", ["-p", sock]);
   if (root) spawnSync("chown", ["postgres:", sock]);

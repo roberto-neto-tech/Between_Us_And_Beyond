@@ -28,7 +28,6 @@ create function storage.foldername(name text) returns text[] language sql immuta
 $$ select (string_to_array(name, '/'))[1:greatest(cardinality(string_to_array(name, '/')) - 1, 0)] $$;
 
 grant all on all tables in schema auth, storage to service_role;
-grant select on auth.users to authenticated;
 grant select, insert, update, delete on storage.objects to authenticated;
 alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
 alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
