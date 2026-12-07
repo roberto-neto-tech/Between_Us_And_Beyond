@@ -33,7 +33,9 @@ begin
     for update;
   if not found then raise exception 'sem_espaco'; end if;
 
-  par := par_de(p_espaco, p_user);
+  -- só o par ainda ativo neste espaço (quem já saiu/arquivou não tem avisos deste espaço)
+  select user_id into par from membros
+    where espaco_id = p_espaco and user_id <> p_user and estado = 'ativo' limit 1;
 
   update diario set texto = null, apagado = true, atualizado_em = now()
     where espaco_id = p_espaco and autor_id = p_user;
@@ -71,6 +73,7 @@ begin
   atualizados as (
     update perfis p set ultimo_lembrete = c.hoje
     from candidatos c where p.user_id = c.user_id
+      and p.ultimo_lembrete is distinct from c.hoje -- reavaliado após esperar pelo bloqueio da linha
     returning p.user_id
   ),
   inseridos as (

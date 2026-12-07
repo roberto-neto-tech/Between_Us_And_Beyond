@@ -137,3 +137,19 @@ begin
   assert n = 1, 'arquivo devia continuar legível';
   perform tests.como_admin();
 end $$;
+
+-- sair_nao_apaga_avisos_de_outro_espaco
+do $$
+declare r uuid := tests.utilizador('r47@t', 'R'); m uuid := tests.utilizador('m47@t', 'M', 'ela');
+  n uuid := tests.utilizador('n47@t', 'N'); e uuid := tests.casal4(r, m); e2 uuid; cod text;
+begin
+  perform tests.como_servico(); perform sair_do_espaco_bd(m, e);
+  perform tests.como(m); e2 := (criar_espaco()).id;
+  perform tests.como_admin(); select codigo into cod from espacos where id = e2;
+  perform tests.como(n); perform entrar_espaco(cod);
+  perform tests.como_admin();
+  delete from avisos;
+  insert into avisos (para, tipo) values (m, 'par_escreveu');  -- vem de N, no espaço novo
+  perform tests.como_servico(); perform sair_do_espaco_bd(r, e); perform tests.como_admin();
+  assert exists (select 1 from avisos where para = m and tipo = 'par_escreveu' and enviado_em is null), 'aviso do espaço novo foi apagado';
+end $$;
