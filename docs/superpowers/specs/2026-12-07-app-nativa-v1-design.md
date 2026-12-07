@@ -23,6 +23,7 @@ Data: 07/12/2026 · Marina e Roberto · Estado: **validado pela Marina e pelo Ro
 | Lembrete e avisos | Lembrete diário (21h por defeito) e aviso quando o par escreve, sem mostrar o texto | v1 | Grátis |
 | Momentos | Restaurantes, passeios, datas especiais, com fotos | v1 | Grátis, sempre |
 | Nós | Dias juntos, convite, definições, conta | v1 | Grátis |
+| Temas | 3 temas prontos (Linho & Coral, Lilás ao Anoitecer, Sálvia & Pêssego), claro/escuro/automático, e temas personalizados criados por cada um | v1 | Grátis |
 | Sair / apagar conta | Cada um leva uma cópia do que escreveu; o resto do par fica intacto | v1 | Grátis |
 | Os vossos dados | Os dias do diário e os momentos da app atual passam para a nova | v1 | — |
 | **Intimidade** 🔒 | Desejos e experiências, desafios picantes, lista de brinquedos. Protegida com Face ID / impressão digital / PIN | v1.1 | Grátis (sugestões extra pagas na v2, proposta) |
@@ -232,6 +233,19 @@ a discutir pelos dois.
 - **Limite dos telemóveis:** o nome por baixo do ícone no ecrã principal não pode ser mudado pelo
   utilizador, e o ícone do ecrã principal só pode ser trocado por ícones incluídos na app (v2).
 - Identificador técnico da app: `com.betweenusandbeyond.app`.
+
+### 5.12 Temas (pedido pelo Roberto)
+- **Temas prontos:** os 3 propostos em `docs/visual/` — *Linho & Coral* (por defeito), *Lilás ao
+  Anoitecer*, *Sálvia & Pêssego*. Cada um tem versão clara e escura.
+- **Modo:** Automático (segue o telemóvel), Claro ou Escuro.
+- **Personalizado:** "Criar o meu tema" — dar um nome, escolher a base (quente, neutra ou fria), a
+  cor de destaque, a minha cor e a cor do par (paleta de cores ou código hexadecimal). A app gera
+  as versões clara e escura e corrige sozinha o contraste para os textos se lerem sempre bem
+  (WCAG AA). Até 5 temas personalizados, que se podem editar e apagar.
+- **Por pessoa:** cada um escolhe o seu tema neste telemóvel; não muda nada ao par.
+- **O que nunca muda:** medidas, alinhamentos e letras (Plus Jakarta Sans; Caveat nos textos do
+  diário) são as mesmas em todos os temas — o tema só muda as cores.
+- Onde: Nós → Definições → Aparência, com pré-visualização ao vivo.
 
 ## 6. Deixado a quem constrói
 

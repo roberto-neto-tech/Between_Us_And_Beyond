@@ -22,6 +22,7 @@
 - Entrar com email (código de 6 dígitos), Apple e Google. "Apagar a minha conta" dentro da app.
 - `espacos.plano` existe com valor por defeito `'gratis'`; nenhuma lógica de pagamento.
 - Supabase na região UE (`eu-central-1`, Frankfurt).
+- **Visual:** cores só via `useTema()` (nunca hexadecimais nos ecrãs); medidas só via `esp`, `raio`, `tipo`, `alt` de `mobile/src/design.ts` (grelha de 8). Letra Plus Jakarta Sans; Caveat nos textos do diário. Cada tarefa de ecrã (9–14) termina com screenshots (web, 390×844) no tema por defeito claro e escuro e num segundo tema, revistos contra `docs/visual/` (alinhamentos, contraste, espaçamentos).
 - Letra manuscrita Caveat nos textos do diário; crédito "Feita pela Marina e pelo Roberto" em Nós → Sobre.
 - Nome da app: *Between Us and Beyond* (en) / *Entre Nós e Mais Além* (pt); por baixo do ícone *Between Us* / *Entre Nós*; identificador `com.betweenusandbeyond.app`; esquema `betweenus`.
 - Identificadores do domínio em português (tabelas, funções SQL, ficheiros de ecrãs), como no resto do projeto.
@@ -252,6 +253,26 @@ Regras:
 - [ ] **Step 4:** `npm test && npm run typecheck` → ok.
 - [ ] **Step 5:** Commit `"App: ligação ao Supabase e camada de dados"`.
 
+### Task 8b: Design system e temas
+
+**Files:**
+- Create: `mobile/src/design.ts`, `mobile/src/temas/predefinidos.ts`, `mobile/src/temas/gerar.ts`, `mobile/src/temas/contraste.ts`, `mobile/src/temas/TemaProvider.tsx`
+- Modify: `mobile/src/tema.ts` (passa a reexportar de `temas/`), `mobile/app/_layout.tsx` (envolver em `TemaProvider`; fontes Plus Jakarta Sans 400/500/600/700/800 + Caveat 500/600; tratar erro de `useFonts` e `expo-splash-screen`), `mobile/app/index.tsx`
+- Test: `mobile/src/temas/contraste.test.ts`, `mobile/src/temas/gerar.test.ts`, `mobile/src/temas/predefinidos.test.ts`, `mobile/src/temas/TemaProvider.test.tsx`
+- Install: `@expo-google-fonts/plus-jakarta-sans`, `expo-linear-gradient`, `expo-splash-screen`; remover `@expo-google-fonts/onest` e `bricolage-grotesque`.
+
+**Interfaces:**
+- `design.ts` (igual em todos os temas, de `docs/visual/direcoes.html`): `esp = {xs:4, s:8, m:12, l:16, xl:24, xxl:32, xxxl:48}`; `raio = {chip:999, cartao:16, botao:14, fab:18, icone:10, iconeGrande:22, telefone:40}`; `alt = {botao:48, linha:48, chip:24, barraTabs:72, fab:56, avatar:24}`; `tipo = {titulo:{size:28,weight:'800',letterSpacing:-0.6,lineHeight:31}, tituloM:{22,'800',-0.3}, secao:{16,'700',-0.2}, corpo:{15,'500'}, corpoP:{14,'600'}, meta:{12,'500'}, rotulo:{12,'700',upper,letterSpacing:0.6}, tab:{10,'700'}, numeroGrande:{40,'800',-1}, mao:{21, Caveat 500, lineHeight 25}}`; `fontes = {r:'PlusJakartaSans_400Regular', m:'…_500Medium', sb:'…_600SemiBold', b:'…_700Bold', xb:'…_800ExtraBold', mao:'Caveat_500Medium', maoForte:'Caveat_600SemiBold'}`.
+- `Cores` (tipo): `fundo, cartao, texto, suave, linha, linhaForte, destaque, destaqueTexto, sobreDestaque, destaqueSuave, destaqueSombra, eu, par, perigo, barraTabs, foto:[string,string,string]`, e `destaqueGradiente?: [string,string]` (só Lilás).
+- `predefinidos.ts`: `TEMAS: TemaDef[]` com `id: 'linho'|'lilas'|'salvia'`, `nome`, `claro: Cores`, `escuro: Cores` — valores exatos das classes `.A/.B/.C` e `.dark` de `docs/visual/direcoes.html`; `TEMA_PADRAO = 'linho'`; `perigo` claro `#C0392B`, escuro `#E5604F`.
+- `contraste.ts`: `razao(a, b): number` (WCAG 2.x), `ajustarParaContraste(cor, fundo, min=4.5): string` (escurece/clareia em HSL até atingir `min`).
+- `gerar.ts`: `gerarTema({id, nome, base:'quente'|'neutra'|'fria', destaque, eu, par}): TemaDef` — fundos/textos/linhas da base (quente = Linho, neutra = cinzas `#F6F6F7`/`#121212`, fria = Lilás sem gradiente), `destaqueTexto` e `eu`/`par` ajustados com `ajustarParaContraste` contra `cartao` (≥ 4,5) em claro e escuro, `sobreDestaque` = branco ou `#111` conforme contraste, `destaqueSuave` = destaque a 14 % sobre o cartão.
+- `TemaProvider`: guarda em AsyncStorage `tema.v1` = `{id, modo:'auto'|'claro'|'escuro', personalizados: TemaPers[]}` (máx. 5); expõe `useTema(): {c: Cores, d: typeof design, f: fontes, escuro, temaId, modo, temas: TemaDef[], definirTema(id), definirModo(m), guardarPersonalizado(p), apagarPersonalizado(id)}`. Tema apagado que estava ativo → volta a `TEMA_PADRAO`. Sem rede/sem AsyncStorage → tema por defeito.
+
+- [ ] **Step 1:** Testes: `razao('#000','#fff') ≈ 21`; `ajustarParaContraste('#FFD54F','#FFFFFF') ` dá razão ≥ 4,5; em todos os `TEMAS` (claro e escuro) `texto`/`cartao` ≥ 7, `suave`/`cartao` ≥ 4,5, `destaqueTexto`/`cartao` ≥ 4,5; `gerarTema` com destaque amarelo-claro produz `destaqueTexto` com ≥ 4,5 em claro e escuro; Provider: `definirTema('salvia')` persiste e sobrevive a remontar; 6.º personalizado é recusado; apagar o ativo volta a `'linho'`.
+- [ ] **Step 2–4:** FALHA → implementar → `npm test && npm run typecheck && npm run lint` ok. Se algum valor de `docs/visual/` falhar o contraste, ajustar só esse valor (anotar no relatório).
+- [ ] **Step 5:** Commit `"App: design system e temas"`.
+
 ### Task 9: Entrar e primeira vez
 
 **Files:**
@@ -328,7 +349,7 @@ Regras:
 ### Task 13: Nós, definições e espaço anterior
 
 **Files:**
-- Create: `mobile/src/componentes/IconeEspaco.tsx`, `mobile/app/(tabs)/nos/nome.tsx`, `mobile/app/(tabs)/nos/index.tsx`, `mobile/app/(tabs)/nos/definicoes.tsx`, `mobile/app/(tabs)/nos/sobre.tsx`, `mobile/app/(tabs)/nos/anterior.tsx`
+- Create: `mobile/src/componentes/IconeEspaco.tsx`, `mobile/app/(tabs)/nos/nome.tsx`, `mobile/app/(tabs)/nos/index.tsx`, `mobile/app/(tabs)/nos/definicoes.tsx`, `mobile/app/(tabs)/nos/sobre.tsx`, `mobile/app/(tabs)/nos/anterior.tsx`, `mobile/app/(tabs)/nos/aparencia.tsx`
 - Test: `mobile/app/(tabs)/nos/index.test.tsx`
 
 **Interfaces:**
@@ -337,6 +358,7 @@ Regras:
 - `nos/nome`: lista `SUGESTOES_NOME` + "Outro…" (campo até 30) + "Usar o nome da app" (põe `nome = null`); escolher emoji (grelha dos 20 emojis de `ICONES` da app atual) e cor (8), ou "Usar uma foto" (`prepararFoto` com largura 512, enviada para `{espaco}/{eu}/icone-{uuid}.jpg`). "Guardar" → `api.atualizarEspaco`.
 - `nos/index`: ícone e nome do espaço (toque → `nos/nome`), nomes dos dois (cores eu/par), "Há {n} dias juntos" se houver `inicioRelacao` (senão "Quando começou a vossa história?" → escolher data), código de convite se ainda sem par, ligações para Definições, Espaço anterior (só se `espacosAnteriores().length > 0`), Sobre.
 - `definicoes`: nome e tratamento (editar), lembrete (interruptor + hora, por defeito 21:00), "Terminar sessão", "Sair do espaço" e "Apagar a minha conta" (levam à Task 14).
+- `nos/aparencia` (Definições → Aparência): Modo (Automático/Claro/Escuro); cartões dos temas prontos e personalizados com mini pré-visualização (cartão do diário + botão) e visto no ativo; "Criar o meu tema" → editor: nome (até 20), base (Quente/Neutra/Fria), destaque, a minha cor, cor do par (12 cores + campo hexadecimal `#RRGGBB` validado), pré-visualização ao vivo em claro e escuro, "Guardar"; nos personalizados "Editar" e "Apagar" (confirmação na própria página). Teste: escolher Sálvia muda `temaId`; hex inválido desativa "Guardar".
 - `sobre`: "Feita pela Marina e pelo Roberto", versão da app, ligação à política de privacidade (`Linking.openURL(Constants.expoConfig.extra.privacidadeUrl)`).
 - `anterior`: só leitura — diário (`useDiario(espacoId)` sem botões de escrever) e momentos desse espaço.
 
