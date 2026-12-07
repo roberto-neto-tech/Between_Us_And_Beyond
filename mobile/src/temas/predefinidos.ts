@@ -1,4 +1,5 @@
-import type { TemaDef } from './tipos';
+import { ajustarParaContraste } from './contraste';
+import type { Cores, TemaDef } from './tipos';
 
 const PERIGO = { claro: '#C0392B', escuro: '#E5604F' };
 
@@ -19,7 +20,7 @@ const linhoClaro = {
   perigo: PERIGO.claro,
   barraTabs: '#FFFFFFEE',
   foto: ['#F7C9A9', '#E8634F', '#B23A5C'],
-} satisfies TemaDef['claro'];
+} satisfies Omit<Cores, 'euTexto' | 'parTexto'>;
 
 const lilasClaro = {
   fundo: '#F7F6FB',
@@ -39,7 +40,7 @@ const lilasClaro = {
   perigo: PERIGO.claro,
   barraTabs: '#FFFFFFEE',
   foto: ['#C4B5FD', '#8B5CF6', '#EC4899'],
-} satisfies TemaDef['claro'];
+} satisfies Omit<Cores, 'euTexto' | 'parTexto'>;
 
 const salviaClaro = {
   fundo: '#F5F6F2',
@@ -58,11 +59,19 @@ const salviaClaro = {
   perigo: PERIGO.claro,
   barraTabs: '#FFFFFFEE',
   foto: ['#F3C7A8', '#E58E6C', '#5E8F76'],
-} satisfies TemaDef['claro'];
+} satisfies Omit<Cores, 'euTexto' | 'parTexto'>;
 
 // Nas variantes escuras do HTML, o que não é redefinido herda do claro
 // (destaque, sobreDestaque, destaqueSombra, eu, par, foto).
-export const TEMAS: TemaDef[] = [
+function comTextos(c: Omit<Cores, 'euTexto' | 'parTexto'>): Cores {
+  return {
+    ...c,
+    euTexto: ajustarParaContraste(c.eu, c.cartao),
+    parTexto: ajustarParaContraste(c.par, c.cartao),
+  };
+}
+
+const BRUTOS: TemaDef<Omit<Cores, 'euTexto' | 'parTexto'>>[] = [
   {
     id: 'linho',
     nome: 'Linho & Coral',
@@ -120,5 +129,7 @@ export const TEMAS: TemaDef[] = [
     },
   },
 ];
+
+export const TEMAS: TemaDef[] = BRUTOS.map((t) => ({ ...t, claro: comTextos(t.claro), escuro: comTextos(t.escuro) }));
 
 export const TEMA_PADRAO = 'linho';

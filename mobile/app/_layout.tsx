@@ -15,8 +15,12 @@ import { TemaProvider, useTema } from '../src/tema';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
-function Raiz() {
+function Raiz({ fontesProntas }: { fontesProntas: boolean }) {
   const { escuro, c } = useTema();
+  // O Provider só monta os filhos depois de ler o tema guardado: aqui o tema já está pronto.
+  useEffect(() => {
+    if (fontesProntas) SplashScreen.hideAsync().catch(() => {});
+  }, [fontesProntas]);
   return (
     <>
       <StatusBar style={escuro ? 'light' : 'dark'} />
@@ -38,14 +42,10 @@ export default function RootLayout() {
   // Se as letras falharem, a app abre na mesma com a letra do sistema.
   const pronto = carregadas || erro !== null;
 
-  useEffect(() => {
-    if (pronto) SplashScreen.hideAsync().catch(() => {});
-  }, [pronto]);
-
   if (!pronto) return null;
   return (
     <TemaProvider>
-      <Raiz />
+      <Raiz fontesProntas={pronto} />
     </TemaProvider>
   );
 }

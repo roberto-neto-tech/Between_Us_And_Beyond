@@ -69,8 +69,10 @@ function gerarModo(p: Paleta, perigo: string, t: TemaPers): Cores {
     sobreDestaque,
     destaqueSuave: misturar(t.destaque, p.cartao, 0.14),
     destaqueSombra: rgba(t.destaque, 0.35),
-    eu: ajustarParaContraste(t.eu, p.cartao),
-    par: ajustarParaContraste(t.par, p.cartao),
+    eu: t.eu,
+    par: t.par,
+    euTexto: ajustarParaContraste(t.eu, p.cartao),
+    parTexto: ajustarParaContraste(t.par, p.cartao),
     perigo,
     foto: [misturar(t.destaque, '#FFFFFF', 0.45), t.destaque, t.par],
   };

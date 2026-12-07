@@ -23,6 +23,8 @@ describe('temas predefinidos', () => {
         expect(razao(c.texto, c.cartao)).toBeGreaterThanOrEqual(7);
         expect(razao(c.suave, c.cartao)).toBeGreaterThanOrEqual(4.5);
         expect(razao(c.destaqueTexto, c.cartao)).toBeGreaterThanOrEqual(4.5);
+        expect(razao(c.euTexto, c.cartao)).toBeGreaterThanOrEqual(4.5);
+        expect(razao(c.parTexto, c.cartao)).toBeGreaterThanOrEqual(4.5);
       });
     }
   }

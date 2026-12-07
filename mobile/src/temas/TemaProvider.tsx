@@ -4,7 +4,7 @@ import { useColorScheme } from 'react-native';
 import { design, fontes } from '../design';
 import { gerarTema } from './gerar';
 import { TEMAS, TEMA_PADRAO } from './predefinidos';
-import type { Cores, TemaDef, TemaPers } from './tipos';
+import type { Base, Cores, TemaDef, TemaPers } from './tipos';
 
 const CHAVE = 'tema.v1';
 export const MAX_PERSONALIZADOS = 5;
@@ -31,12 +31,27 @@ export type ContextoTema = {
 
 const Ctx = createContext<ContextoTema | null>(null);
 
+const BASES: Base[] = ['quente', 'neutra', 'fria'];
+const HEX = /^#[0-9A-Fa-f]{6}$/;
+
+function persValido(p: unknown): p is TemaPers {
+  if (!p || typeof p !== 'object') return false;
+  const o = p as Record<string, unknown>;
+  return (
+    typeof o.id === 'string' &&
+    o.id.length > 0 &&
+    typeof o.nome === 'string' &&
+    BASES.includes(o.base as Base) &&
+    [o.destaque, o.eu, o.par].every((c) => typeof c === 'string' && HEX.test(c))
+  );
+}
+
 function ler(bruto: string | null): Guardado {
   if (!bruto) return INICIAL;
   try {
     const j = JSON.parse(bruto) as Partial<Guardado>;
     const modo: Modo = j.modo === 'claro' || j.modo === 'escuro' ? j.modo : 'auto';
-    const personalizados = Array.isArray(j.personalizados) ? j.personalizados.slice(0, MAX_PERSONALIZADOS) : [];
+    const personalizados = Array.isArray(j.personalizados) ? j.personalizados.filter(persValido).slice(0, MAX_PERSONALIZADOS) : [];
     const id = typeof j.id === 'string' ? j.id : TEMA_PADRAO;
     const existe = TEMAS.some((t) => t.id === id) || personalizados.some((p) => p.id === id);
     return { id: existe ? id : TEMA_PADRAO, modo, personalizados };
@@ -47,6 +62,7 @@ function ler(bruto: string | null): Guardado {
 
 export function TemaProvider({ children }: { children: ReactNode }) {
   const [estado, setEstado] = useState<Guardado>(INICIAL);
+  const [pronto, setPronto] = useState(false);
   const atual = useRef<Guardado>(INICIAL);
   const carregado = useRef<Promise<void> | null>(null);
   const sistema = useColorScheme();
@@ -70,6 +86,7 @@ export function TemaProvider({ children }: { children: ReactNode }) {
       } catch {
         // sem armazenamento: tema por defeito
       }
+      setPronto(true);
     })();
   }, []);
 
@@ -121,6 +138,8 @@ export function TemaProvider({ children }: { children: ReactNode }) {
     };
   }, [estado, sistema, aplicar, depoisDeCarregar]);
 
+  // Não mostra nada até ler o tema guardado, para não piscar o tema por defeito.
+  if (!pronto) return null;
   return <Ctx.Provider value={valor}>{children}</Ctx.Provider>;
 }
 

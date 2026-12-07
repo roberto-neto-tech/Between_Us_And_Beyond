@@ -11,8 +11,14 @@ export type Cores = {
   sobreDestaque: string;
   destaqueSuave: string;
   destaqueSombra: string;
+  /** Cor de Roberto/da pessoa "eu". Só marcador (avatares, pontos, bordas): nunca como texto. */
   eu: string;
+  /** Cor do par. Só marcador (avatares, pontos, bordas): nunca como texto. */
   par: string;
+  /** `eu` ajustado para ler como texto sobre o cartão (contraste >= 4,5). */
+  euTexto: string;
+  /** `par` ajustado para ler como texto sobre o cartão (contraste >= 4,5). */
+  parTexto: string;
   perigo: string;
   barraTabs: string;
   foto: [string, string, string];
@@ -20,7 +26,7 @@ export type Cores = {
   destaqueGradiente?: [string, string];
 };
 
-export type TemaDef = { id: string; nome: string; claro: Cores; escuro: Cores };
+export type TemaDef<C = Cores> = { id: string; nome: string; claro: C; escuro: C };
 
 export type Base = 'quente' | 'neutra' | 'fria';
 

@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { act, render, waitFor } from '@testing-library/react-native';
+import { act, render, screen, waitFor } from '@testing-library/react-native';
 import { useEffect } from 'react';
 import { Text } from 'react-native';
 import { TemaProvider, useTema } from './TemaProvider';
@@ -84,6 +84,54 @@ describe('TemaProvider', () => {
       await C().apagarPersonalizado('p1');
     });
     expect(C().temaId).toBe('linho');
+  });
+
+  it('não mostra nada antes de ler o armazenamento e depois mostra logo o tema guardado', async () => {
+    await AsyncStorage.setItem('tema.v1', JSON.stringify({ id: 'salvia', modo: 'escuro', personalizados: [] }));
+    let libertar: (v: string | null) => void = () => {};
+    (AsyncStorage.getItem as jest.Mock).mockImplementationOnce(
+      () => new Promise<string | null>((r) => (libertar = r)),
+    );
+    const vistos: string[] = [];
+    await render(
+      <TemaProvider>
+        <Sonda
+          aoMudar={(v) => {
+            vistos.push(v.temaId);
+          }}
+        />
+      </TemaProvider>,
+    );
+    expect(vistos).toEqual([]);
+    expect(screen.queryByText('salvia')).toBeNull();
+    await act(async () => {
+      libertar(JSON.stringify({ id: 'salvia', modo: 'escuro', personalizados: [] }));
+    });
+    await waitFor(() => expect(vistos.length).toBeGreaterThan(0));
+    expect(vistos[0]).toBe('salvia');
+  });
+
+  it('descarta personalizados inválidos sem rebentar', async () => {
+    const bom = pers(1);
+    await AsyncStorage.setItem(
+      'tema.v1',
+      JSON.stringify({
+        id: 'p1',
+        modo: 'auto',
+        personalizados: [
+          bom,
+          { ...pers(2), destaque: 'azul' },
+          { ...pers(3), base: 'tropical' },
+          { id: 'p4' },
+          null,
+          'lixo',
+        ],
+      }),
+    );
+    await montar();
+    await waitFor(() => expect(C().temaId).toBe('p1'));
+    expect(C().personalizados).toEqual([bom]);
+    expect(C().temas.length).toBe(4);
   });
 
   it('armazenamento estragado usa o tema por defeito', async () => {
