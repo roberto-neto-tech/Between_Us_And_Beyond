@@ -246,6 +246,9 @@ a discutir pelos dois.
 - **O que nunca muda:** medidas, alinhamentos e letras (Plus Jakarta Sans; Caveat nos textos do
   diário) são as mesmas em todos os temas — o tema só muda as cores.
 - Onde: Nós → Definições → Aparência, com pré-visualização ao vivo.
+- **Botões no Linho & Coral (escolha do Roberto, opção 2):** coral das maquetas (`#E8634F`) com letra
+  escura (contraste 5,2), em vez de escurecer o coral. Regra geral: manter a cor do tema e usar a
+  letra (branca ou escura) que passa 4,5; só escurecer a cor se nenhuma passar.
 
 ## 6. Deixado a quem constrói
 
