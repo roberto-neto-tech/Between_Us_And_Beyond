@@ -1,6 +1,16 @@
 # App nativa v1 — desenho
 
-Data: 07/12/2026 · Autor da decisão: Roberto · Estado: proposta para aprovação (revista)
+Data: 07/12/2026 · Ideia: Marina · Decisões: Roberto · Estado: proposta para aprovação (revista)
+
+## Autoria
+
+- **A ideia da app é da Marina.** Também é dela o Excel `Caminho_Santiago_Plan_2026.xlsx`, que foi
+  a principal base de trabalho para construir a app: as particularidades diárias, o plano do
+  Caminho e a estrutura que deu origem às secções.
+- **A app no claude.ai (`src/app.html`) foi construída pelo Roberto**, a partir dessa ideia e desse
+  trabalho.
+- Proposta para a app pública: um crédito visível em Nós → Sobre ("Uma ideia da Marina, feita
+  pelo Roberto") e na descrição das lojas, se os dois quiserem.
 
 ## 1. Intenção e porquê
 
@@ -129,7 +139,10 @@ casal, dias juntos, convite do par, definições e conta).
   pessoa↔espaço numa tabela própria (não colunas `partner_a/b`) para isto ser possível.
 
 ### 5.6 Monetização
-- v1 grátis. Diário e Momentos ficam sempre grátis. Deixar um sítio único no código para saber se o
+- v1 grátis. Diário e Momentos ficam sempre grátis.
+- Preço de referência para a v2 (a decidir nessa altura): uma subscrição cobre o casal,
+  2,99 €/mês ou 19,99 €/ano com 7 dias grátis. O plano pago dá mais espaço para fotos e as secções
+  novas (álbuns, cápsulas, caminhos). Aderir ao Apple Small Business Program (comissão de 15%). Deixar um sítio único no código para saber se o
   espaço tem plano pago (`couple_spaces.plano`, por defeito `gratis`), sem nenhuma lógica de
   pagamento ainda.
 
