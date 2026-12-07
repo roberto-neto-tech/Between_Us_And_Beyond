@@ -208,3 +208,31 @@ do $$ begin
   perform tests.erro('select criar_espaco()', '%permission denied%');
   perform tests.como_admin();
 end $$;
+
+-- perfis: escrita direta limitada aos lembretes
+do $$
+declare r uuid := tests.utilizador('r12@t', 'R'); v time;
+begin
+  perform tests.como(r);
+  perform tests.erro($q$update perfis set fuso = 'Marte/Base'$q$, '%permission denied%');
+  perform tests.erro($q$update perfis set nome = 'Outro'$q$, '%permission denied%');
+  perform tests.erro($q$update perfis set ultimo_lembrete = current_date$q$, '%permission denied%');
+  perform tests.erro(format('insert into perfis (user_id, nome, tratamento, fuso) values (%L, %L, %L, %L)', gen_random_uuid(), 'Z', 'ele', 'Marte/Base'), '%permission denied%');
+  update perfis set lembrete_hora = '20:30' where user_id = r;
+  select lembrete_hora into v from perfis where user_id = r;
+  assert v = '20:30', 'lembrete_hora devia mudar';
+  perform tests.como_admin();
+end $$;
+
+-- espaço arquivado ao entrar noutro fica fechado: o código antigo deixa de servir
+do $$
+declare x uuid := tests.utilizador('x13@t', 'X'); y uuid := tests.utilizador('y13@t', 'Y');
+  z uuid := tests.utilizador('z13@t', 'Z'); ex espacos; ey espacos;
+begin
+  perform tests.como(x); ex := criar_espaco();
+  perform tests.como(y); ey := criar_espaco();
+  perform tests.como(x); perform entrar_espaco(ey.codigo);
+  perform tests.como(z);
+  perform tests.erro(format('select entrar_espaco(%L)', ex.codigo), 'codigo_invalido');
+  perform tests.como_admin();
+end $$;

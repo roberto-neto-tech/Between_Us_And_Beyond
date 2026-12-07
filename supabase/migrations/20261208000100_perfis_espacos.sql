@@ -65,14 +65,15 @@ $$;
 revoke all on perfis, espacos, membros, dispositivos from anon, authenticated;
 
 alter table perfis enable row level security;
-grant select, insert, update on perfis to authenticated;
+-- nome, tratamento e fuso só mudam por guardar_perfil (valida o fuso); insert também só por aí.
+grant select on perfis to authenticated;
+grant update (lembrete_ativo, lembrete_hora) on perfis to authenticated;
 create policy perfis_ler on perfis for select to authenticated using (
   user_id = auth.uid()
   or exists (
     select 1 from membros m where m.user_id = perfis.user_id and sou_membro(m.espaco_id)
   )
 );
-create policy perfis_inserir on perfis for insert to authenticated with check (user_id = auth.uid());
 create policy perfis_atualizar on perfis for update to authenticated
   using (user_id = auth.uid()) with check (user_id = auth.uid());
 
@@ -174,6 +175,8 @@ begin
     select count(*) into n from membros where espaco_id = meu and estado = 'ativo';
     if n >= 2 then raise exception 'ja_tem_par'; end if;
     update membros set estado = 'arquivado' where espaco_id = meu and user_id = uid;
+    -- o código antigo deixa de servir: ninguém entra num espaço arquivado.
+    update espacos set fechado = true where id = meu;
   end if;
 
   insert into membros (espaco_id, user_id, estado) values (e.id, uid, 'ativo');
