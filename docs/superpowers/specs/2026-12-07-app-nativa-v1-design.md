@@ -30,6 +30,7 @@ Data: 07/12/2026 · Marina e Roberto · Estado: **para validação da Marina**
 | Cápsulas do tempo | Cartas que só se abrem numa data | v2 | Pago (proposta) |
 | Caminhos e viagens | Planos, dias, custos, mochila, registo diário | v2 | Pago (proposta) |
 | Perguntas às cegas | Baralhos de perguntas; as respostas revelam-se quando os dois respondem | v2 | Básico grátis, baralhos extra pagos (proposta) |
+| Pedidos com carinho | Melhorias no casal, pedidas com carinho e às cegas: cada um faz um pedido por semana e só se revelam quando os dois escreveram | v2 | Grátis (proposta) |
 | Objetivos | Lista de sonhos e objetivos do casal | v2 | Grátis (proposta) |
 | Contagens | Próxima viagem, aniversários | v2 | Grátis (proposta) |
 | Inglês | App traduzida | v2 | — |
@@ -195,6 +196,27 @@ Espaço privado para os desejos de intimidade do casal. **Sem fotografias.**
 - **Separação:** como o resto — o que é meu sai comigo e entra na minha cópia.
 - **Classificação:** com esta aba a app passa a 17+ / Mature 17+.
 
+### 5.10 Pedidos com carinho (v2) — ideia da Marina
+Um espaço para melhorias no casal ("arruma os teus sapatos sempre que os tiras"), feito para ser
+leve e divertido sem deixar o outro desconfortável. Nome provisório. Tudo nesta secção é proposta,
+a discutir pelos dois.
+
+- **Pedido, não queixa:** o formulário dá a forma — "Gostava que…" + "Porque…". Sugestões leves e
+  com humor para começar (sapatos, tampa da pasta de dentes, telemóvel à mesa).
+- **Primeiro um carinho:** antes de pedir, escreve-se uma coisa que se aprecia no outro.
+- **Às cegas e em troca:** no máximo um pedido por semana por pessoa; os dois pedidos só aparecem
+  quando os dois escreveram, para ninguém se sentir o alvo.
+- **Resposta sem pressão:** "Combinado ✓", "Vamos falar" (fica para conversa cara a cara) ou
+  "Proposta" ("arrumo os sapatos se tu…").
+- **Só se conta o que corre bem:** os combinados vão para uma lista "Combinados"; quem pediu toca em
+  "Obrigado, reparei ❤" quando nota a mudança, e o outro recebe esse aviso. Sem contar falhas, sem
+  pontuação.
+- **Limites:** no máximo 3 pedidos em aberto por pessoa; quem recebe pode pôr um pedido de lado sem
+  avisar o outro; cada um apaga os seus quando quiser; nota discreta "Para conversas mais
+  difíceis, falem cara a cara."
+- **Onde fica:** no separador Nós.
+- **Separação:** como o resto — o que é meu sai comigo.
+
 ## 6. Deixado a quem constrói
 
 - Esquema exato da base de dados e regras de acesso, desde que cumpram 5.2, 5.9 e os
@@ -230,4 +252,5 @@ Propostas a confirmar:
 - Intimidade: ativação pelos dois com confirmação de 18+, desejos "só se for em comum", sugestões
   revistas pela Marina.
 - Crédito "Feita pela Marina e pelo Roberto" na app e nas lojas.
+- Pedidos com carinho (v2): nome e regras da secção 5.10.
 - Preço de referência para a v2: 2,99 €/mês ou 19,99 €/ano por casal.
