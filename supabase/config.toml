@@ -1,0 +1,8 @@
+# Configuração mínima do Supabase (escrita à mão: o `supabase init` atual gera config.jsonc).
+project_id = "between-us-and-beyond"
+
+[api]
+schemas = ["public"]
+
+[db]
+major_version = 16

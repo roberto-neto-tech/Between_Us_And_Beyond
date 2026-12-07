@@ -9,7 +9,8 @@
     "build:test": "node test/build.mjs",
     "build:test:novo": "node test/build.mjs --novo",
     "shots": "node test/shots.mjs",
-    "test": "npm run check && npm run build:test && npm run shots"
+    "test": "npm run check && npm run build:test && npm run shots",
+    "db:test": "node supabase/tests/run.mjs"
   },
   "devDependencies": {
     "playwright": "^1.48.0"
