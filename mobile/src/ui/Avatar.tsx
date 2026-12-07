@@ -9,6 +9,7 @@ const LETRA = { 24: 11, 32: 14, 72: 32 } as const;
 /** Círculo com a inicial, centrada pela caixa (flex). `eu`/`par` só como marcador. testID `av-…` (npm run visual mede a inicial). */
 export function Avatar({ nome, quem, tamanho = 24, testID }: Props) {
   const { c, f } = useTema();
+  const marca = fundoMarcador(quem === 'eu' ? c.eu : c.par, c);
   const inicial = nome.trim().charAt(0).toLocaleUpperCase('pt-PT');
   return (
     <View
@@ -22,7 +23,7 @@ export function Avatar({ nome, quem, tamanho = 24, testID }: Props) {
         borderRadius: tamanho / 2,
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: fundoMarcador(quem === 'eu' ? c.eu : c.par, c),
+        backgroundColor: marca.fundo,
       }}
     >
       <Text
@@ -33,7 +34,7 @@ export function Avatar({ nome, quem, tamanho = 24, testID }: Props) {
           lineHeight: Math.round(LETRA[tamanho] * 1.25),
           textAlign: 'center',
           includeFontPadding: false,
-          color: c.sobreDestaque,
+          color: marca.texto,
         }}
       >
         {inicial}

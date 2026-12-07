@@ -26,7 +26,7 @@ export function Botao({ titulo, aoPremir, variante = 'primario', aCarregar = fal
   const acao = fundoAcao(c);
   const gradiente = variante === 'primario' ? acao.gradiente : undefined;
   const cores = {
-    primario: { fundo: acao.cor, texto: c.sobreDestaque, borda: 'transparent' },
+    primario: { fundo: acao.cor, texto: acao.texto, borda: 'transparent' },
     secundario: { fundo: c.destaqueSuave, texto: ajustarParaContraste(c.destaqueTexto, c.destaqueSuave), borda: 'transparent' },
     neutro: { fundo: c.cartao, texto: c.texto, borda: c.linhaForte },
     perigo: { fundo: 'transparent', texto: c.perigo, borda: c.perigo },

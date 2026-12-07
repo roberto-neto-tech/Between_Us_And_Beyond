@@ -67,7 +67,7 @@ export function BotaoIcone({ icone, rotulo, aoPremir, variante = 'destaque', tes
               style={StyleSheet.absoluteFill}
             />
           ) : null}
-          <Icone nome={icone} tamanho={d.icone.m} cor={destaque ? c.sobreDestaque : c.destaqueTexto} testID={`${id}-svg`} />
+          <Icone nome={icone} tamanho={d.icone.m} cor={destaque ? acao.texto : c.destaqueTexto} testID={`${id}-svg`} />
         </View>
       </View>
     </Pressable>

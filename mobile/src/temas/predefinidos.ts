@@ -2,6 +2,9 @@ import { ajustarParaContraste } from './contraste';
 import type { Cores, TemaDef } from './tipos';
 
 const PERIGO = { claro: '#C0392B', escuro: '#E5604F' };
+// No Linho o destaque já é coral: "Apagar" fica carmim (25° de distância), para nunca se confundir
+// com "Guardar" (pedido do Roberto, 5.12).
+const PERIGO_LINHO = { claro: '#B3204A', escuro: '#F06A8F' };
 
 const linhoClaro = {
   fundo: '#FBF8F4',
@@ -17,7 +20,7 @@ const linhoClaro = {
   destaqueSombra: 'rgba(232,99,79,0.35)',
   eu: '#5B6CF0',
   par: '#E8634F',
-  perigo: PERIGO.claro,
+  perigo: PERIGO_LINHO.claro,
   barraTabs: '#FFFFFFEE',
   foto: ['#F7C9A9', '#E8634F', '#B23A5C'],
 } satisfies Omit<Cores, 'euTexto' | 'parTexto'>;
@@ -87,7 +90,7 @@ const BRUTOS: TemaDef<Omit<Cores, 'euTexto' | 'parTexto'>>[] = [
       destaqueTexto: '#FF8A73',
       destaqueSuave: '#3A221C',
       barraTabs: '#1A1714',
-      perigo: PERIGO.escuro,
+      perigo: PERIGO_LINHO.escuro,
     },
   },
   {

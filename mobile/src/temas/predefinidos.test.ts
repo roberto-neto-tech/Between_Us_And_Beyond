@@ -6,10 +6,27 @@ describe('temas predefinidos', () => {
     expect(TEMAS.map((t) => t.id)).toEqual(['linho', 'lilas', 'salvia']);
     expect(TEMA_PADRAO).toBe('linho');
   });
-  it('perigo igual em todos', () => {
+  it('perigo: vermelho no Lilás e na Sálvia, carmim no Linho (o destaque do Linho já é coral)', () => {
     for (const t of TEMAS) {
-      expect(t.claro.perigo).toBe('#C0392B');
-      expect(t.escuro.perigo).toBe('#E5604F');
+      const linho = t.id === 'linho';
+      expect(t.claro.perigo).toBe(linho ? '#B3204A' : '#C0392B');
+      expect(t.escuro.perigo).toBe(linho ? '#F06A8F' : '#E5604F');
+    }
+  });
+  it('"Apagar" nunca tem a mesma cor que "Guardar": ≥ 20° de matiz de cada cor do destaque', () => {
+    const matiz = (hex: string) => {
+      const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+      const max = Math.max(r, g, b);
+      const d = max - Math.min(r, g, b);
+      const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+      return (h * 60 + 360) % 360;
+    };
+    const dist = (a: number, b: number) => Math.min(Math.abs(a - b), 360 - Math.abs(a - b));
+    for (const t of TEMAS) {
+      for (const modo of ['claro', 'escuro'] as const) {
+        const c = t[modo];
+        for (const x of c.destaqueGradiente ?? [c.destaque]) expect(dist(matiz(c.perigo), matiz(x))).toBeGreaterThanOrEqual(20);
+      }
     }
   });
   it('lilás tem gradiente', () => {
