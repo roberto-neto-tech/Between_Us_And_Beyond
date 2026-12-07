@@ -1,42 +1,20 @@
-import { Text, View } from 'react-native';
+import { traduzirErro } from '../src/api';
+import { ErroGeral, Heroi } from '../src/ecras/comum';
+import { useEspaco } from '../src/estado/espaco';
 import { t } from '../src/textos';
 import { useTema } from '../src/tema';
+import { Botao, Ecra } from '../src/ui';
 
-// Cartão de exemplo: só usa as medidas e as cores do tema.
+// Início: o _layout redireciona para o passo certo. Só se vê se falhar a carregar a conta.
 export default function Inicio() {
-  const { c, d, f } = useTema();
-  const { esp, raio, alt, tipo } = d;
+  const { erro, recarregar, carregando } = useEspaco();
+  const { d } = useTema();
+  if (!erro) return <Ecra>{null}</Ecra>;
   return (
-    <View style={{ flex: 1, justifyContent: 'center', padding: esp.l, backgroundColor: c.fundo }}>
-      <View
-        style={{
-          backgroundColor: c.cartao,
-          borderRadius: raio.cartao,
-          borderWidth: 1,
-          borderColor: c.linha,
-          padding: esp.xl,
-          gap: esp.m,
-        }}
-      >
-        <Text style={{ ...tipo.rotulo, color: c.suave }}>{t('nomeApp')}</Text>
-        <Text style={{ ...tipo.titulo, color: c.texto }}>{t('nomeApp')}</Text>
-        <Text style={{ ...tipo.mao, color: c.destaqueTexto }}>{t('nomeApp')}</Text>
-        <View style={{ flexDirection: 'row', gap: esp.s, alignItems: 'center' }}>
-          <View style={{ width: alt.avatar, height: alt.avatar, borderRadius: raio.chip, backgroundColor: c.eu }} />
-          <View style={{ width: alt.avatar, height: alt.avatar, borderRadius: raio.chip, backgroundColor: c.par }} />
-        </View>
-        <View
-          style={{
-            height: alt.botao,
-            borderRadius: raio.botao,
-            backgroundColor: c.destaque,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <Text style={{ fontFamily: f.b, fontSize: 15, color: c.sobreDestaque }}>{t('nomeApp')}</Text>
-        </View>
-      </View>
-    </View>
+    <Ecra centrar espaco={d.esp.xxl}>
+      <Heroi titulo={t('nomeApp')} subtitulo={t('entrar_subtitulo')} />
+      <ErroGeral texto={traduzirErro(erro)} />
+      <Botao titulo={t('tentarOutraVez')} aoPremir={() => void recarregar()} aCarregar={carregando} />
+    </Ecra>
   );
 }

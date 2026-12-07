@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Stack } from 'expo-router';
+import { Stack, useRouter, useSegments } from 'expo-router';
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import {
@@ -11,16 +11,40 @@ import {
 } from '@expo-google-fonts/plus-jakarta-sans';
 import { Caveat_500Medium, Caveat_600SemiBold } from '@expo-google-fonts/caveat';
 import { StatusBar } from 'expo-status-bar';
+import { EspacoProvider, useEspaco } from '../src/estado/espaco';
+import { redirecionar } from '../src/estado/rota';
+import { SessaoProvider, useSessao } from '../src/estado/sessao';
+import { DEV_ATIVO } from '../src/lib/dev';
 import { TemaProvider, useTema } from '../src/tema';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 function Raiz({ fontesProntas }: { fontesProntas: boolean }) {
   const { escuro, c } = useTema();
+  const { userId } = useSessao();
+  const { espaco, eu, carregando, erro } = useEspaco();
+  const segments = useSegments();
+  const router = useRouter();
+  const caminho = segments.join('/');
+  // As rotas de desenvolvimento (catálogo, ecrãs de exemplo) abrem sem conta.
+  const emDev = DEV_ATIVO && segments[0] === 'dev';
+
   // O Provider só monta os filhos depois de ler o tema guardado: aqui o tema já está pronto.
+  // O splash fica até se saber para onde ir, para não piscar o ecrã de entrar.
+  const pronto = fontesProntas && (emDev || !carregando);
   useEffect(() => {
-    if (fontesProntas) SplashScreen.hideAsync().catch(() => {});
-  }, [fontesProntas]);
+    if (pronto) SplashScreen.hideAsync().catch(() => {});
+  }, [pronto]);
+
+  // Leva cada pessoa ao passo em que está: entrar → perfil → espaço → diário.
+  // Com erro ao carregar (ex.: sem rede), o início mostra o erro e "Tentar outra vez".
+  useEffect(() => {
+    if (emDev || carregando) return;
+    const conta = { sessao: !!userId, perfil: !!eu, espaco: !!espaco, erro: !!erro };
+    const para = redirecionar(caminho ? caminho.split('/') : [], conta);
+    if (para) router.replace(para);
+  }, [emDev, carregando, erro, caminho, userId, eu, espaco, router]);
+
   return (
     <>
       <StatusBar style={escuro ? 'light' : 'dark'} />
@@ -45,7 +69,11 @@ export default function RootLayout() {
   if (!pronto) return null;
   return (
     <TemaProvider>
-      <Raiz fontesProntas={pronto} />
+      <SessaoProvider>
+        <EspacoProvider>
+          <Raiz fontesProntas={pronto} />
+        </EspacoProvider>
+      </SessaoProvider>
     </TemaProvider>
   );
 }

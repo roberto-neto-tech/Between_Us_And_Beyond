@@ -3,23 +3,46 @@ import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTema } from '../tema';
 
-type Props = { children: ReactNode; espaco?: number };
+type Props = {
+  children: ReactNode;
+  espaco?: number;
+  /**
+   * Ecrãs curtos sem cabeçalho (entrar, primeira vez): conteúdo ao centro ótico do ecrã
+   * (um pouco acima do centro geométrico). Com pouco espaço, faz scroll como os outros.
+   */
+  centrar?: boolean;
+};
 
 /**
  * Corpo de um ecrã com scroll: margens laterais de 16 (mais a área segura) e espaço entre blocos.
  * O conteúdo direto fica no `testID="ecra"`, que `npm run visual` usa para medir as margens.
  */
-export function Ecra({ children, espaco }: Props) {
+export function Ecra({ children, espaco, centrar = false }: Props) {
   const { c, d } = useTema();
+  const { esp } = d;
   const ins = useSafeAreaInsets();
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: c.fundo }}
-      contentContainerStyle={{ paddingTop: ins.top + d.esp.s, paddingBottom: ins.bottom + d.esp.xl }}
+      contentContainerStyle={{
+        flexGrow: 1,
+        paddingTop: ins.top + (centrar ? esp.xl : esp.s),
+        // Centro ótico: mais folga em baixo do que em cima sobe o bloco 24 pt.
+        paddingBottom: ins.bottom + (centrar ? esp.xxxl + esp.xl : esp.xl),
+      }}
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="interactive"
+      automaticallyAdjustKeyboardInsets
     >
       <View
         testID="ecra"
-        style={{ paddingLeft: ins.left + d.esp.l, paddingRight: ins.right + d.esp.l, gap: espaco ?? d.esp.l }}
+        style={{
+          paddingLeft: ins.left + esp.l,
+          paddingRight: ins.right + esp.l,
+          gap: espaco ?? esp.l,
+          flexGrow: centrar ? 1 : undefined,
+          justifyContent: centrar ? 'center' : undefined,
+        }}
       >
         {children}
       </View>

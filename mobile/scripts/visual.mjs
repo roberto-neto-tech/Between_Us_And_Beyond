@@ -374,6 +374,13 @@ export function verificar({ largura }) {
   return [...new Set(out)];
 }
 
+/** Nome dos ficheiros de uma rota: /dev/ecra?nome=entrar&estado=erro → dev_ecra_entrar-erro. */
+export function nomeDaRota(rota) {
+  const [caminho, query] = rota.split('?');
+  const nome = caminho.replace(/^\//, '').replace(/\//g, '_') || 'inicio';
+  return query ? `${nome}_${[...new URLSearchParams(query).values()].join('-')}` : nome;
+}
+
 /** Abre uma rota e devolve os problemas (e tira screenshot se `ficheiro` vier). */
 export async function verificarRota(browser, base, { rota, tema, modo, tela, defeito = false, ficheiro }) {
   const ctx = await browser.newContext({ viewport: { width: tela.w, height: tela.h }, deviceScaleFactor: 2 });
@@ -386,7 +393,8 @@ export async function verificarRota(browser, base, { rota, tema, modo, tela, def
   if (defeito) q.set('defeito', 'todos');
   const problemas = [];
   try {
-    await pagina.goto(`${base}${rota}?${q}`, { waitUntil: 'networkidle' });
+    // A rota pode já trazer parâmetros (/dev/ecra?nome=…&estado=…).
+    await pagina.goto(`${base}${rota}${rota.includes('?') ? '&' : '?'}${q}`, { waitUntil: 'networkidle' });
     await pagina.waitForSelector('[data-testid="ecra"]', { timeout: 20000 });
     await pagina.evaluate(() => document.fonts.ready);
     // Estica a janela até caber o conteúdo todo, para verificar e fotografar tudo.
@@ -425,7 +433,7 @@ async function main() {
       for (const tema of TEMAS) {
         for (const modo of MODOS) {
           for (const tela of TELAS) {
-            const nomeRota = rota.replace(/^\//, '').replace(/\//g, '_') || 'inicio';
+            const nomeRota = nomeDaRota(rota);
             const lista = await verificarRota(browser, base, {
               rota,
               tema,

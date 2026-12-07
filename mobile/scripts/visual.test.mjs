@@ -7,7 +7,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { chromium } from 'playwright-core';
-import { REGRAS_DEFEITO, SAIDA_WEB, caminhoChromium, exportar, servir, verificar, verificarRota } from './visual.mjs';
+import { REGRAS_DEFEITO, SAIDA_WEB, caminhoChromium, exportar, nomeDaRota, servir, verificar, verificarRota } from './visual.mjs';
 
 const regras = (lista) => [...new Set(lista.map((p) => p.match(/^\[([a-z-]+)\]/)?.[1] ?? p))].sort();
 
@@ -26,6 +26,14 @@ async function emHtml(corpo) {
   await p.close();
   return r;
 }
+
+describe('nomeDaRota', () => {
+  it('rotas com e sem parâmetros', () => {
+    assert.equal(nomeDaRota('/dev/catalogo'), 'dev_catalogo');
+    assert.equal(nomeDaRota('/dev/ecra?nome=entrar&estado=erro'), 'dev_ecra_entrar-erro');
+    assert.equal(nomeDaRota('/'), 'inicio');
+  });
+});
 
 describe('verificador em HTML mínimo', () => {
   it('svg em caixas sem testID ic- → sem-icones', async () => {

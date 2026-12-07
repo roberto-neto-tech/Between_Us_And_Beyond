@@ -25,12 +25,20 @@ export const alt = {
   cabecalho: 40,
   botaoIcone: 40,
   iconeEspaco: 32,
+  /** Ícone grande da marca/espaço (entrar, primeira vez, Nós). */
+  iconeMarca: 72,
+  /** Campo do código de 6 caracteres e cada caixa do código mostrado. */
+  campoCodigo: 56,
+  caixaCodigo: 44,
   /** Alvo de toque mínimo (pt). */
   toque: 44,
 } as const;
 
+/** Larguras máximas: texto corrido ao centro fica com linhas equilibradas nos ecrãs largos. */
+export const largura = { texto: 320 } as const;
+
 /** Tamanhos dos ícones desenhados. */
-export const icone = { m: 22, p: 18, xp: 14 } as const;
+export const icone = { g: 36, m: 22, p: 18, xp: 14 } as const;
 
 export const fontes = {
   r: 'PlusJakartaSans_400Regular',
@@ -51,7 +59,11 @@ export const tipo = {
   tituloM: { fontFamily: fontes.xb, fontSize: 22, fontWeight: '800', letterSpacing: -0.3 },
   secao: { fontFamily: fontes.b, fontSize: 16, fontWeight: '700', letterSpacing: -0.2 },
   corpo: { fontFamily: fontes.m, fontSize: 15, fontWeight: '500' },
+  /** Texto corrido de várias linhas (explicações nos ecrãs de entrada). */
+  paragrafo: { fontFamily: fontes.m, fontSize: 15, fontWeight: '500', lineHeight: 22 },
   corpoP: { fontFamily: fontes.sb, fontSize: 14, fontWeight: '600' },
+  /** Erros e ajudas por baixo dos campos. */
+  erro: { fontFamily: fontes.m, fontSize: 13, fontWeight: '500', lineHeight: 18 },
   meta: { fontFamily: fontes.m, fontSize: 12, fontWeight: '500' },
   rotulo: {
     fontFamily: fontes.b,
@@ -65,8 +77,9 @@ export const tipo = {
   chip: { fontFamily: fontes.b, fontSize: 11, fontWeight: '700' },
   subtitulo: { fontFamily: fontes.m, fontSize: 13, fontWeight: '500' },
   cabecalho: { fontFamily: fontes.b, fontSize: 13, fontWeight: '700' },
+  codigo: { fontFamily: fontes.xb, fontSize: 28, fontWeight: '800' },
   numeroGrande: { fontFamily: fontes.xb, fontSize: 40, fontWeight: '800', letterSpacing: -1 },
   mao: { fontFamily: fontes.mao, fontSize: 21, lineHeight: 25 },
 } satisfies Record<string, Tipo>;
 
-export const design = { esp, raio, alt, icone, tipo, fontes };
+export const design = { esp, raio, alt, largura, icone, tipo, fontes };

@@ -4,13 +4,14 @@
 // (scripts/visual.test.mjs confirma a lista exata).
 // Os textos daqui são só exemplos para ver os componentes: não aparecem a ninguém.
 import { Redirect, useLocalSearchParams } from 'expo-router';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { DEV_ATIVO } from '../../src/lib/dev';
 import { TemaForcado, useTema } from '../../src/tema';
-import { Avatar, Botao, BotaoIcone, Cabecalho, Cartao, Chip, Ecra, Icone, Linha, NOMES_ICONES, Titulo } from '../../src/ui';
+import { Avatar, Botao, BotaoIcone, Cabecalho, Campo, Cartao, Chip, Codigo, Ecra, Icone, Linha, Marca, NOMES_ICONES, Opcoes, Titulo } from '../../src/ui';
 
-const ATIVO = __DEV__ || process.env.EXPO_PUBLIC_CATALOGO === '1';
+const ATIVO = DEV_ATIVO;
 const nada = () => {};
 // Com gradiente no Lilás: ícones com e sem tinta no centro (a regra "tapado" não pode depender disso).
 const DESTAQUE = ['mais', 'definicoes', 'cadeado'];
@@ -82,6 +83,28 @@ function Defeitos() {
   );
 }
 
+const TRATAMENTOS = [
+  { valor: 'ele', texto: 'Ele' },
+  { valor: 'ela', texto: 'Ela' },
+  { valor: 'neutro', texto: 'Neutro' },
+] as const;
+
+function Campos() {
+  const [email, setEmail] = useState('');
+  const [codigo, setCodigo] = useState('482913');
+  const [trat, setTrat] = useState<'ele' | 'ela' | 'neutro' | null>('ela');
+  const { d } = useTema();
+  return (
+    <View style={{ gap: d.esp.l }}>
+      <Campo rotulo="Email" valor={email} aoMudar={setEmail} placeholder="nome@exemplo.pt" />
+      <Campo rotulo="Como te chamas?" valor="" aoMudar={nada} erro="Escreve o teu nome." />
+      <Campo rotulo="Código" variante="codigo" valor={codigo} aoMudar={setCodigo} />
+      <Opcoes rotulo="Como preferes ser tratado/a?" opcoes={TRATAMENTOS} valor={trat} aoEscolher={setTrat} />
+      <Codigo codigo="K7MQ2P" />
+    </View>
+  );
+}
+
 function Conteudo({ defeito }: { defeito: boolean }) {
   const { c, d, temas, temaId, escuro } = useTema();
   const { esp, tipo } = d;
@@ -94,9 +117,18 @@ function Conteudo({ defeito }: { defeito: boolean }) {
       <Secao titulo="Botões">
         <Botao titulo="Guardar" aoPremir={nada} />
         <Botao titulo="Revelar como surpresa" variante="secundario" icone="cadeado" aoPremir={nada} />
+        <Botao titulo="Continuar com o Google" variante="neutro" logo="google" aoPremir={nada} />
         <Botao titulo="Apagar momento" variante="perigo" icone="lixo" aoPremir={nada} />
         <Botao titulo="A guardar" aCarregar aoPremir={nada} />
         <Botao titulo="Indisponível" desativado aoPremir={nada} />
+      </Secao>
+
+      <Secao titulo="Campos">
+        <Campos />
+      </Secao>
+
+      <Secao titulo="Marca">
+        <Marca />
       </Secao>
 
       <Secao titulo="Botões de ícone">

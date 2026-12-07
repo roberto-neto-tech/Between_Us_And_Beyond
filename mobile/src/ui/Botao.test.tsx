@@ -58,4 +58,13 @@ describe('Botao', () => {
     await screen.findByRole('button', { name: 'A' });
     expect(screen.queryByTestId('botao-gradiente')).toBeNull();
   });
+
+  it('neutro: fundo do cartão com borda; logo do Google à esquerda', async () => {
+    await montar(<Botao titulo="Continuar com o Google" variante="neutro" logo="google" aoPremir={() => {}} testID="g" />, 'lilas');
+    const s = estilo((await screen.findByTestId('g-caixa')).props.style);
+    expect(s.borderWidth).toBe(1);
+    expect(s.height).toBe(48);
+    expect(screen.getByTestId('logo-google', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.queryByTestId('botao-gradiente')).toBeNull();
+  });
 });

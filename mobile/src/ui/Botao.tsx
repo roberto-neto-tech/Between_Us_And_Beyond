@@ -1,28 +1,33 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
-import { useTema } from '../tema';
+import { ajustarParaContraste, useTema } from '../tema';
 import { fundoAcao, pontos135 } from './cores';
 import { Icone, type NomeIcone } from './Icone';
+import { LogoGoogle } from './LogoGoogle';
 
 type Props = {
   titulo: string;
   aoPremir: () => void;
-  variante?: 'primario' | 'secundario' | 'perigo';
+  /** `neutro`: fundo do cartão com borda (entrar com terceiros, ações calmas). */
+  variante?: 'primario' | 'secundario' | 'neutro' | 'perigo';
   aCarregar?: boolean;
   desativado?: boolean;
   icone?: NomeIcone;
+  /** Logótipo de marca à esquerda do título (em vez de um ícone). */
+  logo?: 'google';
   testID?: string;
 };
 
-export function Botao({ titulo, aoPremir, variante = 'primario', aCarregar = false, desativado = false, icone, testID }: Props) {
+export function Botao({ titulo, aoPremir, variante = 'primario', aCarregar = false, desativado = false, icone, logo, testID }: Props) {
   const { c, d } = useTema();
   const { esp, raio, alt, tipo } = d;
   const acao = fundoAcao(c);
   const gradiente = variante === 'primario' ? acao.gradiente : undefined;
   const cores = {
     primario: { fundo: acao.cor, texto: c.sobreDestaque, borda: 'transparent' },
-    secundario: { fundo: c.destaqueSuave, texto: c.destaqueTexto, borda: 'transparent' },
+    secundario: { fundo: c.destaqueSuave, texto: ajustarParaContraste(c.destaqueTexto, c.destaqueSuave), borda: 'transparent' },
+    neutro: { fundo: c.cartao, texto: c.texto, borda: c.linhaForte },
     perigo: { fundo: 'transparent', texto: c.perigo, borda: c.perigo },
   }[variante];
   const inativo = desativado || aCarregar;
@@ -52,7 +57,7 @@ export function Botao({ titulo, aoPremir, variante = 'primario', aCarregar = fal
             gap: esp.s,
             paddingHorizontal: esp.l,
             backgroundColor: cores.fundo,
-            borderWidth: variante === 'perigo' ? 1 : 0,
+            borderWidth: cores.borda === 'transparent' ? 0 : 1,
             borderColor: cores.borda,
             opacity: desativado ? 0.5 : pressed ? 0.85 : 1,
           }}
@@ -68,6 +73,8 @@ export function Botao({ titulo, aoPremir, variante = 'primario', aCarregar = fal
           ) : null}
           {aCarregar ? (
             <ActivityIndicator testID="botao-indicador" size="small" color={cores.texto} />
+          ) : logo === 'google' ? (
+            <LogoGoogle tamanho={d.icone.p} />
           ) : icone ? (
             <Icone nome={icone} tamanho={d.icone.p} cor={cores.texto} />
           ) : null}

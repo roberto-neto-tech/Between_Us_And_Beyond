@@ -14,4 +14,10 @@ describe('Titulo', () => {
     await montar(<Titulo titulo="Momentos" />);
     expect(await screen.findByText('Momentos')).toBeTruthy();
   });
+
+  it('centrado: título e subtítulo ao centro', async () => {
+    await montar(<Titulo titulo="Entre Nós" subtitulo="O vosso espaço a dois." centrado />);
+    expect(estilo((await screen.findByRole('header')).props.style).textAlign).toBe('center');
+    expect(estilo(screen.getByText('O vosso espaço a dois.').props.style).textAlign).toBe('center');
+  });
 });
