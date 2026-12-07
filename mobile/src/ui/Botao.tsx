@@ -1,7 +1,8 @@
 import { LinearGradient } from 'expo-linear-gradient';
+import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTema } from '../tema';
-import { fundoAcao } from './cores';
+import { fundoAcao, pontos135 } from './cores';
 import { Icone, type NomeIcone } from './Icone';
 
 type Props = {
@@ -25,6 +26,8 @@ export function Botao({ titulo, aoPremir, variante = 'primario', aCarregar = fal
     perigo: { fundo: 'transparent', texto: c.perigo, borda: c.perigo },
   }[variante];
   const inativo = desativado || aCarregar;
+  const [tam, setTam] = useState({ w: 0, h: 0 });
+  const pontos = pontos135(tam.w, tam.h);
 
   return (
     <Pressable
@@ -38,6 +41,7 @@ export function Botao({ titulo, aoPremir, variante = 'primario', aCarregar = fal
       {({ pressed }) => (
         <View
           testID={testID ? `${testID}-caixa` : undefined}
+          onLayout={(e) => setTam({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
           style={{
             height: alt.botao,
             borderRadius: raio.botao,
@@ -57,8 +61,8 @@ export function Botao({ titulo, aoPremir, variante = 'primario', aCarregar = fal
             <LinearGradient
               testID="botao-gradiente"
               colors={gradiente}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
+              start={pontos.start}
+              end={pontos.end}
               style={StyleSheet.absoluteFill}
             />
           ) : null}

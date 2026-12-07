@@ -1,15 +1,19 @@
 // Catálogo dos componentes base (só em desenvolvimento ou num export com EXPO_PUBLIC_CATALOGO=1).
-// ?tema=linho|lilas|salvia&modo=claro|escuro força o tema sem o guardar; ?defeito=1 mostra um
-// ícone descentrado de propósito, para provar que `npm run visual` o apanha.
+// ?tema=linho|lilas|salvia&modo=claro|escuro força o tema sem o guardar; ?defeito=todos mostra um
+// defeito de propósito para cada regra de `npm run visual`, para provar que as apanha
+// (scripts/visual.test.mjs confirma a lista exata).
 // Os textos daqui são só exemplos para ver os componentes: não aparecem a ninguém.
 import { Redirect, useLocalSearchParams } from 'expo-router';
 import type { ReactNode } from 'react';
-import { Text, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { TemaForcado, useTema } from '../../src/tema';
 import { Avatar, Botao, BotaoIcone, Cabecalho, Cartao, Chip, Ecra, Icone, Linha, NOMES_ICONES, Titulo } from '../../src/ui';
 
 const ATIVO = __DEV__ || process.env.EXPO_PUBLIC_CATALOGO === '1';
 const nada = () => {};
+// Com gradiente no Lilás: ícones com e sem tinta no centro (a regra "tapado" não pode depender disso).
+const DESTAQUE = ['mais', 'definicoes', 'cadeado'];
 
 function Secao({ titulo, children }: { titulo: string; children: ReactNode }) {
   const { c, d } = useTema();
@@ -18,6 +22,63 @@ function Secao({ titulo, children }: { titulo: string; children: ReactNode }) {
       <Text style={{ ...d.tipo.rotulo, color: c.suave }}>{titulo}</Text>
       {children}
     </View>
+  );
+}
+
+// Um defeito por regra (nunca usar nada disto nos ecrãs). As caixas são feitas à mão de propósito.
+function Defeitos() {
+  const { c, d } = useTema();
+  const caixa = { width: d.alt.botaoIcone, height: d.alt.botaoIcone, borderRadius: d.raio.botao, backgroundColor: c.destaqueSuave };
+  const longo = 'Este texto é comprido demais para caber aqui';
+  return (
+    <>
+      {/* margem: conteúdo direto do ecrã a 20 da borda em vez de 16 */}
+      <View testID="defeito-margem" style={{ marginHorizontal: 4, height: d.esp.s, backgroundColor: c.linha }} />
+      <Secao titulo="Defeitos de propósito">
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: d.esp.l, alignItems: 'flex-start' }}>
+          {/* centro: ícone centrado com padding */}
+          <View testID="ic-defeito" style={{ ...caixa, alignItems: 'center', paddingTop: 3 }}>
+            <Icone nome="mais" cor={c.destaqueTexto} />
+          </View>
+          {/* tapado: um fundo posicionado por cima do ícone */}
+          <View testID="ic-tapado" style={{ ...caixa, alignItems: 'center', justifyContent: 'center' }}>
+            <Icone nome="mais" cor={c.destaqueTexto} />
+            <View style={[StyleSheet.absoluteFill, { backgroundColor: c.destaqueSuave }]} />
+          </View>
+          {/* inicial: letra empurrada com padding */}
+          <View testID="av-defeito" style={{ ...caixa, borderRadius: 20, alignItems: 'center', paddingTop: 16 }}>
+            <Text style={{ ...d.tipo.corpoP, color: c.texto }}>R</Text>
+          </View>
+          {/* letra-icone */}
+          <Text style={{ ...d.tipo.secao, color: c.texto }}>+</Text>
+          {/* toque: com papel de botão e sem papel */}
+          <Pressable accessibilityRole="button" accessibilityLabel="pequeno" onPress={nada} style={{ width: 30, height: 30, backgroundColor: c.linha }} />
+          <Pressable onPress={nada} style={{ width: 30, height: 30, backgroundColor: c.linhaForte }} />
+        </View>
+        {/* cortado-reticencias */}
+        <View style={{ width: 120 }}>
+          <Text numberOfLines={1} style={{ ...d.tipo.corpoP, color: c.texto }}>
+            {longo}
+          </Text>
+        </View>
+        {/* cortado-recorte: o antepassado com overflow hidden corta as linhas de baixo */}
+        <View style={{ width: 120, height: 20, overflow: 'hidden' }}>
+          <Text style={{ ...d.tipo.corpoP, color: c.texto }}>{longo}</Text>
+        </View>
+        {/* sobreposicao */}
+        <View style={{ height: 24 }}>
+          <Text style={{ ...d.tipo.corpoP, color: c.texto, position: 'absolute', left: 0 }}>Primeiro</Text>
+          <Text style={{ ...d.tipo.corpoP, color: c.texto, position: 'absolute', left: 24 }}>Segundo</Text>
+        </View>
+        {/* contraste */}
+        <Text style={{ ...d.tipo.corpoP, color: c.linha }}>Quase invisível</Text>
+        {/* contraste-gradiente: legível no início do gradiente, invisível no fim */}
+        <View style={{ height: d.alt.botao, justifyContent: 'center', paddingHorizontal: d.esp.l }}>
+          <LinearGradient testID="gradiente" colors={[c.fundo, c.texto]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={StyleSheet.absoluteFill} />
+          <Text style={{ ...d.tipo.corpoP, color: c.texto }}>Sobre o gradiente</Text>
+        </View>
+      </Secao>
+    </>
   );
 }
 
@@ -41,29 +102,12 @@ function Conteudo({ defeito }: { defeito: boolean }) {
       <Secao titulo="Botões de ícone">
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: esp.s }}>
           {NOMES_ICONES.map((n, i) => (
-            <BotaoIcone key={n} icone={n} rotulo={n} variante={i === 0 ? 'destaque' : 'suave'} aoPremir={nada} />
+            <BotaoIcone key={n} icone={n} rotulo={n} variante={DESTAQUE.includes(n) ? 'destaque' : 'suave'} aoPremir={nada} />
           ))}
         </View>
       </Secao>
 
-      {defeito ? (
-        <Secao titulo="Defeito de propósito">
-          {/* Centrado à mão com padding: é exatamente o que não se pode fazer. */}
-          <View
-            testID="ic-defeito"
-            style={{
-              width: d.alt.botaoIcone,
-              height: d.alt.botaoIcone,
-              borderRadius: d.raio.botao,
-              backgroundColor: c.destaqueSuave,
-              alignItems: 'center',
-              paddingTop: 3,
-            }}
-          >
-            <Icone nome="mais" cor={c.destaqueTexto} />
-          </View>
-        </Secao>
-      ) : null}
+      {defeito ? <Defeitos /> : null}
 
       <Secao titulo="Cartão">
         <Cartao>
@@ -125,7 +169,7 @@ export default function Catalogo() {
   const modo = p.modo === 'escuro' || p.modo === 'claro' ? p.modo : undefined;
   return (
     <TemaForcado temaId={p.tema} modo={modo}>
-      <Conteudo defeito={p.defeito === '1'} />
+      <Conteudo defeito={p.defeito === 'todos' || p.defeito === '1'} />
     </TemaForcado>
   );
 }

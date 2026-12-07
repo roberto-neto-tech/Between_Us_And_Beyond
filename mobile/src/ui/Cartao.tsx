@@ -2,15 +2,14 @@ import type { ReactNode } from 'react';
 import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useTema } from '../tema';
 
-type Props = {
+type Base = {
   children: ReactNode;
   semPadding?: boolean;
-  aoPremir?: () => void;
-  /** Rótulo para leitores de ecrã quando o cartão é tocável. */
-  rotulo?: string;
   estilo?: StyleProp<ViewStyle>;
   testID?: string;
 };
+/** Um cartão tocável tem sempre um rótulo para os leitores de ecrã. */
+type Props = Base & ({ aoPremir?: undefined; rotulo?: undefined } | { aoPremir: () => void; rotulo: string });
 
 export function Cartao({ children, semPadding = false, aoPremir, rotulo, estilo, testID }: Props) {
   const { c, d } = useTema();

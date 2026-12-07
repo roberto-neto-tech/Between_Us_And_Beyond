@@ -14,3 +14,14 @@ export function fundoAcao(c: Cores): { cor: string; gradiente?: [string, string]
 export function fundoMarcador(cor: string, c: Cores): string {
   return ajustarParaContraste(cor, c.sobreDestaque);
 }
+
+/**
+ * Pontos de início/fim (frações da caixa) que dão um gradiente a 135° como o `linear-gradient(135deg, …)`
+ * das maquetas, qualquer que seja a proporção da caixa (num quadrado: canto a canto).
+ */
+export function pontos135(largura: number, altura: number) {
+  if (!(largura > 0) || !(altura > 0)) return { start: { x: 0, y: 0 }, end: { x: 1, y: 1 } };
+  const sx = (largura - altura) / (4 * largura);
+  const sy = (altura - largura) / (4 * altura);
+  return { start: { x: sx, y: sy }, end: { x: 1 - sx, y: 1 - sy } };
+}

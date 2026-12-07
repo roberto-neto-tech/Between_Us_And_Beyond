@@ -6,13 +6,13 @@ type Props = { nome: string; quem: 'eu' | 'par'; tamanho?: 24 | 32 | 72; testID?
 
 const LETRA = { 24: 11, 32: 14, 72: 32 } as const;
 
-/** Círculo com a inicial, centrada pela caixa (flex). `eu`/`par` só como marcador. */
+/** Círculo com a inicial, centrada pela caixa (flex). `eu`/`par` só como marcador. testID `av-…` (npm run visual mede a inicial). */
 export function Avatar({ nome, quem, tamanho = 24, testID }: Props) {
   const { c, f } = useTema();
   const inicial = nome.trim().charAt(0).toLocaleUpperCase('pt-PT');
   return (
     <View
-      testID={testID}
+      testID={`av-${testID ?? quem}`}
       accessible
       accessibilityRole="image"
       accessibilityLabel={nome}

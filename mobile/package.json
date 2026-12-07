@@ -49,13 +49,19 @@
     "test": "jest",
     "typecheck": "tsc --noEmit",
     "lint": "expo lint",
-    "visual": "node scripts/visual.mjs"
+    "visual": "node scripts/visual.mjs",
+    "visual:teste": "node --test scripts/visual.test.mjs"
   },
   "private": true,
   "jest": {
     "preset": "jest-expo",
     "setupFiles": [
       "./jest.setup.ts"
+    ],
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "/scripts/",
+      "/test-out/"
     ]
   }
 }

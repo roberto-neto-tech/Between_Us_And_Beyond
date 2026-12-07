@@ -23,6 +23,12 @@ describe('Cartao', () => {
     expect(estilo((await screen.findByTestId('c')).props.style).padding).toBe(0);
   });
 
+  it('tocável sem rótulo não compila', () => {
+    // @ts-expect-error aoPremir exige rotulo
+    const el = <Cartao aoPremir={() => {}}>x</Cartao>;
+    expect(el).toBeTruthy();
+  });
+
   it('com aoPremir é um botão com rótulo', async () => {
     const f = jest.fn();
     await montar(

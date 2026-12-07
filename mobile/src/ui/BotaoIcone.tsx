@@ -37,28 +37,38 @@ export function BotaoIcone({ icone, rotulo, aoPremir, variante = 'destaque', tes
         opacity: pressed ? 0.85 : 1,
       })}
     >
+      {/* Sombra num invólucro: a caixa tem overflow hidden (gradiente) e cortá-la-ia. */}
       <View
-        testID={id}
         style={{
           width: alt.botaoIcone,
           height: alt.botaoIcone,
           borderRadius: raio.botao,
-          overflow: 'hidden',
-          alignItems: 'center',
-          justifyContent: 'center',
-          backgroundColor: destaque ? acao.cor : c.destaqueSuave,
+          boxShadow: destaque ? `0px 6px 16px ${c.destaqueSombra}` : undefined,
         }}
       >
-        {destaque && acao.gradiente ? (
-          <LinearGradient
-            testID="botao-gradiente"
-            colors={acao.gradiente}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={StyleSheet.absoluteFill}
-          />
-        ) : null}
-        <Icone nome={icone} tamanho={d.icone.m} cor={destaque ? c.sobreDestaque : c.destaqueTexto} testID={`${id}-svg`} />
+        <View
+          testID={id}
+          style={{
+            width: alt.botaoIcone,
+            height: alt.botaoIcone,
+            borderRadius: raio.botao,
+            overflow: 'hidden',
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: destaque ? acao.cor : c.destaqueSuave,
+          }}
+        >
+          {destaque && acao.gradiente ? (
+            <LinearGradient
+              testID="botao-gradiente"
+              colors={acao.gradiente}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={StyleSheet.absoluteFill}
+            />
+          ) : null}
+          <Icone nome={icone} tamanho={d.icone.m} cor={destaque ? c.sobreDestaque : c.destaqueTexto} testID={`${id}-svg`} />
+        </View>
       </View>
     </Pressable>
   );
