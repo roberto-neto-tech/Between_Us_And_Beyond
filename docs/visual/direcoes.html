@@ -10,21 +10,21 @@
   :root { --g: 8px; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: "Plus Jakarta Sans", -apple-system, "Segoe UI", Roboto, sans-serif; background: #EDEDF0; color: #18181B; padding: 32px 16px 64px; }
-  header.top { max-width: 1240px; margin: 0 auto 32px; }
+  header.top { max-width: 1480px; margin: 0 auto 32px; }
   header.top h1 { font-size: 28px; font-weight: 800; letter-spacing: -0.5px; }
   header.top p { margin-top: 8px; color: #52525B; font-size: 15px; line-height: 1.5; max-width: 760px; }
-  section.dir { max-width: 1240px; margin: 0 auto 48px; background: #fff; border-radius: 24px; padding: 32px; }
+  section.dir { max-width: 1480px; margin: 0 auto 48px; background: #fff; border-radius: 24px; padding: 32px; }
   .dir-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
   .dir-head h2 { font-size: 22px; font-weight: 800; letter-spacing: -0.3px; }
   .dir-head p { color: #52525B; font-size: 14px; line-height: 1.5; max-width: 620px; margin-top: 4px; }
   .swatches { display: flex; gap: 8px; }
   .sw { width: 40px; height: 40px; border-radius: 12px; border: 1px solid rgba(0,0,0,.08); position: relative; }
   .sw span { position: absolute; top: 44px; left: 50%; transform: translateX(-50%); font-size: 10px; color: #71717A; white-space: nowrap; }
-  .phones { display: grid; grid-template-columns: repeat(auto-fill, minmax(272px, 1fr)); gap: 24px; margin-top: 24px; }
+  .phones { display: grid; grid-template-columns: repeat(4, 320px); justify-content: space-between; gap: 24px; margin-top: 24px; }
   .cap { font-size: 12px; font-weight: 600; color: #71717A; text-transform: uppercase; letter-spacing: .6px; margin-bottom: 8px; text-align: center; }
 
   /* ---------- telemóvel ---------- */
-  .phone { width: 272px; height: 576px; margin: 0 auto; border-radius: 40px; background: var(--bg); border: 8px solid #0B0B0D; overflow: hidden; display: flex; flex-direction: column; color: var(--ink); position: relative; }
+  .phone { width: 320px; height: 692px; margin: 0 auto; border-radius: 40px; background: var(--bg); border: 8px solid #0B0B0D; overflow: hidden; display: flex; flex-direction: column; color: var(--ink); position: relative; }
   .status { height: 40px; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; font-size: 12px; font-weight: 700; }
   .scr { flex: 1; overflow: hidden; padding: 8px 16px 0; }
   .appbar { display: flex; align-items: center; gap: 8px; height: 40px; margin-bottom: 8px; }
@@ -75,6 +75,16 @@
   .tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 10px; font-weight: 700; color: var(--muted); }
   .tab svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .tab.on { color: var(--accent-ink); }
+  .sb { display: flex; align-items: center; gap: 6px; } .sb svg { height: 11px; width: auto; fill: currentColor; }
+  .appbar .ic-btn { margin-left: auto; }
+  .ic-btn { width: 40px; height: 40px; border-radius: 14px; background: var(--accent); display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 16px var(--accent-shadow); flex: none; }
+  .ic-btn svg { width: 22px; height: 22px; display: block; stroke: var(--on-accent); fill: none; stroke-width: 2.4; stroke-linecap: round; }
+  .space-ic { display: flex !important; align-items: center; justify-content: center; }
+  .space-ic .heart { width: 18px; height: 18px; display: block; fill: var(--accent-ink); }
+  .hero .space-ic .heart { width: 36px; height: 36px; }
+  .row .end { display: flex; align-items: center; gap: 4px; }
+  .chev { width: 18px; height: 18px; display: block; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .appbar b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .fab { position: absolute; right: 16px; bottom: 88px; width: 56px; height: 56px; border-radius: 18px; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; font-size: 28px; font-weight: 500; box-shadow: 0 8px 24px var(--accent-shadow); }
 
   /* ---------- direções ---------- */
@@ -84,8 +94,8 @@
   .B.dark { --bg:#0F0E14; --card:#1A1822; --ink:#F4F2FA; --muted:#9C97AE; --line:#272433; --line-strong:#3E3A50; --accent-ink:#C4B5FD; --accent-soft:#2A2140; --shadow:none; --tabbar:#15131C; }
   .C { --bg:#F5F6F2; --card:#FFFFFF; --ink:#1A1F1B; --muted:#6B746D; --line:#E6E9E3; --line-strong:#CDD3CA; --accent:#2F6B55; --accent-ink:#2F6B55; --on-accent:#fff; --accent-soft:#DFEDE5; --accent-shadow:rgba(47,107,85,.3); --me:#2F6B55; --partner:#E58E6C; --photo:linear-gradient(135deg,#F3C7A8,#E58E6C 50%,#5E8F76); --shadow:0 1px 2px rgba(26,31,27,.04); --tabbar:#FFFFFFEE; }
   .C.dark { --bg:#101412; --card:#18201C; --ink:#EEF3EF; --muted:#94A098; --line:#243029; --line-strong:#3A4A41; --accent:#5FB08F; --accent-ink:#7CCBA9; --on-accent:#0B1A13; --accent-soft:#1D3328; --shadow:none; --tabbar:#141A17; }
-  .B .btn, .B .fab { background: var(--accent); }
-  footer { max-width: 1240px; margin: 0 auto; color: #71717A; font-size: 13px; line-height: 1.6; }
+  .B .btn, .B .fab, .B .ic-btn { background: var(--accent); }
+  footer { max-width: 1480px; margin: 0 auto; color: #71717A; font-size: 13px; line-height: 1.6; }
 </style>
 </head>
 <body>
@@ -94,7 +104,7 @@
   <p>Inspiradas no que as apps mais descarregadas de 2026 têm em comum (fundos neutros, uma só cor de destaque, títulos grandes, cartões com cantos suaves, grelha de 8 pontos, modo escuro cuidado) — sem copiar nenhuma. Todas usam a mesma grelha e as mesmas medidas; muda a personalidade da cor. A letra manuscrita fica só nos textos do diário.</p>
 </header>
 <div id="out"></div>
-<footer>Medidas comuns às três: grelha de 8 pt (margens 16, espaço entre blocos 16/24), cantos 16 nos cartões e 14 nos botões, botões com 48 pt de altura, letra Plus Jakarta Sans (títulos 28/800, texto 14–15), barra de baixo com 3 separadores e ícones, contraste AA nos textos.</footer>
+<footer>Medidas comuns às três: grelha de 8 pt (margens 16, espaço entre blocos 16/24), cantos 16 nos cartões e 14 nos botões, botões com 48 pt de altura, ícones sempre desenhados (nunca letras como "+" ou "›") e centrados pela caixa, ação principal no topo (nunca por cima do conteúdo), letra Plus Jakarta Sans (títulos 28/800, texto 14–15), barra de baixo com 3 separadores e ícones, contraste AA nos textos.</footer>
 
 <script>
 const D = [
@@ -107,38 +117,42 @@ const ic = {
   mom:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="9" cy="11" r="2"/><path d="m21 17-5-5-9 8"/></svg>',
   nos:'<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>'
 };
-const status = '<div class="status"><span>9:41</span><span>●●● ▮</span></div>';
+const status = '<div class="status"><span>9:41</span><span class="sb"><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2" width="3" height="10" rx="1"/></svg><svg viewBox="0 0 26 12"><rect x="0.5" y="0.5" width="22" height="11" rx="3" fill="none" stroke="currentColor"/><rect x="2.5" y="2.5" width="16" height="7" rx="1.5"/><rect x="24" y="4" width="2" height="4" rx="1"/></svg></span></div>';
 const tabs = on => `<div class="tabs">${[["dia","Diário"],["mom","Momentos"],["nos","Nós"]].map(([k,l])=>`<div class="tab ${k===on?"on":""}">${ic[k]}${l}</div>`).join("")}</div>`;
-const bar = `<div class="appbar"><div class="space-ic">❤</div><b>Entre Nós e Mais Além</b></div>`;
+const heart = '<svg class="heart" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-7.5-10.6A4.4 4.4 0 0 1 12 7.6a4.4 4.4 0 0 1 7.5 2.8C19.5 16.4 12 21 12 21z"/></svg>';
+const plus = '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>';
+const chev = '<svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>';
+const bar = (acao) => `<div class="appbar"><div class="space-ic">${heart}</div><b>Entre Nós e Mais Além</b>${acao ? `<div class="ic-btn" aria-label="${acao}">${plus}</div>` : ""}</div>`;
 
-const diario = () => `${status}<div class="scr">${bar}
+const diario = () => `${status}<div class="scr">${bar("Escrever")}
   <h3 class="t">Diário a dois</h3><p class="sub">128 dias escritos juntos</p>
   <div class="card"><div class="day"><strong>Hoje · 7 dez</strong><span class="chip">Às cegas</span></div>
     <div class="who"><div class="av eu">R</div><div class="nm">Tu</div><p class="hand">Riste-te do meu café queimado e fizeste outro sem dizer nada.</p></div>
     <div class="who"><div class="av par">M</div><div class="nm">Marina</div><div class="blur"><i></i><i></i><em>Já escreveu. Escreve a tua para ver.</em></div></div>
   </div>
   <p class="month">Dezembro 2026</p>
-  <div class="card"><div class="mini"><strong style="font-size:13px">6 dez</strong><span class="chip">❤ Revelado</span></div>
+  <div class="card"><div class="mini"><strong style="font-size:13px">6 dez</strong><span class="chip">Revelado</span></div>
     <p class="hand" style="font-size:18px;margin-top:8px">O abraço à porta antes do trabalho.</p></div>
-</div>${tabs("dia")}<div class="fab">+</div>`;
+</div>${tabs("dia")}`;
 
-const momentos = () => `${status}<div class="scr">${bar}
+const momentos = () => `${status}<div class="scr">${bar("Novo momento")}
   <h3 class="t">Momentos</h3><p class="sub">24 momentos guardados</p>
   <div class="card mom"><div class="ph"></div><div class="in"><h4>Jantar no Alameda 10</h4><p class="meta">Restaurante · Porto · 28 nov</p></div></div>
   <div class="grid2">
-    <div class="card"><div class="ph" style="filter:hue-rotate(40deg)"></div><div class="in"><h4>Praia em dezembro</h4><p class="meta">Passeio · 15 nov</p></div></div>
+    <div class="card"><div class="ph" style="filter:hue-rotate(40deg)"></div><div class="in"><h4>Praia da Luz</h4><p class="meta">Passeio · 15 nov</p></div></div>
     <div class="card"><div class="ph" style="filter:hue-rotate(-30deg)"></div><div class="in"><h4>O Castelo</h4><p class="meta">Viagem · 2 nov</p></div></div>
   </div>
-</div>${tabs("mom")}<div class="fab">+</div>`;
+</div>${tabs("mom")}`;
 
-const nos = () => `${status}<div class="scr">
-  <div class="hero"><div class="space-ic">❤</div><h3 class="t">Entre Nós e Mais Além</h3>
+const nos = (d) => `${status}<div class="scr">
+  <div class="hero"><div class="space-ic">${heart}</div><h3 class="t">Entre Nós e Mais Além</h3>
     <div class="pair"><span class="av eu">R</span> Roberto &amp; Marina <span class="av par">M</span></div></div>
   <div class="card" style="text-align:center"><div class="big">390</div><p class="meta" style="margin:0">dias juntos</p></div>
   <div class="card" style="padding:0 16px">
-    <div class="row"><span>Nome e ícone</span><span>›</span></div>
-    <div class="row"><span>Lembrete diário</span><span>21:00 ›</span></div>
-    <div class="row"><span>Definições</span><span>›</span></div>
+    <div class="row"><span>Nome e ícone</span><span class="end">${chev}</span></div>
+    <div class="row"><span>Lembrete diário</span><span class="end">21:00${chev}</span></div>
+    <div class="row"><span>Tema</span><span class="end">${d.nome.split(" · ")[1]}${chev}</span></div>
+    <div class="row"><span>Definições</span><span class="end">${chev}</span></div>
   </div>
 </div>${tabs("nos")}`;
 
@@ -150,7 +164,7 @@ D.forEach(d => {
     <div class="phones">
       <div><p class="cap">Diário · claro</p><div class="phone ${d.k}">${diario()}</div></div>
       <div><p class="cap">Momentos · claro</p><div class="phone ${d.k}">${momentos()}</div></div>
-      <div><p class="cap">Nós · claro</p><div class="phone ${d.k}">${nos()}</div></div>
+      <div><p class="cap">Nós · claro</p><div class="phone ${d.k}">${nos(d)}</div></div>
       <div><p class="cap">Diário · escuro</p><div class="phone ${d.k} dark">${diario()}</div></div>
     </div>`;
   out.appendChild(s);

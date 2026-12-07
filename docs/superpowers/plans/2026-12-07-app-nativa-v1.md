@@ -22,6 +22,7 @@
 - Entrar com email (código de 6 dígitos), Apple e Google. "Apagar a minha conta" dentro da app.
 - `espacos.plano` existe com valor por defeito `'gratis'`; nenhuma lógica de pagamento.
 - Supabase na região UE (`eu-central-1`, Frankfurt).
+- **Regras de pormenor (pedidas pelo Roberto):** ícones sempre desenhados em SVG (`Icone`), nunca letras como "+", "›" ou emojis a fazer de ícone; tudo o que é ícone, inicial ou número dentro de uma caixa é centrado pela caixa (flex), nunca por `padding`/`lineHeight` à mão; a ação principal fica no cabeçalho (`BotaoIcone` 40×40), nunca um botão a flutuar por cima do conteúdo; texto nunca cortado com reticências em ecrãs de 375 pt; alvos de toque ≥ 44 pt; `eu`/`par` só como marcadores (avatares, pontos, bordas) — texto colorido usa `euTexto`/`parTexto`. Os ecrãs só usam os componentes de `mobile/src/ui/` para estes elementos. `npm run visual` (Task 8c) tem de passar sem problemas antes de cada commit de ecrã.
 - **Visual:** cores só via `useTema()` (nunca hexadecimais nos ecrãs); medidas só via `esp`, `raio`, `tipo`, `alt` de `mobile/src/design.ts` (grelha de 8). Letra Plus Jakarta Sans; Caveat nos textos do diário. Cada tarefa de ecrã (9–14) termina com screenshots (web, 390×844) no tema por defeito claro e escuro e num segundo tema, revistos contra `docs/visual/` (alinhamentos, contraste, espaçamentos).
 - Letra manuscrita Caveat nos textos do diário; crédito "Feita pela Marina e pelo Roberto" em Nós → Sobre.
 - Nome da app: *Between Us and Beyond* (en) / *Entre Nós e Mais Além* (pt); por baixo do ícone *Between Us* / *Entre Nós*; identificador `com.betweenusandbeyond.app`; esquema `betweenus`.
@@ -272,6 +273,18 @@ Regras:
 - [ ] **Step 1:** Testes: `razao('#000','#fff') ≈ 21`; `ajustarParaContraste('#FFD54F','#FFFFFF') ` dá razão ≥ 4,5; em todos os `TEMAS` (claro e escuro) `texto`/`cartao` ≥ 7, `suave`/`cartao` ≥ 4,5, `destaqueTexto`/`cartao` ≥ 4,5; `gerarTema` com destaque amarelo-claro produz `destaqueTexto` com ≥ 4,5 em claro e escuro; Provider: `definirTema('salvia')` persiste e sobrevive a remontar; 6.º personalizado é recusado; apagar o ativo volta a `'linho'`.
 - [ ] **Step 2–4:** FALHA → implementar → `npm test && npm run typecheck && npm run lint` ok. Se algum valor de `docs/visual/` falhar o contraste, ajustar só esse valor (anotar no relatório).
 - [ ] **Step 5:** Commit `"App: design system e temas"`.
+
+### Task 8c: Componentes base e verificação visual automática
+
+**Files:**
+- Create: `mobile/src/ui/Icone.tsx` (`react-native-svg`; nomes: `mais`, `seta`, `voltar`, `fechar`, `coracao`, `diario`, `momentos`, `nos`, `foto`, `cadeado`, `definicoes`, `partilhar`, `lixo`, `editar`, `visto`; traço 2, cantos redondos, viewBox 24, desenhados centrados na viewBox), `Botao.tsx` (primário/secundário/perigo, altura 48, raio 14, gradiente quando `c.destaqueGradiente`, estado a carregar), `BotaoIcone.tsx` (40×40, raio 14, ícone 22 centrado, `accessibilityLabel` obrigatório), `Cartao.tsx`, `Chip.tsx` (altura 24), `Avatar.tsx` (inicial centrada; tamanhos 24/32/72), `Linha.tsx` (altura 48, título, valor, `seta`), `Cabecalho.tsx` (ícone do espaço + nome numa linha + `acao?`), `Titulo.tsx` (título 28 + subtítulo), `mobile/app/dev/catalogo.tsx` (todos os componentes, com `?tema=linho|lilas|salvia&modo=claro|escuro`, só em desenvolvimento)
+- Create: `mobile/scripts/visual.mjs` + script `"visual"` em `mobile/package.json`: `expo export -p web`, servir `dist`, abrir cada rota indicada (por defeito `/dev/catalogo` e as rotas listadas em `scripts/rotas-visuais.json`) a 375×812 e 430×932, nos 3 temas × claro/escuro, guardar screenshots em `mobile/test-out/visual/` e falhar com lista de problemas: (1) ícone fora do centro da caixa > 0,5 px (elementos com `testID` a começar por `ic-`); (2) texto cortado (largura natural > caixa); (3) sobreposição de texto/botões visíveis; (4) alvo de toque < 44 px; (5) margens laterais ≠ 16 no conteúdo direto do ecrã; (6) contraste de texto < 4,5 (cor calculada vs fundo do antepassado).
+- Test: `mobile/src/ui/*.test.tsx` (props, acessibilidade, gradiente só no Lilás), e `node scripts/visual.mjs` num ficheiro com um defeito de propósito (ícone com `paddingTop`) tem de falhar.
+- Install: `react-native-svg`, `react-native-web` (já), `playwright` como devDependency (usar o Chromium pré-instalado).
+
+- [ ] **Step 1:** Testes dos componentes e da verificação (o caso com defeito tem de falhar) → FALHA.
+- [ ] **Step 2:** Implementar; `npm test && npm run typecheck && npm run lint && npm run visual` ok.
+- [ ] **Step 3:** Commit `"App: componentes base e verificação visual"`.
 
 ### Task 9: Entrar e primeira vez
 
