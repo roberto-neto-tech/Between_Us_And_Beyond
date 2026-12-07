@@ -14,7 +14,7 @@ begin
   insert into momentos (espaco_id, autor_id, titulo, dia, fotos)
   values (e.id, r, 'Praia', '2026-07-01', array[e.id || '/' || r || '/a.jpg']) returning id into mid;
   perform tests.como_admin();
-  insert into tests.m30 values ('r', r::text), ('m', m::text), ('x', x::text), ('e', e.id::text), ('mid', mid::text);
+  insert into tests.m30 values ('r', r::text), ('m', m::text), ('x', x::text), ('e', e.id::text), ('ex', ex.id::text), ('mid', mid::text);
   insert into storage.objects (bucket_id, name, owner) values ('fotos', e.id || '/' || r || '/a.jpg', r);
 end $$;
 
@@ -55,7 +55,7 @@ begin
   perform tests.como(r);
   update momentos set titulo = 'Praia 2'; get diagnostics n = row_count; assert n = 1, 'R não editou o seu';
   perform tests.erro(format('update momentos set fotos = ''{}'', autor_id = %L', m), '%row-level security%');
-  perform tests.erro(format('update momentos set fotos = ''{}'', espaco_id = (select espaco_id from membros where user_id = %L)', x), '%row-level security%');
+  perform tests.erro(format('update momentos set fotos = ''{}'', espaco_id = %L', (select v::uuid from tests.m30 where chave = 'ex')), '%row-level security%');
   perform tests.como_admin();
   select atualizado_em into depois from momentos;
   assert depois > antes, 'atualizado_em não mudou';
@@ -136,6 +136,20 @@ begin
   insert into storage.objects (bucket_id, name) values ('outro', 'abc'), ('fotos', 'lixo.jpg');
   perform tests.como((select v::uuid from tests.m30 where chave = 'm'));
   select count(*) into n from storage.objects; assert n = 1, 'esperava-se só a foto própria, viu ' || n;
+  perform tests.como_admin();
+end $$;
+
+-- espaço fechado: o membro restante cria e edita; o autor apaga o seu
+do $$
+declare m uuid := (select v::uuid from tests.m30 where chave = 'm'); e uuid := (select v::uuid from tests.m30 where chave = 'e');
+  n int; mid uuid;
+begin
+  perform tests.como_admin();
+  update espacos set fechado = true where id = e;
+  perform tests.como(m);
+  insert into momentos (espaco_id, autor_id, titulo, dia) values (e, m, 'Depois', current_date) returning id into mid;
+  update momentos set titulo = 'Depois 2' where id = mid; get diagnostics n = row_count; assert n = 1, 'M não editou em espaço fechado';
+  delete from momentos where id = mid; get diagnostics n = row_count; assert n = 1, 'M não apagou o seu';
   perform tests.como_admin();
 end $$;
 
