@@ -1,0 +1,131 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useColorScheme } from 'react-native';
+import { design, fontes } from '../design';
+import { gerarTema } from './gerar';
+import { TEMAS, TEMA_PADRAO } from './predefinidos';
+import type { Cores, TemaDef, TemaPers } from './tipos';
+
+const CHAVE = 'tema.v1';
+export const MAX_PERSONALIZADOS = 5;
+
+export type Modo = 'auto' | 'claro' | 'escuro';
+type Guardado = { id: string; modo: Modo; personalizados: TemaPers[] };
+const INICIAL: Guardado = { id: TEMA_PADRAO, modo: 'auto', personalizados: [] };
+
+export type ContextoTema = {
+  c: Cores;
+  d: typeof design;
+  f: typeof fontes;
+  escuro: boolean;
+  temaId: string;
+  modo: Modo;
+  temas: TemaDef[];
+  personalizados: TemaPers[];
+  definirTema: (id: string) => Promise<void>;
+  definirModo: (m: Modo) => Promise<void>;
+  /** Devolve false se já há 5 temas personalizados (e este é novo). */
+  guardarPersonalizado: (p: TemaPers) => Promise<boolean>;
+  apagarPersonalizado: (id: string) => Promise<void>;
+};
+
+const Ctx = createContext<ContextoTema | null>(null);
+
+function ler(bruto: string | null): Guardado {
+  if (!bruto) return INICIAL;
+  try {
+    const j = JSON.parse(bruto) as Partial<Guardado>;
+    const modo: Modo = j.modo === 'claro' || j.modo === 'escuro' ? j.modo : 'auto';
+    const personalizados = Array.isArray(j.personalizados) ? j.personalizados.slice(0, MAX_PERSONALIZADOS) : [];
+    const id = typeof j.id === 'string' ? j.id : TEMA_PADRAO;
+    const existe = TEMAS.some((t) => t.id === id) || personalizados.some((p) => p.id === id);
+    return { id: existe ? id : TEMA_PADRAO, modo, personalizados };
+  } catch {
+    return INICIAL;
+  }
+}
+
+export function TemaProvider({ children }: { children: ReactNode }) {
+  const [estado, setEstado] = useState<Guardado>(INICIAL);
+  const atual = useRef<Guardado>(INICIAL);
+  const carregado = useRef<Promise<void> | null>(null);
+  const sistema = useColorScheme();
+
+  const aplicar = useCallback(async (novo: Guardado) => {
+    atual.current = novo;
+    setEstado(novo);
+    try {
+      await AsyncStorage.setItem(CHAVE, JSON.stringify(novo));
+    } catch {
+      // sem armazenamento: o tema fica só em memória
+    }
+  }, []);
+
+  useEffect(() => {
+    carregado.current = (async () => {
+      try {
+        const g = ler(await AsyncStorage.getItem(CHAVE));
+        atual.current = g;
+        setEstado(g);
+      } catch {
+        // sem armazenamento: tema por defeito
+      }
+    })();
+  }, []);
+
+  const depoisDeCarregar = useCallback(async () => {
+    await carregado.current;
+  }, []);
+
+  const valor = useMemo<ContextoTema>(() => {
+    const temas = [...TEMAS, ...estado.personalizados.map(gerarTema)];
+    const tema = temas.find((t) => t.id === estado.id) ?? TEMAS[0];
+    const escuro = estado.modo === 'auto' ? sistema === 'dark' : estado.modo === 'escuro';
+    return {
+      c: escuro ? tema.escuro : tema.claro,
+      d: design,
+      f: fontes,
+      escuro,
+      temaId: tema.id,
+      modo: estado.modo,
+      temas,
+      personalizados: estado.personalizados,
+      definirTema: async (id) => {
+        await depoisDeCarregar();
+        const g = atual.current;
+        if (!TEMAS.some((t) => t.id === id) && !g.personalizados.some((p) => p.id === id)) return;
+        await aplicar({ ...g, id });
+      },
+      definirModo: async (modo) => {
+        await depoisDeCarregar();
+        await aplicar({ ...atual.current, modo });
+      },
+      guardarPersonalizado: async (p) => {
+        await depoisDeCarregar();
+        const g = atual.current;
+        const existe = g.personalizados.some((x) => x.id === p.id);
+        if (!existe && g.personalizados.length >= MAX_PERSONALIZADOS) return false;
+        const personalizados = existe ? g.personalizados.map((x) => (x.id === p.id ? p : x)) : [...g.personalizados, p];
+        await aplicar({ ...g, personalizados });
+        return true;
+      },
+      apagarPersonalizado: async (id) => {
+        await depoisDeCarregar();
+        const g = atual.current;
+        await aplicar({
+          ...g,
+          id: g.id === id ? TEMA_PADRAO : g.id,
+          personalizados: g.personalizados.filter((p) => p.id !== id),
+        });
+      },
+    };
+  }, [estado, sistema, aplicar, depoisDeCarregar]);
+
+  return <Ctx.Provider value={valor}>{children}</Ctx.Provider>;
+}
+
+export function useTema(): ContextoTema {
+  const v = useContext(Ctx);
+  if (!v) throw new Error('useTema tem de ser usado dentro de <TemaProvider>.');
+  return v;
+}

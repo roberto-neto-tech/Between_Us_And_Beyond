@@ -1,0 +1,124 @@
+import type { TemaDef } from './tipos';
+
+const PERIGO = { claro: '#C0392B', escuro: '#E5604F' };
+
+const linhoClaro = {
+  fundo: '#FBF8F4',
+  cartao: '#FFFFFF',
+  texto: '#1D1B19',
+  suave: '#7A726B',
+  linha: '#EFE8E0',
+  linhaForte: '#D9CFC4',
+  destaque: '#E8634F',
+  destaqueTexto: '#C9472F',
+  sobreDestaque: '#FFFFFF',
+  destaqueSuave: '#FDE7E2',
+  destaqueSombra: 'rgba(232,99,79,0.35)',
+  eu: '#5B6CF0',
+  par: '#E8634F',
+  perigo: PERIGO.claro,
+  barraTabs: '#FFFFFFEE',
+  foto: ['#F7C9A9', '#E8634F', '#B23A5C'],
+} satisfies TemaDef['claro'];
+
+const lilasClaro = {
+  fundo: '#F7F6FB',
+  cartao: '#FFFFFF',
+  texto: '#17151F',
+  suave: '#6F6A80',
+  linha: '#ECEAF3',
+  linhaForte: '#D3CFE2',
+  destaque: '#8B5CF6',
+  destaqueGradiente: ['#8B5CF6', '#EC4899'],
+  destaqueTexto: '#7C3AED',
+  sobreDestaque: '#FFFFFF',
+  destaqueSuave: '#EFE7FE',
+  destaqueSombra: 'rgba(139,92,246,0.35)',
+  eu: '#7C3AED',
+  par: '#EC4899',
+  perigo: PERIGO.claro,
+  barraTabs: '#FFFFFFEE',
+  foto: ['#C4B5FD', '#8B5CF6', '#EC4899'],
+} satisfies TemaDef['claro'];
+
+const salviaClaro = {
+  fundo: '#F5F6F2',
+  cartao: '#FFFFFF',
+  texto: '#1A1F1B',
+  suave: '#6B746D',
+  linha: '#E6E9E3',
+  linhaForte: '#CDD3CA',
+  destaque: '#2F6B55',
+  destaqueTexto: '#2F6B55',
+  sobreDestaque: '#FFFFFF',
+  destaqueSuave: '#DFEDE5',
+  destaqueSombra: 'rgba(47,107,85,0.3)',
+  eu: '#2F6B55',
+  par: '#E58E6C',
+  perigo: PERIGO.claro,
+  barraTabs: '#FFFFFFEE',
+  foto: ['#F3C7A8', '#E58E6C', '#5E8F76'],
+} satisfies TemaDef['claro'];
+
+// Nas variantes escuras do HTML, o que não é redefinido herda do claro
+// (destaque, sobreDestaque, destaqueSombra, eu, par, foto).
+export const TEMAS: TemaDef[] = [
+  {
+    id: 'linho',
+    nome: 'Linho & Coral',
+    claro: linhoClaro,
+    escuro: {
+      ...linhoClaro,
+      fundo: '#141210',
+      cartao: '#1E1B18',
+      texto: '#F6F1EC',
+      suave: '#A39A91',
+      linha: '#2B2723',
+      linhaForte: '#4A433C',
+      destaqueTexto: '#FF8A73',
+      destaqueSuave: '#3A221C',
+      barraTabs: '#1A1714',
+      perigo: PERIGO.escuro,
+    },
+  },
+  {
+    id: 'lilas',
+    nome: 'Lilás ao Anoitecer',
+    claro: lilasClaro,
+    escuro: {
+      ...lilasClaro,
+      fundo: '#0F0E14',
+      cartao: '#1A1822',
+      texto: '#F4F2FA',
+      suave: '#9C97AE',
+      linha: '#272433',
+      linhaForte: '#3E3A50',
+      destaqueTexto: '#C4B5FD',
+      destaqueSuave: '#2A2140',
+      barraTabs: '#15131C',
+      perigo: PERIGO.escuro,
+    },
+  },
+  {
+    id: 'salvia',
+    nome: 'Sálvia & Pêssego',
+    claro: salviaClaro,
+    escuro: {
+      ...salviaClaro,
+      fundo: '#101412',
+      cartao: '#18201C',
+      texto: '#EEF3EF',
+      suave: '#94A098',
+      linha: '#243029',
+      linhaForte: '#3A4A41',
+      destaque: '#5FB08F',
+      destaqueTexto: '#7CCBA9',
+      sobreDestaque: '#0B1A13',
+      destaqueSuave: '#1D3328',
+      barraTabs: '#141A17',
+      perigo: PERIGO.escuro,
+    },
+  },
+];
+
+export const TEMA_PADRAO = 'linho';
