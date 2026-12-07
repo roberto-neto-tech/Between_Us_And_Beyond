@@ -1,0 +1,61 @@
+import { fireEvent, screen } from '@testing-library/react-native';
+import { Botao } from './Botao';
+import { estilo, montar } from './testUtil';
+
+describe('Botao', () => {
+  it('mostra o título, é um botão e chama aoPremir', async () => {
+    const f = jest.fn();
+    await montar(<Botao titulo="Guardar" aoPremir={f} />);
+    const b = await screen.findByRole('button', { name: 'Guardar' });
+    fireEvent.press(b);
+    expect(f).toHaveBeenCalledTimes(1);
+  });
+
+  it('altura 48 e raio 14', async () => {
+    await montar(<Botao titulo="Guardar" aoPremir={() => {}} testID="b" />);
+    const s = estilo((await screen.findByTestId('b-caixa')).props.style);
+    expect(s.height).toBe(48);
+    expect(s.borderRadius).toBe(14);
+  });
+
+  it('a carregar: não chama aoPremir, fica ocupado e mostra o indicador', async () => {
+    const f = jest.fn();
+    await montar(<Botao titulo="Guardar" aoPremir={f} aCarregar />);
+    const b = await screen.findByRole('button', { name: 'Guardar' });
+    expect(b.props.accessibilityState).toMatchObject({ busy: true, disabled: true });
+    fireEvent.press(b);
+    expect(f).not.toHaveBeenCalled();
+    expect(screen.getByTestId('botao-indicador')).toBeTruthy();
+  });
+
+  it('desativado não chama aoPremir', async () => {
+    const f = jest.fn();
+    await montar(<Botao titulo="Guardar" aoPremir={f} desativado />);
+    fireEvent.press(await screen.findByRole('button', { name: 'Guardar' }));
+    expect(f).not.toHaveBeenCalled();
+  });
+
+  it('gradiente só no Lilás (primário)', async () => {
+    const r = await montar(<Botao titulo="Guardar" aoPremir={() => {}} />, 'lilas');
+    expect(await screen.findByTestId('botao-gradiente')).toBeTruthy();
+    await r.unmount();
+    for (const id of ['linho', 'salvia']) {
+      const r2 = await montar(<Botao titulo="Guardar" aoPremir={() => {}} />, id);
+      await screen.findByRole('button', { name: 'Guardar' });
+      expect(screen.queryByTestId('botao-gradiente')).toBeNull();
+      await r2.unmount();
+    }
+  });
+
+  it('secundário e perigo não usam gradiente, nem no Lilás', async () => {
+    await montar(
+      <>
+        <Botao titulo="A" variante="secundario" aoPremir={() => {}} />
+        <Botao titulo="B" variante="perigo" aoPremir={() => {}} />
+      </>,
+      'lilas',
+    );
+    await screen.findByRole('button', { name: 'A' });
+    expect(screen.queryByTestId('botao-gradiente')).toBeNull();
+  });
+});

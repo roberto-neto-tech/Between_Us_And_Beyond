@@ -9,3 +9,4 @@ mobile/node_modules
 mobile/.expo
 mobile/dist
 supabase/.temp
+mobile/test-out

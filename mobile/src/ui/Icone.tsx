@@ -1,0 +1,63 @@
+import Svg, { Circle, Path, Rect } from 'react-native-svg';
+import { useTema } from '../tema';
+
+// Ícones desenhados (nunca letras). viewBox 24, traço 2, cantos redondos.
+// Cada desenho está centrado na viewBox: o centro da sua caixa é (12, 12)
+// (confirmado por `npm run visual`, que mede a tinta de cada ícone).
+type Forma =
+  | { p: string }
+  | { c: [number, number, number] }
+  | { r: [number, number, number, number, number] };
+
+const ICONES = {
+  mais: [{ p: 'M12 5v14M5 12h14' }],
+  seta: [{ p: 'm9 6 6 6-6 6' }],
+  voltar: [{ p: 'm15 6-6 6 6 6' }],
+  fechar: [{ p: 'M6 6l12 12M18 6 6 18' }],
+  coracao: [{ p: 'M12 19.37s-8-4.6-8-10.1A4.3 4.3 0 0 1 12 6.77a4.3 4.3 0 0 1 8 2.5c0 5.5-8 10.1-8 10.1z' }],
+  diario: [{ p: 'M5 5a2 2 0 0 1 2-2h12v18H7a2 2 0 0 1-2-2zM9 8h6M9 12h6' }],
+  momentos: [{ r: [3, 4.5, 18, 15, 3] }, { c: [9, 10.5, 2] }, { p: 'm21 15.5-5-5-9 9' }],
+  nos: [{ c: [9, 8, 3] }, { p: 'M3 19a6 6 0 0 1 12 0' }, { c: [16.5, 9, 2.5] }, { p: 'M17 14.5a5 5 0 0 1 4 4.5' }],
+  foto: [{ r: [3, 7, 18, 13, 2.5] }, { p: 'M8.5 7 10 4h4l1.5 3' }, { c: [12, 13.5, 3.5] }],
+  cadeado: [{ r: [5, 11, 14, 10, 2] }, { p: 'M8 11V7a4 4 0 0 1 8 0v4' }],
+  definicoes: [{ p: 'M4 7h10M18 7h2M4 17h2M10 17h10' }, { c: [16, 7, 2] }, { c: [8, 17, 2] }],
+  partilhar: [{ p: 'M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7' }],
+  lixo: [{ p: 'M4 7h16M9 7V3h6v4M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13' }],
+  editar: [{ p: 'M4.1 19.9h4l11-11a2.8 2.8 0 0 0-4-4l-11 11zM13.6 6.4l4 4' }],
+  visto: [{ p: 'm5 12.25 4.5 4.5L19 7.25' }],
+} satisfies Record<string, Forma[]>;
+
+export type NomeIcone = keyof typeof ICONES;
+export const NOMES_ICONES = Object.keys(ICONES) as NomeIcone[];
+
+type Props = { nome: NomeIcone; tamanho?: number; cor?: string; testID?: string };
+
+export function Icone({ nome, tamanho = 22, cor, testID }: Props) {
+  const { c } = useTema();
+  const traco = cor ?? c.texto;
+  const comum = { stroke: traco, strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', fill: 'none' } as const;
+  return (
+    <Svg
+      width={tamanho}
+      height={tamanho}
+      viewBox="0 0 24 24"
+      testID={testID}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      aria-hidden
+      pointerEvents="none"
+      // Por cima de fundos posicionados (gradiente do Lilás).
+      style={{ position: 'relative' }}
+    >
+      {(ICONES[nome] as Forma[]).map((f, i) =>
+        'p' in f ? (
+          <Path key={i} d={f.p} {...comum} />
+        ) : 'c' in f ? (
+          <Circle key={i} cx={f.c[0]} cy={f.c[1]} r={f.c[2]} {...comum} />
+        ) : (
+          <Rect key={i} x={f.r[0]} y={f.r[1]} width={f.r[2]} height={f.r[3]} rx={f.r[4]} {...comum} />
+        ),
+      )}
+    </Svg>
+  );
+}

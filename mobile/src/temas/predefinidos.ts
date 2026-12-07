@@ -7,11 +7,11 @@ const linhoClaro = {
   fundo: '#FBF8F4',
   cartao: '#FFFFFF',
   texto: '#1D1B19',
-  suave: '#7A726B',
+  suave: '#79716A', // #7A726B do HTML, 1 tom abaixo para 4,5 sobre o fundo
   linha: '#EFE8E0',
   linhaForte: '#D9CFC4',
   destaque: '#E8634F',
-  destaqueTexto: '#C9472F',
+  destaqueTexto: '#BB422C', // #C9472F do HTML ajustado para 4,5 sobre o destaque suave
   sobreDestaque: '#FFFFFF',
   destaqueSuave: '#FDE7E2',
   destaqueSombra: 'rgba(232,99,79,0.35)',
@@ -46,7 +46,7 @@ const salviaClaro = {
   fundo: '#F5F6F2',
   cartao: '#FFFFFF',
   texto: '#1A1F1B',
-  suave: '#6B746D',
+  suave: '#6A736C', // #6B746D do HTML, 1 tom abaixo para 4,5 sobre o fundo
   linha: '#E6E9E3',
   linhaForte: '#CDD3CA',
   destaque: '#2F6B55',

@@ -25,6 +25,10 @@ describe('temas predefinidos', () => {
         expect(razao(c.destaqueTexto, c.cartao)).toBeGreaterThanOrEqual(4.5);
         expect(razao(c.euTexto, c.cartao)).toBeGreaterThanOrEqual(4.5);
         expect(razao(c.parTexto, c.cartao)).toBeGreaterThanOrEqual(4.5);
+        // Textos também aparecem diretamente sobre o fundo e sobre o destaque suave (chips).
+        expect(razao(c.suave, c.fundo)).toBeGreaterThanOrEqual(4.5);
+        expect(razao(c.destaqueTexto, c.fundo)).toBeGreaterThanOrEqual(4.5);
+        expect(razao(c.destaqueTexto, c.destaqueSuave)).toBeGreaterThanOrEqual(4.5);
       });
     }
   }

@@ -13,7 +13,24 @@ export const raio = {
   telefone: 40,
 } as const;
 
-export const alt = { botao: 48, linha: 48, chip: 24, barraTabs: 72, fab: 56, avatar: 24 } as const;
+export const alt = {
+  botao: 48,
+  linha: 48,
+  chip: 24,
+  barraTabs: 72,
+  fab: 56,
+  avatar: 24,
+  avatarM: 32,
+  avatarG: 72,
+  cabecalho: 40,
+  botaoIcone: 40,
+  iconeEspaco: 32,
+  /** Alvo de toque mínimo (pt). */
+  toque: 44,
+} as const;
+
+/** Tamanhos dos ícones desenhados. */
+export const icone = { m: 22, p: 18, xp: 14 } as const;
 
 export const fontes = {
   r: 'PlusJakartaSans_400Regular',
@@ -44,8 +61,12 @@ export const tipo = {
     letterSpacing: 0.6,
   },
   tab: { fontFamily: fontes.b, fontSize: 10, fontWeight: '700' },
+  botao: { fontFamily: fontes.b, fontSize: 15, fontWeight: '700' },
+  chip: { fontFamily: fontes.b, fontSize: 11, fontWeight: '700' },
+  subtitulo: { fontFamily: fontes.m, fontSize: 13, fontWeight: '500' },
+  cabecalho: { fontFamily: fontes.b, fontSize: 13, fontWeight: '700' },
   numeroGrande: { fontFamily: fontes.xb, fontSize: 40, fontWeight: '800', letterSpacing: -1 },
   mao: { fontFamily: fontes.mao, fontSize: 21, lineHeight: 25 },
 } satisfies Record<string, Tipo>;
 
-export const design = { esp, raio, alt, tipo, fontes };
+export const design = { esp, raio, alt, icone, tipo, fontes };

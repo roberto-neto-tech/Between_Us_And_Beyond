@@ -148,3 +148,17 @@ export function useTema(): ContextoTema {
   if (!v) throw new Error('useTema tem de ser usado dentro de <TemaProvider>.');
   return v;
 }
+
+/**
+ * Força um tema e/ou modo só para os filhos, sem guardar nada (catálogo e verificação visual).
+ * Ids desconhecidos são ignorados.
+ */
+export function TemaForcado({ temaId, modo, children }: { temaId?: string; modo?: 'claro' | 'escuro'; children: ReactNode }) {
+  const base = useTema();
+  const valor = useMemo<ContextoTema>(() => {
+    const tema = base.temas.find((t) => t.id === temaId) ?? base.temas.find((t) => t.id === base.temaId) ?? TEMAS[0];
+    const escuro = modo ? modo === 'escuro' : base.escuro;
+    return { ...base, c: escuro ? tema.escuro : tema.claro, escuro, temaId: tema.id, modo: modo ?? base.modo };
+  }, [base, temaId, modo]);
+  return <Ctx.Provider value={valor}>{children}</Ctx.Provider>;
+}

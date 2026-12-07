@@ -1,0 +1,43 @@
+import { Text, View } from 'react-native';
+import { useTema } from '../tema';
+import { fundoMarcador } from './cores';
+
+type Props = { nome: string; quem: 'eu' | 'par'; tamanho?: 24 | 32 | 72; testID?: string };
+
+const LETRA = { 24: 11, 32: 14, 72: 32 } as const;
+
+/** Círculo com a inicial, centrada pela caixa (flex). `eu`/`par` só como marcador. */
+export function Avatar({ nome, quem, tamanho = 24, testID }: Props) {
+  const { c, f } = useTema();
+  const inicial = nome.trim().charAt(0).toLocaleUpperCase('pt-PT');
+  return (
+    <View
+      testID={testID}
+      accessible
+      accessibilityRole="image"
+      accessibilityLabel={nome}
+      style={{
+        width: tamanho,
+        height: tamanho,
+        borderRadius: tamanho / 2,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: fundoMarcador(quem === 'eu' ? c.eu : c.par, c),
+      }}
+    >
+      <Text
+        style={{
+          fontFamily: f.xb,
+          fontWeight: '800',
+          fontSize: LETRA[tamanho],
+          lineHeight: Math.round(LETRA[tamanho] * 1.25),
+          textAlign: 'center',
+          includeFontPadding: false,
+          color: c.sobreDestaque,
+        }}
+      >
+        {inicial}
+      </Text>
+    </View>
+  );
+}
