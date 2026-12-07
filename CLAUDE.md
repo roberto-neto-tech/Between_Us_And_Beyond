@@ -132,3 +132,17 @@ no `openEditor` (corpo + gravação) e, se puder ser apagado, em `canDelete`.
 - Copy curto, direto e carinhoso; botões dizem o que fazem ("Guardar", "Revelar como surpresa").
 - Erros explicam o que fazer, sem pedir desculpa.
 - Manter a letra manuscrita onde é pessoal (particularidades, notas, frases do dia).
+
+## App nativa (`mobile/` + `supabase/`)
+
+A app nativa (Expo + Expo Router + TypeScript, backend Supabase) vive em `mobile/` e `supabase/`.
+**A app atual continua a ser `src/app.html`**: o Roberto e a Marina usam-na todos os dias, por isso
+nada do trabalho na app nativa pode partir `src/app.html`, `test/` nem a publicação no claude.ai.
+
+- `npm run db:test` — testes da base de dados Supabase (`supabase/tests`).
+- `npm run fn:test` — testes das funções Edge (`supabase/functions`).
+- `cd mobile && npm test` — testes Jest da app (`jest-expo`); `npm run typecheck` para o TypeScript.
+- `cd mobile && npx expo start` — arrancar a app em desenvolvimento.
+- Rotas em `mobile/app/`, código em `mobile/src/` (`tema.ts`, `textos/`, `lib/`). Texto visível ao
+  utilizador sempre via `t()` (`mobile/src/textos`), em português de Portugal.
+- Identificador `com.betweenusandbeyond.app`, esquema `betweenus`.
