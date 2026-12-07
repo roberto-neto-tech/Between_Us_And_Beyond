@@ -1,4 +1,4 @@
-# Nosso Caminho v1 (lojas) — plano de construção
+# Between Us and Beyond v1 (lojas) — plano de construção
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -23,6 +23,7 @@
 - `espacos.plano` existe com valor por defeito `'gratis'`; nenhuma lógica de pagamento.
 - Supabase na região UE (`eu-central-1`, Frankfurt).
 - Letra manuscrita Caveat nos textos do diário; crédito "Feita pela Marina e pelo Roberto" em Nós → Sobre.
+- Nome da app: *Between Us and Beyond* (en) / *Entre Nós e Mais Além* (pt); por baixo do ícone *Between Us* / *Entre Nós*; identificador `com.betweenusandbeyond.app`; esquema `betweenus`.
 - Identificadores do domínio em português (tabelas, funções SQL, ficheiros de ecrãs), como no resto do projeto.
 
 ## Review Focus
@@ -42,7 +43,7 @@
 Os testes correm num Postgres local descartável com um "shim" que imita as partes do Supabase usadas (esquemas `auth` e `storage`, papéis `anon`/`authenticated`/`service_role`). Não depende de Docker.
 
 **Files:**
-- Create: `supabase/config.toml` (via `npx supabase init`, `project_id = "nosso-caminho"`)
+- Create: `supabase/config.toml` (via `npx supabase init`, `project_id = "between-us-and-beyond"`)
 - Create: `supabase/tests/shim.sql`, `supabase/tests/helpers.sql`, `supabase/tests/run.mjs`, `supabase/tests/000_smoke.test.sql`
 - Modify: `package.json` (raiz) — script `"db:test": "node supabase/tests/run.mjs"`
 
@@ -64,7 +65,7 @@ Os testes correm num Postgres local descartável com um "shim" que imita as part
 **Interfaces:**
 - Produces (tabelas):
   - `perfis(user_id uuid pk → auth.users on delete cascade, nome text not null check 1–40 após trim, tratamento text not null check in ('ele','ela','neutro'), fuso text not null default 'Europe/Lisbon', lembrete_ativo bool not null default true, lembrete_hora time not null default '21:00', ultimo_lembrete date, criado_em timestamptz default now())`
-  - `espacos(id uuid pk default gen_random_uuid(), codigo text unique not null, inicio_relacao date, plano text not null default 'gratis' check in ('gratis','pago'), fechado bool not null default false, criado_em)`
+  - `espacos(id uuid pk default gen_random_uuid(), codigo text unique not null, inicio_relacao date, plano text not null default 'gratis' check in ('gratis','pago'), fechado bool not null default false, nome text check (nome is null or char_length(btrim(nome)) between 1 and 30), icone_emoji text check (char_length(icone_emoji) <= 16), icone_cor text check (icone_cor in ('ambar','coral','rosa','lilas','azul','menta','verde','cinza')), icone_foto text, criado_em)` — `nome` null = nome da app na língua de cada um
   - `membros(espaco_id uuid → espacos on delete cascade, user_id uuid → auth.users on delete cascade, estado text not null check in ('ativo','arquivado','saiu'), entrou_em timestamptz default now(), primary key(espaco_id,user_id))` + índice único parcial `(user_id) where estado='ativo'`
   - `dispositivos(token text pk, user_id uuid → auth.users on delete cascade, plataforma text check in ('ios','android','web'), atualizado_em)`
 - Produces (funções, `security definer`, `set search_path = public`):
@@ -75,7 +76,7 @@ Os testes correm num Postgres local descartável com um "shim" que imita as part
   - `criar_espaco() returns espacos`
   - `entrar_espaco(p_codigo text) returns espacos`
 - Erros (sempre `raise exception '<codigo>'`): `sem_perfil`, `ja_tem_par`, `codigo_invalido`, `espaco_cheio`, `proprio_espaco`, `fuso_invalido`.
-- RLS: `perfis` select se `user_id = auth.uid()` ou existe um espaço onde `perfis.user_id` é membro e `sou_membro(espaco)` é verdade para quem lê; insert/update só o próprio. `espacos` select se `sou_membro(id)`; update só `inicio_relacao` por membro ativo (política + `grant update (inicio_relacao)`). `membros` select se `sou_membro(espaco_id)`; sem insert/update/delete diretos. `dispositivos` CRUD só `user_id = auth.uid()`.
+- RLS: `perfis` select se `user_id = auth.uid()` ou existe um espaço onde `perfis.user_id` é membro e `sou_membro(espaco)` é verdade para quem lê; insert/update só o próprio. `espacos` select se `sou_membro(id)`; update só por membro ativo (`id = meu_espaco()`) e só das colunas `inicio_relacao, nome, icone_emoji, icone_cor, icone_foto` (política + `grant update (…)` dessas colunas); `icone_foto` tem de começar por `id || '/'`. `membros` select se `sou_membro(espaco_id)`; sem insert/update/delete diretos. `dispositivos` CRUD só `user_id = auth.uid()`.
 
 Regras de `criar_espaco`: sem perfil → `sem_perfil`; se tem espaço ativo com dois membros ativos → `ja_tem_par`; se tem espaço ativo só seu e não fechado → devolve esse (idempotente); se o espaço ativo está fechado → passa-o a `arquivado` e cria um novo. Código gerado aleatório no alfabeto dos Global Constraints, repete se colidir.
 
@@ -90,6 +91,7 @@ Regras de `entrar_espaco`: normaliza `upper(regexp_replace(p_codigo,'\s','','g')
   - `sozinho_entra_noutro`: X cria espaço sozinho, depois entra no espaço de Y → espaço antigo de X `arquivado`, novo `ativo`.
   - `sem_perfil`: utilizador sem perfil → `criar_espaco()` dá `sem_perfil`.
   - `estranho_nao_le`: X (sem relação) não vê linhas de `espacos`, `membros` nem o perfil de R.
+  - `nome_do_espaco`: M muda `nome` para 'Nosso Caminho' → R vê-o; 31 caracteres → erro de check; X não consegue atualizar (0 linhas); R não consegue mudar `plano` nem `codigo` (permissão negada).
   - `fuso_invalido`: `guardar_perfil('R','ele','Marte/Base')` → `fuso_invalido`.
 - [ ] **Step 2:** `npm run db:test -- 010` → FALHA (tabelas não existem).
 - [ ] **Step 3:** Escrever a migração (tabelas, índices, RLS, funções, `grant execute` a `authenticated` nas RPCs; `revoke` de `public`).
@@ -163,7 +165,7 @@ Regras:
 **Interfaces:**
 - Produces:
   - `exportar_meus_dados() returns jsonb` — `{"perfil": {nome, tratamento}, "diario": [{espaco_id, dia, texto}], "momentos": [{id, espaco_id, titulo, dia, categoria, local, texto, fotos, extra}]}` só com o que é do próprio, em todos os espaços onde é membro.
-  - `sair_do_espaco_bd(p_user uuid, p_espaco uuid) returns void` — **só `service_role`** (`revoke` de `authenticated`): entradas do diário do utilizador nesse espaço → `texto = null, apagado = true`; apaga os seus momentos; `membros.estado = 'saiu'`; `espacos.fechado = true`; apaga avisos pendentes para o par que digam respeito a esse utilizador.
+  - `sair_do_espaco_bd(p_user uuid, p_espaco uuid) returns void` — **só `service_role`** (`revoke` de `authenticated`): entradas do diário do utilizador nesse espaço → `texto = null, apagado = true`; apaga os seus momentos; se `espacos.icone_foto` está na pasta do utilizador passa a null; `membros.estado = 'saiu'`; `espacos.fechado = true`; apaga avisos pendentes para o par que digam respeito a esse utilizador.
   - `criar_lembretes(p_agora timestamptz) returns int` — **só `service_role`**: para cada perfil com `lembrete_ativo`, membro ativo de espaço não fechado, `(p_agora at time zone fuso)::time >= lembrete_hora`, `ultimo_lembrete is distinct from` dia local, e sem entrada no diário nesse dia local → insere aviso `lembrete` com `dados = {"par_nome","par_tratamento"}` (nulls se sem par) e atualiza `ultimo_lembrete`. Devolve quantos criou.
 - Também: `escrever_diario` passa a recusar `espaco_fechado` (já previsto na Task 3; confirmar teste aqui).
 
@@ -212,14 +214,14 @@ Regras:
 **Interfaces:**
 - Produces:
   - `tema.ts`: `cores.claro`/`cores.escuro` com `fundo`, `cartao`, `texto`, `suave`, `eu` (azul `#3B6FD6`), `par` (rosa `#D9577F`), `destaque` (âmbar `#E8A33D`), `perigo`; `fontes = {display:'BricolageGrotesque_700Bold', corpo:'Onest_400Regular', corpoForte:'Onest_600SemiBold', mao:'Caveat_500Medium'}`; `useTema(): {c: typeof cores.claro, f: typeof fontes, escuro: boolean}` (segue o sistema).
-  - `t(chave: ChaveTexto, vars?: Record<string,string|number>): string` com `{var}` substituído; `ChaveTexto = keyof typeof pt`.
+  - `t(chave: ChaveTexto, vars?: Record<string,string|number>): string` com `{var}` substituído; `ChaveTexto = keyof typeof pt`. `pt.nomeApp = 'Entre Nós e Mais Além'`. `SUGESTOES_NOME = ['Nosso Caminho','Entre Nós','Nós Dois','A Nossa História','O Nosso Cantinho','Lado a Lado','Só Nosso']` (inglês entra na v2, já previsto: `en.ts` com `nomeApp = 'Between Us and Beyond'` e as sugestões EN da spec 5.11).
   - `genero.ts`: `em(nome: string, t: Tratamento): string` → `"no Roberto"|"na Marina"|"em Alex"`; `perguntaDiario(nome, t)` → `"O que amaste hoje no Roberto?"`; `oA(nome, t)` → `"o Roberto"|"a Marina"|"Alex"`.
   - `datas.ts`: `hojeLocal(): string` (`AAAA-MM-DD` no fuso do aparelho), `diasAtras(dia: string, hoje: string): number`, `podeEscrever(dia: string, hoje: string): boolean` (0–7), `fusoAparelho(): string` (`Intl.DateTimeFormat().resolvedOptions().timeZone`), `formatarDia(dia: string): string` → `"5 dez"`, `mesAno(dia)` → `"Dezembro 2026"`.
   - `mobile/package.json` scripts: `test` (jest com preset `jest-expo`), `typecheck` (`tsc --noEmit`), `lint` (`expo lint`).
 
 - [ ] **Step 1: Testes:** `genero.test.ts` (3 tratamentos × `em`, `perguntaDiario`, `oA`); `datas.test.ts`: `podeEscrever('2026-12-01','2026-12-08') === true`, `('2026-11-30','2026-12-08') === false`, `('2026-12-09','2026-12-08') === false`; `mesAno('2026-12-05') === 'Dezembro 2026'`.
 - [ ] **Step 2:** `cd mobile && npm test` → FALHA.
-- [ ] **Step 3:** Implementar; carregar fontes em `app/_layout.tsx` com `useFonts` e ecrã simples "Nosso Caminho".
+- [ ] **Step 3:** Implementar; carregar fontes em `app/_layout.tsx` com `useFonts` e ecrã simples com `t('nomeApp')`.
 - [ ] **Step 4:** `npm test && npm run typecheck` → ok; `npx expo export -p web` termina sem erros.
 - [ ] **Step 5:** Commit `"App: projeto Expo, tema, textos e género"`.
 
@@ -231,18 +233,18 @@ Regras:
 - Create: `mobile/.env.example` (`EXPO_PUBLIC_SUPABASE_URL=`, `EXPO_PUBLIC_SUPABASE_ANON_KEY=`, `EXPO_PUBLIC_DEMO=0`)
 
 **Interfaces:**
-- Produces `tipos.ts`: `Perfil {userId, nome, tratamento, fuso, lembreteAtivo, lembreteHora}`, `Espaco {id, codigo, inicioRelacao: string|null, fechado: boolean, plano: 'gratis'|'pago'}`, `Membro {userId, estado}`, `DiaDiario {dia, meuTexto: string|null, parEscreveu: boolean, parTexto: string|null, parApagado: boolean}`, `Momento {id, autorId, titulo, dia, categoria, local, texto, fotos: string[], extra}`, `NovoMomento = Omit<Momento,'id'|'autorId'>`.
+- Produces `tipos.ts`: `Perfil {userId, nome, tratamento, fuso, lembreteAtivo, lembreteHora}`, `Espaco {id, codigo, inicioRelacao: string|null, fechado: boolean, plano: 'gratis'|'pago', nome: string|null, iconeEmoji: string|null, iconeCor: string|null, iconeFoto: string|null}`, `Membro {userId, estado}`, `DiaDiario {dia, meuTexto: string|null, parEscreveu: boolean, parTexto: string|null, parApagado: boolean}`, `Momento {id, autorId, titulo, dia, categoria, local, texto, fotos: string[], extra}`, `NovoMomento = Omit<Momento,'id'|'autorId'>`.
 - Produces `api/index.ts` — interface `Api` e `export const api: Api` (escolhe `supabase.ts` ou, com `EXPO_PUBLIC_DEMO=1`, `demo.ts` da Task 16):
   - `sessao(): Promise<{userId: string}|null>`, `aoMudarSessao(cb): () => void`
   - `enviarCodigoEmail(email)`, `confirmarCodigoEmail(email, codigo)`, `entrarComApple()`, `entrarComGoogle()`, `terminarSessao()`
   - `meuPerfil(): Promise<Perfil|null>`, `guardarPerfil(nome, tratamento, fuso): Promise<Perfil>`, `atualizarLembrete(ativo, hora)`
-  - `meuEspaco(): Promise<{espaco: Espaco, par: Perfil|null, eu: Perfil}|null>`, `espacosAnteriores(): Promise<Espaco[]>`, `criarEspaco(): Promise<Espaco>`, `entrarEspaco(codigo): Promise<Espaco>`, `definirInicioRelacao(dia|null)`
+  - `meuEspaco(): Promise<{espaco: Espaco, par: Perfil|null, eu: Perfil}|null>`, `espacosAnteriores(): Promise<Espaco[]>`, `criarEspaco(): Promise<Espaco>`, `entrarEspaco(codigo): Promise<Espaco>`, `definirInicioRelacao(dia|null)`, `atualizarEspaco(campos: Partial<Pick<Espaco,'nome'|'iconeEmoji'|'iconeCor'|'iconeFoto'>>): Promise<Espaco>`
   - `diasDiario(opc: {espacoId?, antes?, procura?}): Promise<DiaDiario[]>`, `escreverDiario(dia, texto): Promise<void>`, `diasJuntos(espacoId?): Promise<number>`
   - `momentos(espacoId?): Promise<Momento[]>`, `guardarMomento(m: NovoMomento & {id?: string}): Promise<Momento>`, `apagarMomento(id)`, `enviarFoto(uriLocal): Promise<string>` (caminho no bucket), `apagarFotos(caminhos: string[])`, `urlsFotos(caminhos): Promise<Record<string,string>>` (URLs assinados, 1 h, em cache em memória até 50 min)
   - `registarDispositivo(token, plataforma)`, `exportarMeusDados(): Promise<unknown>`, `sairDoEspaco()`, `apagarConta()`
 - Produces `erros.ts`: `class ErroApp extends Error { codigo: string }`; `traduzirErro(e: unknown): string` → texto PT para cada código das Tasks 2–5 (`codigo_invalido` → `"Esse código não existe. Confirma as letras com o teu par."`, `espaco_cheio` → `"Esse espaço já tem duas pessoas."`, `proprio_espaco` → `"Esse é o teu próprio código. Envia-o ao teu par."`, `ja_tem_par` → `"Já estás num espaço com o teu par."`, `dia_fora_do_limite` → `"Só dá para escrever até 7 dias para trás."`, `texto_vazio` → `"Escreve pelo menos uma palavra."`, `texto_longo` → `"Texto demasiado longo (máx. 2000 caracteres)."`, `espaco_fechado` → `"Este espaço está só para leitura."`, rede (`TypeError: Network request failed`/`fetch failed`) → `"Sem ligação. Tenta outra vez quando tiveres rede."`, desconhecido → `"Algo correu mal. Tenta outra vez."`).
 - `lib/supabase.ts`: `createClient` com `AsyncStorage`, `autoRefreshToken`, `persistSession`, `detectSessionInUrl: false`; `AppState` liga/desliga `startAutoRefresh`.
-- `entrarComApple`: iOS usa `expo-apple-authentication` + `signInWithIdToken({provider:'apple', token, nonce})` (nonce SHA-256 via `expo-crypto`); Android/web usa OAuth. `entrarComGoogle`: `signInWithOAuth({provider:'google', options:{redirectTo: makeRedirectUri({scheme:'nossocaminho'}), skipBrowserRedirect:true}})` + `WebBrowser.openAuthSessionAsync` + `exchangeCodeForSession`.
+- `entrarComApple`: iOS usa `expo-apple-authentication` + `signInWithIdToken({provider:'apple', token, nonce})` (nonce SHA-256 via `expo-crypto`); Android/web usa OAuth. `entrarComGoogle`: `signInWithOAuth({provider:'google', options:{redirectTo: makeRedirectUri({scheme:'betweenus'}), skipBrowserRedirect:true}})` + `WebBrowser.openAuthSessionAsync` + `exchangeCodeForSession`.
 
 - [ ] **Step 1:** Testes `erros.test.ts`: cada código acima → texto exato; `new TypeError('Network request failed')` → texto de rede; `{message:'qualquer'}` → genérico.
 - [ ] **Step 2:** `npm test -- erros` → FALHA.
@@ -261,9 +263,9 @@ Regras:
 - Consumes: `api` (Task 8).
 - Produces: `useSessao(): {userId: string|null, carregando: boolean}`; `useEspaco(): {espaco, eu, par, recarregar(): Promise<void>, carregando}`; `rotaInicial(s: {sessao: boolean, perfil: boolean, espaco: boolean}): '/entrar'|'/primeira-vez/perfil'|'/primeira-vez/espaco'|'/(tabs)/diario'` (puro, testado).
 - Ecrãs:
-  - `entrar`: título "Nosso Caminho", subtítulo "O vosso espaço a dois.", botões "Continuar com a Apple" (iOS primeiro), "Continuar com o Google", campo email + "Enviar código" → campo de 6 dígitos + "Entrar". Erros com `traduzirErro`.
+  - `entrar`: título `t('nomeApp')`, subtítulo "O vosso espaço a dois.", botões "Continuar com a Apple" (iOS primeiro), "Continuar com o Google", campo email + "Enviar código" → campo de 6 dígitos + "Entrar". Erros com `traduzirErro`.
   - `primeira-vez/perfil`: "Como te chamas?" (1–40), "Como preferes ser tratado/a?" (Ele / Ela / Neutro, obrigatório), "Continuar" → `guardarPerfil(nome, trat, fusoAparelho())`.
-  - `primeira-vez/espaco`: "Criar o nosso espaço" → mostra o código grande + "Enviar ao meu par" (`Share.share({message: "Entra no nosso espaço no Nosso Caminho com o código {codigo}"})`) + "Continuar sem esperar"; ou "Tenho um código" → campo (aceita minúsculas/espaços) + "Entrar".
+  - `primeira-vez/espaco`: "Criar o nosso espaço" → mostra o código grande + "Enviar ao meu par" (`Share.share({message: "Entra no nosso espaço na app Entre Nós e Mais Além com o código {codigo}"})`) + "Continuar sem esperar"; ou "Tenho um código" → campo (aceita minúsculas/espaços) + "Entrar".
 
 - [ ] **Step 1:** Testes: `rota.test.ts` cobre as 4 combinações. `espaco.test.tsx` (RNTL, `api` mockado): "Tenho um código" com `entrarEspaco` a rejeitar `ErroApp('espaco_cheio')` mostra `"Esse espaço já tem duas pessoas."`; "Criar o nosso espaço" mostra o código devolvido.
 - [ ] **Step 2:** `npm test` → FALHA.
@@ -326,17 +328,19 @@ Regras:
 ### Task 13: Nós, definições e espaço anterior
 
 **Files:**
-- Create: `mobile/app/(tabs)/nos/index.tsx`, `mobile/app/(tabs)/nos/definicoes.tsx`, `mobile/app/(tabs)/nos/sobre.tsx`, `mobile/app/(tabs)/nos/anterior.tsx`
+- Create: `mobile/src/componentes/IconeEspaco.tsx`, `mobile/app/(tabs)/nos/nome.tsx`, `mobile/app/(tabs)/nos/index.tsx`, `mobile/app/(tabs)/nos/definicoes.tsx`, `mobile/app/(tabs)/nos/sobre.tsx`, `mobile/app/(tabs)/nos/anterior.tsx`
 - Test: `mobile/app/(tabs)/nos/index.test.tsx`
 
 **Interfaces:**
 - Consumes: `useEspaco`, `api.definirInicioRelacao`, `api.atualizarLembrete`, `api.espacosAnteriores`, `useDiario(espacoId)`.
-- `nos/index`: nomes dos dois (cores eu/par), "Há {n} dias juntos" se houver `inicioRelacao` (senão "Quando começou a vossa história?" → escolher data), código de convite se ainda sem par, ligações para Definições, Espaço anterior (só se `espacosAnteriores().length > 0`), Sobre.
+- `nomeDoEspaco(e: Espaco): string` (em `mobile/src/lib/espaco.ts`) → `e.nome ?? t('nomeApp')`; usado no cabeçalho dos separadores e em Nós. `IconeEspaco({espaco, tamanho})`: foto (URL assinado) se houver e carregar, senão emoji sobre a cor (por defeito ❤ sobre âmbar).
+- `nos/nome`: lista `SUGESTOES_NOME` + "Outro…" (campo até 30) + "Usar o nome da app" (põe `nome = null`); escolher emoji (grelha dos 20 emojis de `ICONES` da app atual) e cor (8), ou "Usar uma foto" (`prepararFoto` com largura 512, enviada para `{espaco}/{eu}/icone-{uuid}.jpg`). "Guardar" → `api.atualizarEspaco`.
+- `nos/index`: ícone e nome do espaço (toque → `nos/nome`), nomes dos dois (cores eu/par), "Há {n} dias juntos" se houver `inicioRelacao` (senão "Quando começou a vossa história?" → escolher data), código de convite se ainda sem par, ligações para Definições, Espaço anterior (só se `espacosAnteriores().length > 0`), Sobre.
 - `definicoes`: nome e tratamento (editar), lembrete (interruptor + hora, por defeito 21:00), "Terminar sessão", "Sair do espaço" e "Apagar a minha conta" (levam à Task 14).
 - `sobre`: "Feita pela Marina e pelo Roberto", versão da app, ligação à política de privacidade (`Linking.openURL(Constants.expoConfig.extra.privacidadeUrl)`).
 - `anterior`: só leitura — diário (`useDiario(espacoId)` sem botões de escrever) e momentos desse espaço.
 
-- [ ] **Step 1:** Teste: com `inicioRelacao = hoje − 390 dias` mostra "Há 390 dias juntos"; com `par: null` mostra o código.
+- [ ] **Step 1:** Testes: com `inicioRelacao = hoje − 390 dias` mostra "Há 390 dias juntos"; com `par: null` mostra o código; `nomeDoEspaco({nome:null})` → `'Entre Nós e Mais Além'`; em `nos/nome`, escolher "Nosso Caminho" e "Guardar" chama `atualizarEspaco({nome:'Nosso Caminho', …})`; "Outro…" com 31 caracteres desativa "Guardar".
 - [ ] **Step 2–4:** FALHA → implementar → `npm test && npm run typecheck` ok.
 - [ ] **Step 5:** Commit `"App: Nós e definições"`.
 
@@ -347,7 +351,7 @@ Regras:
 - Test: `mobile/src/lib/copia.test.ts`, `mobile/app/(tabs)/nos/sair.test.tsx`
 
 **Interfaces:**
-- Produces `copia.ts`: `montarZip(dados: unknown, fotos: {caminho: string, base64: string}[]): Promise<string>` → base64 de um ZIP com `dados.json` e `fotos/<nome>.jpg`; `guardarEPartilhar(base64Zip: string, nomeFicheiro: string): Promise<void>` (escreve em `FileSystem.cacheDirectory` e `Sharing.shareAsync`, `mimeType: 'application/zip'`). Nome: `nosso-caminho-copia-AAAA-MM-DD.zip`.
+- Produces `copia.ts`: `montarZip(dados: unknown, fotos: {caminho: string, base64: string}[]): Promise<string>` → base64 de um ZIP com `dados.json` e `fotos/<nome>.jpg`; `guardarEPartilhar(base64Zip: string, nomeFicheiro: string): Promise<void>` (escreve em `FileSystem.cacheDirectory` e `Sharing.shareAsync`, `mimeType: 'application/zip'`). Nome: `entre-nos-copia-AAAA-MM-DD.zip`.
 - Ecrã `sair` (parâmetro `modo: 'sair'|'apagar'`): explica em 3 linhas o que acontece (o que é teu sai contigo; o teu par fica com o que é dele; não dá para desfazer); botão "Descarregar uma cópia" (exporta, descarrega as próprias fotos por URL assinado, `montarZip`, partilha); confirmação no próprio ecrã — escrever `SAIR` ou `APAGAR` para ativar o botão final "Sair do espaço"/"Apagar a minha conta"; chama `api.sairDoEspaco()`/`api.apagarConta()`; depois `recarregar()`/`terminarSessao()`.
 
 - [ ] **Step 1: Testes:** `montarZip` → abrir com `JSZip.loadAsync` e encontrar `dados.json` igual ao objeto e `fotos/a.jpg`. `sair.test.tsx`: botão final desativado até escrever `SAIR`; depois chama `api.sairDoEspaco` uma vez.
@@ -400,14 +404,14 @@ Regras:
 ### Task 17: Configuração de builds, textos das lojas e lançamento
 
 **Files:**
-- Modify: `mobile/app.json` — `name: "Nosso Caminho"`, `slug: "nosso-caminho"`, `scheme: "nossocaminho"`, `ios.bundleIdentifier` e `android.package` = `pt.nossocaminho.app` (**confirmar com o Roberto**), `ios.usesAppleSignIn: true`, `ios.infoPlist.NSPhotoLibraryUsageDescription: "Para juntares fotos aos vossos momentos."`, `ios.config.usesNonExemptEncryption: false`, `android.permissions` mínimas, plugins (`expo-router`, `expo-notifications`, `expo-apple-authentication`, `expo-image-picker` com a mesma frase), `extra.privacidadeUrl`.
+- Modify: `mobile/app.json` — `name: "Between Us"`, `slug: "between-us-and-beyond"`, `scheme: "betweenus"`, `ios.bundleIdentifier` e `android.package` = `com.betweenusandbeyond.app`, `locales: {pt: "./locales/pt.json", en: "./locales/en.json"}` com `CFBundleDisplayName` "Entre Nós"/"Between Us" (Android: `app_name` localizado pelo mesmo mecanismo do SDK em uso ou um config plugin pequeno em `mobile/plugins/nome-localizado.js`), `ios.usesAppleSignIn: true`, `ios.infoPlist.NSPhotoLibraryUsageDescription: "Para juntares fotos aos vossos momentos."`, `ios.config.usesNonExemptEncryption: false`, `android.permissions` mínimas, plugins (`expo-router`, `expo-notifications`, `expo-apple-authentication`, `expo-image-picker` com a mesma frase), `extra.privacidadeUrl`.
 - Create: `mobile/eas.json` (perfis `development`, `preview` — APK interno —, `production` com `autoIncrement`)
 - Create: `store/privacidade.md` (política em PT-PT: que dados, para quê, onde — UE —, quem vê, como exportar/apagar, contacto), `store/textos-pt.md` (nome, subtítulo ≤30, descrição curta ≤80, descrição longa, palavras-chave ≤100, notas para a revisão da Apple com conta de teste), `store/etiquetas-privacidade.md` (respostas para App Privacy e Data safety: email, nome, conteúdo do utilizador, fotos, identificador de dispositivo para avisos; sem rastreio; sem anúncios)
 - Create: `docs/lancamento.md` — lista de verificação com donos
 
 **Conteúdo de `docs/lancamento.md`** (cada linha com caixa e dono):
 - Roberto: conta Apple Developer (99 €/ano) e Google Play Console (25 €); confirmar se a conta Google é pessoal nova (teste fechado de 14 dias).
-- Roberto (com Claude): criar projeto Supabase em `eu-central-1`; aplicar migrações (`npx supabase db push` ou ferramenta MCP); ativar `pg_cron`/`pg_net`; criar segredos `url_funcoes` e `chave_servico` no vault; publicar as 3 funções; Auth: email OTP de 6 dígitos, Apple (Service ID + chave), Google (IDs de cliente iOS/Android/web), URL de redirecionamento `nossocaminho://`.
+- Roberto (com Claude): criar projeto Supabase em `eu-central-1`; aplicar migrações (`npx supabase db push` ou ferramenta MCP); ativar `pg_cron`/`pg_net`; criar segredos `url_funcoes` e `chave_servico` no vault; publicar as 3 funções; Auth: email OTP de 6 dígitos, Apple (Service ID + chave), Google (IDs de cliente iOS/Android/web), URL de redirecionamento `betweenus://`.
 - Roberto: alojar `store/privacidade.md` num URL público e pô-lo em `extra.privacidadeUrl`.
 - Claude: `eas build -p android --profile preview` → enviar ao teste fechado do Google Play **o mais cedo possível** (14 dias, 12+ testadores que o Roberto convida).
 - Claude: `eas build -p ios --profile production` + `eas submit` → TestFlight para o Roberto e a Marina.

@@ -1,6 +1,6 @@
-# Nosso Caminho — app para as lojas (v1 e v1.1)
+# Between Us and Beyond — app para as lojas (v1 e v1.1)
 
-Data: 07/12/2026 · Marina e Roberto · Estado: **para validação da Marina**
+Data: 07/12/2026 · Marina e Roberto · Estado: **validado pela Marina e pelo Roberto**
 
 ## Autoria
 
@@ -16,6 +16,7 @@ Data: 07/12/2026 · Marina e Roberto · Estado: **para validação da Marina**
 | Funcionalidade | O que é | Versão | Preço |
 |---|---|---|---|
 | Contas | Entrar com email, Apple ou Google | v1 | Grátis |
+| Nome e ícone do espaço | Por defeito o nome da app na língua do utilizador; lista de sugestões (ex.: Nosso Caminho) ou "Outro…" com nome e ícone próprios | v1 | Grátis |
 | Convite do par | Um cria o espaço do casal, o outro entra com um código de 6 letras | v1 | Grátis |
 | Como te tratamos | Ele / Ela / Neutro, para os textos saírem certos | v1 | Grátis |
 | **Diário a dois** | Todos os dias, uma coisa que amaste no outro. O texto do par só aparece depois de escreveres o teu | v1 | Grátis, sempre |
@@ -34,11 +35,12 @@ Data: 07/12/2026 · Marina e Roberto · Estado: **para validação da Marina**
 | Objetivos | Lista de sonhos e objetivos do casal | v2 | Grátis (proposta) |
 | Contagens | Próxima viagem, aniversários | v2 | Grátis (proposta) |
 | Inglês | App traduzida | v2 | — |
+| Ícone do ecrã principal | Escolher entre 4–6 ícones desenhados por nós | v2 | Grátis (proposta) |
 | Cartas (quadro), Notas e surpresas, Músicas, "Neste dia" | Secções da app atual que voltam mais tarde | mais tarde | a decidir |
 
 ## 1. Intenção e porquê
 
-A "Nosso Caminho" nasceu como app privada do Roberto e da Marina (publicada no claude.ai). O
+A app nasceu como "Nosso Caminho", app privada do Roberto e da Marina (publicada no claude.ai). O
 objetivo agora é publicá-la na App Store e no Google Play para **qualquer casal**: um espaço
 privado a dois para guardar memórias e criar rituais do casal.
 
@@ -217,6 +219,20 @@ a discutir pelos dois.
 - **Onde fica:** no separador Nós.
 - **Separação:** como o resto — o que é meu sai comigo.
 
+### 5.11 Nome da app e do espaço (decidido pelo Roberto)
+- **Nome da app nas lojas:** *Between Us and Beyond* (inglês) e *Entre Nós e Mais Além*
+  (português). Nome curto por baixo do ícone: *Between Us* / *Entre Nós*. Subtítulo nas lojas para
+  distinguir de outras apps "Between Us": *Diário a dois, às cegas*.
+- **Nome do espaço do casal:** por defeito o nome da app na língua do utilizador. Em Nós, qualquer
+  um dos dois pode escolher outro nome de uma lista de sugestões — PT: Nosso Caminho, Entre Nós,
+  Nós Dois, A Nossa História, O Nosso Cantinho, Lado a Lado, Só Nosso; EN: Our Way, Just Us, The
+  Two of Us, Our Story, Our Little Corner, Side by Side — ou "Outro…" (até 30 caracteres).
+- **Ícone do espaço:** emoji com cor de fundo, ou uma foto. Aparece no topo da app e em Nós, igual
+  para os dois.
+- **Limite dos telemóveis:** o nome por baixo do ícone no ecrã principal não pode ser mudado pelo
+  utilizador, e o ícone do ecrã principal só pode ser trocado por ícones incluídos na app (v2).
+- Identificador técnico da app: `com.betweenusandbeyond.app`.
+
 ## 6. Deixado a quem constrói
 
 - Esquema exato da base de dados e regras de acesso, desde que cumpram 5.2, 5.9 e os
@@ -225,7 +241,6 @@ a discutir pelos dois.
 - Visual: partir da app atual (cores por pessoa, âmbar de destaque, letra manuscrita nos textos
   pessoais), com modo claro e escuro.
 - Ícone, screenshots, textos das lojas e política de privacidade.
-- Nome nas lojas: "Nosso Caminho" como provisório; confirmar se está livre.
 - Ordem de construção e testes.
 
 ## 7. Até onde vai o plano
@@ -238,6 +253,7 @@ plano põe a versão Android nas mãos deles o mais cedo possível, por causa do
 ## 8. Para a Marina validar
 
 Decisões já tomadas pelo Roberto (a validar pela Marina):
+- Nome da app: Between Us and Beyond / Entre Nós e Mais Além; nome e ícone do espaço personalizáveis (v1); ícone do ecrã principal à escolha (v2).
 - Diário a dois às cegas como centro da app; até 7 dias para trás.
 - Expo + Supabase; v1 grátis com subscrição opcional na v2.
 - Na separação, cada um leva o que escreveu.
