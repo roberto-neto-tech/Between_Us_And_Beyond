@@ -1,15 +1,15 @@
 # Nosso Caminho — app para as lojas (v1 e v1.1)
 
-Data: 07/12/2026 · Ideia: Marina · Decisões: Roberto · Estado: **para validação da Marina**
+Data: 07/12/2026 · Marina e Roberto · Estado: **para validação da Marina**
 
 ## Autoria
 
-- **A ideia da app é da Marina.** Também é dela o Excel `Caminho_Santiago_Plan_2026.xlsx`, que foi
-  a principal base de trabalho para construir a app: as particularidades diárias, o plano do
+- **A ideia da app é da Marina e do Roberto**, e estão a fazê-la juntos.
+- **O ponto de partida foi o Excel da Marina** (`Caminho_Santiago_Plan_2026.xlsx`), que trouxe as
+  ideias e as funcionalidades que querem para a app: as particularidades diárias, o plano do
   Caminho e a estrutura que deu origem às secções.
-- **A app no claude.ai foi construída pelo Roberto**, a partir dessa ideia e desse trabalho.
-- Proposta para a app pública: um crédito visível em Nós → Sobre ("Uma ideia da Marina, feita
-  pelo Roberto") e na descrição das lojas, se os dois quiserem.
+- Proposta para a app pública: um crédito visível em Nós → Sobre ("Feita pela Marina e pelo
+  Roberto") e na descrição das lojas, se os dois quiserem.
 
 ## Resumo das funcionalidades
 
@@ -215,7 +215,7 @@ plano põe a versão Android nas mãos deles o mais cedo possível, por causa do
 
 ## 8. Para a Marina validar
 
-Decisões já tomadas pelo Roberto:
+Decisões já tomadas pelo Roberto (a validar pela Marina):
 - Diário a dois às cegas como centro da app; até 7 dias para trás.
 - Expo + Supabase; v1 grátis com subscrição opcional na v2.
 - Na separação, cada um leva o que escreveu.
@@ -229,5 +229,5 @@ Propostas a confirmar:
 - Momentos só editáveis por quem os criou.
 - Intimidade: ativação pelos dois com confirmação de 18+, desejos "só se for em comum", sugestões
   revistas pela Marina.
-- Crédito "Uma ideia da Marina, feita pelo Roberto" na app e nas lojas.
+- Crédito "Feita pela Marina e pelo Roberto" na app e nas lojas.
 - Preço de referência para a v2: 2,99 €/mês ou 19,99 €/ano por casal.
