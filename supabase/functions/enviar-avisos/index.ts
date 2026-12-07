@@ -1,4 +1,5 @@
 import { textoAviso, type TipoAviso } from "../_shared/textos.ts";
+import { decidir, type Resultado } from "../_shared/decisao.ts";
 import { clienteServico, json, token } from "../_shared/cliente.ts";
 
 const EXPO = "https://exp.host/--/api/v2/push/send";
@@ -22,7 +23,7 @@ Deno.serve(async (req) => {
     if (eL) throw eL;
 
     const { data: avisos, error } = await sb.from("avisos")
-      .select("id, para, tipo, dados")
+      .select("id, para, tipo, dados, tentativas")
       .is("enviado_em", null).is("erro", null)
       .order("criado_em").limit(100);
     if (error) throw error;
@@ -33,7 +34,8 @@ Deno.serve(async (req) => {
     if (eD) throw eD;
 
     const agora = () => new Date().toISOString();
-    const mensagens: Array<{ aviso: number; token: string; corpo: Record<string, unknown> }> = [];
+    type Msg = { aviso: number; token: string; corpo: Record<string, unknown> };
+    const mensagens: Msg[] = [];
     const semDispositivo: number[] = [];
     for (const a of avisos) {
       const tokens = (disp ?? []).filter((d) => d.user_id === a.para).map((d) => d.token);
@@ -52,29 +54,55 @@ Deno.serve(async (req) => {
       await sb.from("avisos").update({ enviado_em: agora(), erro: "sem_dispositivo" }).in("id", semDispositivo);
     }
 
-    const falhados = new Set<number>();
+    // Resultados por aviso; o Expo aceita no máximo 100 mensagens por pedido.
+    const porAviso = new Map<number, Resultado[]>();
+    const falhaPedido = new Map<number, string>();
     const invalidos: string[] = [];
-    if (mensagens.length) {
-      const r = await fetch(EXPO, {
-        method: "POST",
-        headers: { "content-type": "application/json", accept: "application/json" },
-        body: JSON.stringify(mensagens.map((m) => m.corpo)),
-      });
-      if (!r.ok) throw new Error(`expo_${r.status}`);
-      const { data: bilhetes } = await r.json() as { data: Array<{ status: string; details?: { error?: string } }> };
-      mensagens.forEach((m, i) => {
-        const b = bilhetes?.[i];
-        if (b?.status === "error") {
-          if (b.details?.error === "DeviceNotRegistered") invalidos.push(m.token);
-          else falhados.add(m.aviso);
+    for (let i = 0; i < mensagens.length; i += 100) {
+      const lote = mensagens.slice(i, i + 100);
+      let erroPedido: string | null = null;
+      let bilhetes: Array<{ status: string; details?: { error?: string } }> = [];
+      try {
+        const r = await fetch(EXPO, {
+          method: "POST",
+          headers: { "content-type": "application/json", accept: "application/json" },
+          body: JSON.stringify(lote.map((m) => m.corpo)),
+        });
+        if (!r.ok) erroPedido = `expo_${r.status}`;
+        else bilhetes = (await r.json()).data ?? [];
+      } catch (_e) {
+        erroPedido = "expo_rede";
+      }
+      lote.forEach((m, j) => {
+        if (erroPedido) { falhaPedido.set(m.aviso, erroPedido); return; }
+        const b = bilhetes[j];
+        const lista = porAviso.get(m.aviso) ?? [];
+        if (b?.status === "ok") lista.push({ ok: true });
+        else {
+          const codigo = b?.details?.error ?? "desconhecido";
+          if (codigo === "DeviceNotRegistered") invalidos.push(m.token);
+          lista.push({ ok: false, erro: codigo });
         }
+        porAviso.set(m.aviso, lista);
       });
     }
 
     if (invalidos.length) await sb.from("dispositivos").delete().in("token", invalidos);
-    const enviados = [...new Set(mensagens.map((m) => m.aviso))].filter((id) => !falhados.has(id));
-    if (enviados.length) await sb.from("avisos").update({ enviado_em: agora() }).in("id", enviados);
-    return json({ ok: true, enviados: enviados.length });
+
+    let enviados = 0;
+    for (const a of avisos) {
+      if (semDispositivo.includes(a.id)) continue;
+      const d = decidir(a.tentativas, porAviso.get(a.id) ?? [], falhaPedido.get(a.id) ?? null);
+      if (d.acao === "marcarEnviado") {
+        await sb.from("avisos").update({ enviado_em: agora() }).eq("id", a.id);
+        enviados++;
+      } else if (d.acao === "desistir") {
+        await sb.from("avisos").update({ enviado_em: agora(), erro: d.erro, tentativas: a.tentativas + 1 }).eq("id", a.id);
+      } else {
+        await sb.from("avisos").update({ tentativas: a.tentativas + 1 }).eq("id", a.id);
+      }
+    }
+    return json({ ok: true, enviados });
   } catch (e) {
     console.error("enviar-avisos", e);
     return json({ erro: "falhou" }, 500);

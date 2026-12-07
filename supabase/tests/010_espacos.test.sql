@@ -195,8 +195,8 @@ do $$
 declare r uuid := tests.utilizador('r11@t', 'R'); x uuid := tests.utilizador('x11@t', 'X'); n int;
 begin
   perform tests.como(r);
-  insert into dispositivos (token, user_id, plataforma) values ('tok1', r, 'ios');
-  perform tests.erro(format('insert into dispositivos (token, user_id, plataforma) values (%L, %L, %L)', 'tok2', x, 'ios'), '%row-level security%');
+  insert into dispositivos (token, user_id, plataforma) values ('ExponentPushToken[tok1]', r, 'ios');
+  perform tests.erro(format('insert into dispositivos (token, user_id, plataforma) values (%L, %L, %L)', 'ExponentPushToken[tok2]', x, 'ios'), '%row-level security%');
   perform tests.como(x);
   select count(*) into n from dispositivos; assert n = 0;
   perform tests.como_admin();
