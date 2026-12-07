@@ -26,6 +26,10 @@ describe('traduzirErro', () => {
     expect(traduzirErro(new ErroApp('rede'))).toBe(rede);
   });
 
+  it.each(['fuso_invalido', 'oauth_falhou', 'falhou', 'nao_autorizado'])('traduz %s (não é o genérico)', (c) => {
+    expect(traduzirErro(new ErroApp(c))).not.toBe('Algo correu mal. Tenta outra vez.');
+  });
+
   it('traduz demo_indisponivel', () => {
     expect(traduzirErro(new ErroApp('demo_indisponivel'))).toMatch(/demonstração/);
   });

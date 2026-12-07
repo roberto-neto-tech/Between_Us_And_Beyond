@@ -1,6 +1,5 @@
 import type { FunctionsHttpError } from '@supabase/supabase-js';
 import * as AppleAuthentication from 'expo-apple-authentication';
-import { makeRedirectUri } from 'expo-auth-session';
 import * as Crypto from 'expo-crypto';
 import { File } from 'expo-file-system';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
@@ -32,6 +31,9 @@ const QUALIDADE_JPEG = 0.8;
 const VALIDADE_URL_S = 3600;
 
 const cacheUrls = criarCacheUrls();
+
+// Último token de avisos registado neste aparelho (para o apagar ao terminar a sessão).
+let ultimoToken: string | null = null;
 
 /** Converte o erro do PostgREST/Auth/Storage (código em `message`) num `ErroApp`. */
 function falhar(error: unknown): never {
@@ -78,7 +80,7 @@ async function chamarFuncao(nome: string): Promise<void> {
 }
 
 async function entrarComOAuth(provider: 'google' | 'apple'): Promise<void> {
-  const redirectTo = makeRedirectUri({ scheme: 'betweenus' });
+  const redirectTo = Linking.createURL('/');
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider,
     options: { redirectTo, skipBrowserRedirect: true },
@@ -156,6 +158,15 @@ export const apiSupabase: Api = {
   },
   entrarComGoogle: () => entrarComOAuth('google'),
   async terminarSessao() {
+    // Melhor esforço: o token é chave primária, por isso tem de sair antes de outra conta o registar.
+    if (ultimoToken) {
+      try {
+        await supabase.from('dispositivos').delete().eq('token', ultimoToken);
+      } catch {
+        // não bloqueia a saída
+      }
+      ultimoToken = null;
+    }
     const { error } = await supabase.auth.signOut();
     if (error) falhar(error);
     cacheUrls.limpar();
@@ -268,7 +279,8 @@ export const apiSupabase: Api = {
     return momentoDe(ok(r) as LinhaMomento);
   },
   async apagarMomento(id) {
-    ok(await supabase.from('momentos').delete().eq('id', id));
+    const apagados = ok(await supabase.from('momentos').delete().eq('id', id).select('id'));
+    if (!apagados || apagados.length === 0) throw new ErroApp('nao_autorizado');
   },
   async enviarFoto(uriLocal) {
     const [uid, espacoId] = await Promise.all([userId(), espacoAtivoId()]);
@@ -284,8 +296,9 @@ export const apiSupabase: Api = {
   },
   async apagarFotos(caminhos) {
     if (caminhos.length === 0) return;
-    const { error } = await supabase.storage.from('fotos').remove(caminhos);
+    const { data, error } = await supabase.storage.from('fotos').remove(caminhos);
     if (error) falhar(error);
+    if ((data ?? []).length !== caminhos.length) throw new ErroApp('nao_autorizado');
     cacheUrls.limpar(); // simples: recomeça a cache
   },
   async urlsFotos(caminhos) {
@@ -316,6 +329,7 @@ export const apiSupabase: Api = {
       .from('dispositivos')
       .upsert({ token, user_id: uid, plataforma, atualizado_em: new Date().toISOString() }, { onConflict: 'token' });
     if (error) falhar(error);
+    ultimoToken = token;
   },
   async exportarMeusDados() {
     return ok(await supabase.rpc('exportar_meus_dados'));

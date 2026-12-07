@@ -16,6 +16,10 @@ export const pt = {
   erro_sem_espaco: 'Ainda não tens um espaço. Cria um ou entra com o código do teu par.',
   erro_foto_invalida: 'Não foi possível guardar essa foto. Escolhe outra.',
   erro_demo_indisponivel: 'Isto ainda não está disponível na demonstração.',
+  erro_fuso_invalido: 'Não reconhecemos o fuso horário do aparelho. Confirma a data e a hora nas definições.',
+  erro_oauth_falhou: 'Não foi possível entrar. Tenta outra vez ou usa o código por email.',
+  erro_falhou: 'Não foi possível concluir. Tenta outra vez dentro de instantes.',
+  erro_nao_autorizado: 'Só quem criou isto pode apagá-lo.',
   erro_rede: 'Sem ligação. Tenta outra vez quando tiveres rede.',
   erro_generico: 'Algo correu mal. Tenta outra vez.',
 } as const;
