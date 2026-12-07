@@ -3,24 +3,22 @@ import { ajustarParaContraste, razao, type Cores } from '../tema';
 const BRANCO = '#FFFFFF';
 const MIN = 4.5;
 
-/**
- * Tinta escura do tema: o texto do esquema claro. No esquema escuro, o `texto` é claro e o mais
- * escuro que há é o `fundo` (quase igual ao texto do claro), por isso usa-se o mais escuro dos dois.
- */
+/** Tinta escura do tema: o `texto` do esquema claro (também no modo escuro). */
 export function tintaEscura(c: Cores): string {
-  return razao(c.texto, '#000000') <= razao(c.fundo, '#000000') ? c.texto : c.fundo;
+  return c.tintaEscura;
 }
 
 /**
- * Letra para cores do tema (uma cor ou as paragens de um gradiente), pela regra do Roberto (5.12):
- * fica a cor do tema e escolhe-se a letra, branca ou escura, que passa 4,5 em todas as paragens
- * (se as duas passarem, a de mais contraste). Só se nenhuma passar se escurece/clareia a cor,
- * para a letra que já estava mais perto.
+ * Letra para cores do tema (uma cor ou as paragens de um gradiente), com contraste 4,5 em todas.
+ * - `clara`/`escura`: a letra é essa; se uma paragem não chegar, muda só a luminosidade (HSL) dela,
+ *   o mínimo necessário (escurece para letra clara, clareia para letra escura).
+ * - `auto` (regra 5.12): fica a cor do tema e escolhe-se a letra, branca ou escura, que passa
+ *   (se as duas passarem, a de mais contraste); só se nenhuma passar se ajusta a cor.
  */
-export function letraSobre(cores: string[], c: Cores): { cores: string[]; texto: string } {
+export function letraSobre(cores: string[], c: Cores, pref: Cores['letraAcao'] = c.letraAcao): { cores: string[]; texto: string } {
   const pior = (t: string) => Math.min(...cores.map((x) => razao(t, x)));
   const escura = tintaEscura(c);
-  const texto = pior(escura) > pior(BRANCO) ? escura : BRANCO;
+  const texto = pref === 'clara' ? BRANCO : pref === 'escura' ? escura : pior(escura) > pior(BRANCO) ? escura : BRANCO;
   if (pior(texto) >= MIN) return { cores, texto };
   return { cores: cores.map((x) => ajustarParaContraste(x, texto, MIN)), texto };
 }
@@ -32,9 +30,12 @@ export function fundoAcao(c: Cores): { cor: string; gradiente?: [string, string]
   return { cor: r.cores[0], gradiente: g ? [r.cores[0], r.cores[1]] : undefined, texto: r.texto };
 }
 
-/** Fundo e letra de um marcador com texto (inicial do avatar), pela mesma regra. */
+/**
+ * Fundo e letra de um marcador com texto (inicial do avatar). Segue a letra clara dos temas que a
+ * pedem (Lilás); nos outros, a regra `auto` — a letra escura do Linho é só para o coral dos botões.
+ */
 export function fundoMarcador(cor: string, c: Cores): { fundo: string; texto: string } {
-  const r = letraSobre([cor], c);
+  const r = letraSobre([cor], c, c.letraAcao === 'clara' ? 'clara' : 'auto');
   return { fundo: r.cores[0], texto: r.texto };
 }
 

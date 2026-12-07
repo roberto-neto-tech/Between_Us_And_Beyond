@@ -1,3 +1,6 @@
+/** Letra sobre o destaque (botões): sempre escura, sempre clara, ou a que passar 4,5 (auto). */
+export type LetraAcao = 'escura' | 'clara' | 'auto';
+
 export type Cores = {
   fundo: string;
   cartao: string;
@@ -22,11 +25,15 @@ export type Cores = {
   perigo: string;
   barraTabs: string;
   foto: [string, string, string];
+  /** Preferência do tema para a letra sobre o destaque (vem do TemaDef). */
+  letraAcao: LetraAcao;
+  /** Tinta escura do tema: o `texto` do esquema claro (igual nos dois modos). */
+  tintaEscura: string;
   /** Só no tema Lilás: fundo dos botões e do FAB. */
   destaqueGradiente?: [string, string];
 };
 
-export type TemaDef<C = Cores> = { id: string; nome: string; claro: C; escuro: C };
+export type TemaDef<C = Cores> = { id: string; nome: string; letraAcao: LetraAcao; claro: C; escuro: C };
 
 export type Base = 'quente' | 'neutra' | 'fria';
 

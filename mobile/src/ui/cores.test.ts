@@ -1,4 +1,4 @@
-import { TEMAS, razao } from '../tema';
+import { TEMAS, gerarTema, razao } from '../tema';
 import { fundoAcao, fundoMarcador, letraSobre, pontos135, tintaEscura } from './cores';
 
 // Ângulo CSS equivalente: o vetor (fim − início) em píxeis tem de apontar a 45° (para baixo e à direita).
@@ -27,28 +27,41 @@ describe('pontos135', () => {
 
 const tema = (id: string, m: 'claro' | 'escuro') => TEMAS.find((t) => t.id === id)![m];
 
-describe('letra sobre as cores do tema (regra 5.12, opção 2)', () => {
-  it('Linho claro: coral #E8634F intacto com letra escura (5,2)', () => {
-    const c = tema('linho', 'claro');
-    const a = fundoAcao(c);
-    expect(a.cor).toBe('#E8634F');
-    expect(a.texto).toBe(c.texto);
-    expect(razao(a.cor, a.texto)).toBeGreaterThanOrEqual(5.1);
+describe('letra sobre o destaque, por tema (letraAcao)', () => {
+  it('Linho ("escura"): coral #E8634F intacto com letra escura (5,2), no claro e no escuro', () => {
+    for (const m of ['claro', 'escuro'] as const) {
+      const a = fundoAcao(tema('linho', m));
+      expect(a).toMatchObject({ cor: '#E8634F', texto: '#1D1B19' });
+      expect(razao(a.cor, a.texto)).toBeGreaterThanOrEqual(5.1);
+    }
   });
 
-  it('Linho escuro: o mesmo coral (não o vermelho escurecido), com a tinta escura', () => {
-    const c = tema('linho', 'escuro');
-    const a = fundoAcao(c);
-    expect(a.cor).toBe('#E8634F');
-    expect(a.texto).toBe(tintaEscura(c));
+  it('Lilás ("clara"): letra branca; as paragens escurecem só o necessário (só a luminosidade)', () => {
+    for (const m of ['claro', 'escuro'] as const) {
+      const a = fundoAcao(tema('lilas', m));
+      expect(a.texto).toBe('#FFFFFF');
+      expect(a.gradiente).toEqual(['#8655F6', '#E2177B']);
+      for (const x of a.gradiente!) {
+        expect(razao(x, '#FFFFFF')).toBeGreaterThanOrEqual(4.5);
+        expect(razao(x, '#FFFFFF')).toBeLessThan(4.7); // o mínimo, não mais escuro do que isso
+      }
+    }
   });
 
-  it('Sálvia claro mantém o verde com letra branca', () => {
-    const a = fundoAcao(tema('salvia', 'claro'));
-    expect(a).toMatchObject({ cor: '#2F6B55', texto: '#FFFFFF' });
+  it('Sálvia ("auto"): verde com branco no claro; verde claro com a tinta escura no escuro', () => {
+    expect(fundoAcao(tema('salvia', 'claro'))).toMatchObject({ cor: '#2F6B55', texto: '#FFFFFF' });
+    expect(fundoAcao(tema('salvia', 'escuro'))).toMatchObject({ cor: '#5FB08F', texto: '#1A1F1B' });
   });
 
-  it('todas as paragens de todos os temas chegam a 4,5 com a letra escolhida', () => {
+  it('personalizados ("auto"): mantêm a cor e escolhem a letra que passa', () => {
+    const p = gerarTema({ id: 'p', nome: 'P', base: 'quente', destaque: '#E8634F', eu: '#5B6CF0', par: '#E8634F' });
+    expect(p.letraAcao).toBe('auto');
+    expect(fundoAcao(p.claro).cor).toBe('#E8634F');
+    const verde = gerarTema({ id: 'v', nome: 'V', base: 'neutra', destaque: '#2F6B55', eu: '#2F6B55', par: '#E58E6C' });
+    expect(fundoAcao(verde.claro)).toMatchObject({ cor: '#2F6B55', texto: '#FFFFFF' });
+  });
+
+  it('todas as paragens de todos os temas chegam a 4,5 com a letra escolhida (ações e marcadores)', () => {
     for (const t of TEMAS) {
       for (const m of ['claro', 'escuro'] as const) {
         const c = t[m];
@@ -62,16 +75,20 @@ describe('letra sobre as cores do tema (regra 5.12, opção 2)', () => {
     }
   });
 
-  it('só mexe na cor quando nenhuma letra passa', () => {
-    const c = tema('linho', 'claro');
+  it('auto: só mexe na cor quando nenhuma letra passa', () => {
+    const c = tema('salvia', 'claro');
     expect(letraSobre(['#E8634F'], c).cores).toEqual(['#E8634F']);
     const r = letraSobre(['#808080'], c); // cinzento médio: nem branco nem escuro chegam a 4,5
     expect(r.cores[0]).not.toBe('#808080');
     expect(razao(r.cores[0], r.texto)).toBeGreaterThanOrEqual(4.5);
   });
 
-  it('tinta escura: o texto no claro, o fundo no escuro', () => {
-    expect(tintaEscura(tema('linho', 'claro'))).toBe('#1D1B19');
-    expect(tintaEscura(tema('linho', 'escuro'))).toBe('#141210');
+  it('tinta escura: o texto do esquema claro, também no modo escuro (nunca o fundo escuro)', () => {
+    for (const t of TEMAS) {
+      expect(tintaEscura(t.claro)).toBe(t.claro.texto);
+      expect(tintaEscura(t.escuro)).toBe(t.claro.texto);
+      expect(tintaEscura(t.escuro)).not.toBe(t.escuro.fundo);
+    }
+    expect(tintaEscura(tema('linho', 'escuro'))).toBe('#1D1B19');
   });
 });

@@ -52,7 +52,7 @@ function rgba(cor: string, a: number): string {
   return `rgba(${parseInt(c.slice(0, 2), 16)},${parseInt(c.slice(2, 4), 16)},${parseInt(c.slice(4, 6), 16)},${a})`;
 }
 
-function gerarModo(p: Paleta, perigo: string, t: TemaPers): Cores {
+function gerarModo(p: Paleta, perigo: string, t: TemaPers, tintaEscura: string): Cores {
   const branco = '#FFFFFF';
   const escuroTxt = '#111111';
   const sobreDestaque = razao(branco, t.destaque) >= razao(escuroTxt, t.destaque) ? branco : escuroTxt;
@@ -74,6 +74,8 @@ function gerarModo(p: Paleta, perigo: string, t: TemaPers): Cores {
     euTexto: ajustarParaContraste(t.eu, p.cartao),
     parTexto: ajustarParaContraste(t.par, p.cartao),
     perigo,
+    letraAcao: 'auto',
+    tintaEscura,
     foto: [misturar(t.destaque, '#FFFFFF', 0.45), t.destaque, t.par],
   };
 }
@@ -84,7 +86,9 @@ export function gerarTema(t: TemaPers): TemaDef {
   return {
     id: t.id,
     nome: t.nome,
-    claro: gerarModo(b.claro, linho.claro.perigo, t),
-    escuro: gerarModo(b.escuro, linho.escuro.perigo, t),
+    // Personalizados: a regra geral (manter a cor; letra branca ou escura que passe 4,5).
+    letraAcao: 'auto',
+    claro: gerarModo(b.claro, linho.claro.perigo, t, b.claro.texto),
+    escuro: gerarModo(b.escuro, linho.escuro.perigo, t, b.claro.texto),
   };
 }

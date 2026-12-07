@@ -29,6 +29,10 @@ describe('temas predefinidos', () => {
       }
     }
   });
+  it('letra sobre o destaque: Linho escura, Lilás clara, Sálvia auto', () => {
+    expect(Object.fromEntries(TEMAS.map((t) => [t.id, t.letraAcao]))).toEqual({ linho: 'escura', lilas: 'clara', salvia: 'auto' });
+    for (const t of TEMAS) for (const m of [t.claro, t.escuro]) expect(m).toMatchObject({ letraAcao: t.letraAcao, tintaEscura: t.claro.texto });
+  });
   it('lilás tem gradiente', () => {
     const l = TEMAS.find((t) => t.id === 'lilas')!;
     expect(l.claro.destaqueGradiente).toEqual(['#8B5CF6', '#EC4899']);

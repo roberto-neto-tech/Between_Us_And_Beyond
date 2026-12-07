@@ -1,6 +1,8 @@
 import { ajustarParaContraste } from './contraste';
 import type { Cores, TemaDef } from './tipos';
 
+type Bruto = Omit<Cores, 'euTexto' | 'parTexto' | 'letraAcao' | 'tintaEscura'>;
+
 const PERIGO = { claro: '#C0392B', escuro: '#E5604F' };
 // No Linho o destaque já é coral: "Apagar" fica carmim (25° de distância), para nunca se confundir
 // com "Guardar" (pedido do Roberto, 5.12).
@@ -23,7 +25,7 @@ const linhoClaro = {
   perigo: PERIGO_LINHO.claro,
   barraTabs: '#FFFFFFEE',
   foto: ['#F7C9A9', '#E8634F', '#B23A5C'],
-} satisfies Omit<Cores, 'euTexto' | 'parTexto'>;
+} satisfies Bruto;
 
 const lilasClaro = {
   fundo: '#F7F6FB',
@@ -43,7 +45,7 @@ const lilasClaro = {
   perigo: PERIGO.claro,
   barraTabs: '#FFFFFFEE',
   foto: ['#C4B5FD', '#8B5CF6', '#EC4899'],
-} satisfies Omit<Cores, 'euTexto' | 'parTexto'>;
+} satisfies Bruto;
 
 const salviaClaro = {
   fundo: '#F5F6F2',
@@ -62,22 +64,25 @@ const salviaClaro = {
   perigo: PERIGO.claro,
   barraTabs: '#FFFFFFEE',
   foto: ['#F3C7A8', '#E58E6C', '#5E8F76'],
-} satisfies Omit<Cores, 'euTexto' | 'parTexto'>;
+} satisfies Bruto;
 
 // Nas variantes escuras do HTML, o que não é redefinido herda do claro
 // (destaque, sobreDestaque, destaqueSombra, eu, par, foto).
-function comTextos(c: Omit<Cores, 'euTexto' | 'parTexto'>): Cores {
+function comTextos(c: Bruto, extra: Pick<Cores, 'letraAcao' | 'tintaEscura'>): Cores {
   return {
     ...c,
+    ...extra,
     euTexto: ajustarParaContraste(c.eu, c.cartao),
     parTexto: ajustarParaContraste(c.par, c.cartao),
   };
 }
 
-const BRUTOS: TemaDef<Omit<Cores, 'euTexto' | 'parTexto'>>[] = [
+const BRUTOS: TemaDef<Bruto>[] = [
   {
     id: 'linho',
     nome: 'Linho & Coral',
+    // Opção 2 do Roberto: coral das maquetas com letra escura.
+    letraAcao: 'escura',
     claro: linhoClaro,
     escuro: {
       ...linhoClaro,
@@ -96,6 +101,8 @@ const BRUTOS: TemaDef<Omit<Cores, 'euTexto' | 'parTexto'>>[] = [
   {
     id: 'lilas',
     nome: 'Lilás ao Anoitecer',
+    // Como nas maquetas: letra branca no gradiente (as paragens escurecem só o necessário).
+    letraAcao: 'clara',
     claro: lilasClaro,
     escuro: {
       ...lilasClaro,
@@ -114,6 +121,7 @@ const BRUTOS: TemaDef<Omit<Cores, 'euTexto' | 'parTexto'>>[] = [
   {
     id: 'salvia',
     nome: 'Sálvia & Pêssego',
+    letraAcao: 'auto',
     claro: salviaClaro,
     escuro: {
       ...salviaClaro,
@@ -133,6 +141,9 @@ const BRUTOS: TemaDef<Omit<Cores, 'euTexto' | 'parTexto'>>[] = [
   },
 ];
 
-export const TEMAS: TemaDef[] = BRUTOS.map((t) => ({ ...t, claro: comTextos(t.claro), escuro: comTextos(t.escuro) }));
+export const TEMAS: TemaDef[] = BRUTOS.map((t) => {
+  const extra = { letraAcao: t.letraAcao, tintaEscura: t.claro.texto };
+  return { ...t, claro: comTextos(t.claro, extra), escuro: comTextos(t.escuro, extra) };
+});
 
 export const TEMA_PADRAO = 'linho';
