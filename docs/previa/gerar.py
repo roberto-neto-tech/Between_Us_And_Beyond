@@ -9,7 +9,7 @@ for n in sorted(os.listdir(SRC)):
     k = m.group(1).replace('dev_catalogo', 'catalogo')
     im = Image.open(os.path.join(SRC, n)).convert('RGB')
     im = im.resize((360, round(im.height * 360 / im.width)), Image.LANCZOS)
-    b = io.BytesIO(); im.save(b, 'JPEG', quality=74, optimize=True, progressive=True)
+    b = io.BytesIO(); im.save(b, 'JPEG', quality=66, optimize=True, progressive=True)
     d[f'{k}-{m.group(2)}-{m.group(3)}'] = 'data:image/jpeg;base64,' + base64.b64encode(b.getvalue()).decode()
 p = os.path.join(os.path.dirname(__file__), 'index.html')
 s = open(p).read()
