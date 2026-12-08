@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entre Nós e Mais Além — pré-visualização</title>
+<meta name="claude:search" content="Pré-visualização de uma app de telemóvel para casais, com imagens reais dos ecrãs já construídos. Escolhe-se o ecrã numa lista, o tema (três paletas) e o modo claro ou escuro, e o ecrã aparece dentro de uma moldura de telemóvel. Parece uma galeria de maquetas ou um protótipo para mostrar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: carinhoso e calmo, como abrir a app pela primeira vez.
+   IDEA: um telemóvel pousado numa mesa de linho, com os ecrãs a passar.
+   PICTURE: a moldura do telemóvel com o ecrã real, grande, ao centro.
+   COLOUR and TYPE: linho #FBF8F4, tinta #1D1B19, coral #E8634F; Plus Jakarta Sans (a letra da app).
+   LAYOUT: título curto; lista de ecrãs à esquerda, telemóvel ao centro, tema e modo por baixo; empilha no telemóvel. */
+:root{color-scheme:light dark;--bg:light-dark(#FBF8F4,#141210);--card:light-dark(#fff,#1E1B18);--ink:light-dark(#1D1B19,#F6F1EC);--mut:light-dark(#79716A,#A39A91);--line:light-dark(#EFE8E0,#2B2723);--acc:#E8634F;--accInk:light-dark(#BB422C,#FF8A73);--soft:light-dark(#FDE7E2,#3A221C)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+.top{max-width:1240px;margin:0 auto;padding:clamp(24px,4vw,48px) max(5vw,16px) 8px}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;font-weight:800;letter-spacing:-.8px;margin:0;text-wrap:balance}
+.top p{color:var(--mut);margin:8px 0 0;max-width:64ch}
+.wrap{max-width:1240px;margin:0 auto;padding:24px max(5vw,16px) 64px;display:grid;grid-template-columns:280px minmax(0,1fr);gap:40px;align-items:start}
+nav{position:sticky;top:16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px}
+nav h2{font-size:12px;font-weight:700;color:var(--mut);margin:12px 12px 4px}
+nav button{display:flex;align-items:center;width:100%;min-height:44px;padding:0 12px;border:0;border-radius:12px;background:none;color:var(--ink);font:inherit;font-size:15px;font-weight:600;text-align:left;cursor:pointer}
+nav button:hover{background:var(--soft)}
+nav button[aria-current=true]{background:var(--acc);color:#1D1B19}
+nav button:focus-visible,.chip:focus-visible,.nav:focus-visible{outline:2px solid var(--accInk);outline-offset:2px}
+.stage{display:flex;flex-direction:column;align-items:center;gap:24px}
+.row{display:flex;align-items:center;gap:16px;width:100%;justify-content:center}
+.phone{width:min(360px,100%);border-radius:48px;padding:10px;background:#0B0B0D;box-shadow:0 30px 60px -20px rgba(29,27,25,.35),0 2px 6px rgba(29,27,25,.12);position:relative}
+.phone .scr{aspect-ratio:500/1083;overflow:hidden;border-radius:38px;background:#0B0B0D}
+.phone .scr::-webkit-scrollbar{display:none}
+.phone img{display:block;width:100%;height:auto}
+.nav{flex:none;width:48px;height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+.cap{text-align:center}
+.cap strong{display:block;font-size:20px;font-weight:800;letter-spacing:-.3px}
+.cap span{color:var(--mut);font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.chip i{width:14px;height:14px;border-radius:50%;flex:none}
+.chip[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.sep{width:1px;height:28px;background:var(--line)}
+.note{font-size:13px;color:var(--mut);text-align:center;max-width:46ch;margin:0}
+@media(prefers-reduced-motion:no-preference){.phone img{animation:in .25s ease-out}@keyframes in{from{opacity:.4}to{opacity:1}}}
+@media(max-width:820px){.wrap{grid-template-columns:minmax(0,1fr);gap:24px}nav{position:static;order:2}.stage{order:1}.sep{display:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Entre Nós e Mais Além — os ecrãs que já existem</h1>
+  <p>Imagens reais da app, tiradas da versão web com dados de exemplo. Escolhe o ecrã, o tema e o modo. Diário, Momentos e Nós ainda são provisórios: estão a ser construídos agora.</p>
+</header>
+<main class="wrap">
+  <nav id="lista" aria-label="Ecrãs"></nav>
+  <section class="stage" aria-live="polite">
+    <div class="row">
+      <button class="nav" id="ant" aria-label="Ecrã anterior"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+      <div class="phone"><div class="scr" id="scr"><img id="img" alt=""></div></div>
+      <button class="nav" id="seg" aria-label="Ecrã seguinte"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+    </div>
+    <div class="cap"><strong id="tit"></strong><span id="sub"></span></div>
+    <div class="chips" id="temas"></div>
+    <div class="chips" id="modos"></div>
+    <p class="note" id="nota"></p>
+  </section>
+</main>
+<script>
+{
+const GRUPOS=[
+ ["Entrar",[["entrar-inicial","Entrar","Apple, Google ou email"],["entrar-codigo","Código do email","Os 6 dígitos que chegam por email"],["entrar-reenviado","Código reenviado","Depois de tocar em «Reenviar código»"],["entrar-codigo-erro","Código errado","Mensagem clara quando o código expirou"],["entrar-erro","Email inválido","Erro no próprio campo"],["entrar-erro-google","Falha do Google","Quando a entrada com Google não acaba"]]],
+ ["Primeira vez",[["perfil-inicial","Como te chamas?","Nome e como preferes ser tratado/a"],["perfil-preenchido","Perfil preenchido","Pré-visualização da frase do diário"],["perfil-erro","Perfil por preencher","Aviso quando falta o nome"],["espaco-escolher","O vosso espaço","Criar o espaço ou entrar com um código"],["espaco-criado","Espaço criado","O código para enviar ao par"],["espaco-codigo-erro","Código do par errado","Quando o espaço já tem duas pessoas"]]],
+ ["Dentro da app",[["separadores-diario","Diário (provisório)","A barra de baixo: Diário · Momentos · Nós"],["separadores-momentos","Momentos (provisório)","O separador ativo muda de cor"],["separadores-nos","Nós (provisório)","Com o coração das maquetas"],["avisos-folha","Pedir avisos","Aparece depois da primeira particularidade"],["inicio-erro","Sem ligação","Com «Tentar outra vez» e «Terminar sessão»"]]],
+ ["Peças da app",[["catalogo","Catálogo","Botões, ícones, cartões, etiquetas e linhas"]]]
+];
+const TEMAS=[["linho","Linho & Coral","#E8634F"],["lilas","Lilás ao Anoitecer","linear-gradient(135deg,#8655F6,#E2177B)"],["salvia","Sálvia & Pêssego","#2F6B55"]];
+const MODOS=[["claro","Claro"],["escuro","Escuro"]];
+const FALTA={"avisos-folha-salvia-escuro":1};
+const todos=GRUPOS.flatMap(g=>g[1]);
+let i=0,tema="linho",modo="claro";
+try{const s=JSON.parse(localStorage.getItem("previa.v1")||"{}");if(s.tema)tema=s.tema;if(s.modo)modo=s.modo;if(Number.isInteger(s.i)&&s.i<todos.length)i=s.i}catch(e){}
+const $=id=>document.getElementById(id);
+const lista=$("lista"),temas=$("temas"),modos=$("modos");
+lista.innerHTML=GRUPOS.map(([g,itens])=>`<h2>${g}</h2>`+itens.map(([k,t])=>`<button data-k="${k}">${t}</button>`).join("")).join("");
+temas.innerHTML=TEMAS.map(([k,t,c])=>`<button class="chip" data-t="${k}" aria-pressed="false"><i style="background:${c}"></i>${t}</button>`).join("");
+modos.innerHTML=MODOS.map(([k,t])=>`<button class="chip" data-m="${k}" aria-pressed="false">${t}</button>`).join("");
+function mostrar(){
+  const [k,t,d]=todos[i];
+  let m=modo,nota="";
+  if(FALTA[`${k}-${tema}-${m}`]){m=m==="escuro"?"claro":"escuro";nota="Esta combinação ainda não tem imagem; a mostrar o modo "+m+"."}
+  const img=$("img");img.src=`img/${k}-${tema}-${m}.jpg`;img.alt=`${t}, tema ${TEMAS.find(x=>x[0]===tema)[1]}, modo ${m}`;
+  $("scr").scrollTop=0;$("tit").textContent=t;$("sub").textContent=d;$("nota").textContent=nota;
+  lista.querySelectorAll("button").forEach(b=>b.setAttribute("aria-current",String(b.dataset.k===k)));
+  temas.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.t===tema)));
+  modos.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.m===modo)));
+  try{localStorage.setItem("previa.v1",JSON.stringify({i,tema,modo}))}catch(e){}
+}
+lista.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;i=todos.findIndex(x=>x[0]===b.dataset.k);mostrar()});
+temas.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;tema=b.dataset.t;mostrar()});
+modos.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;modo=b.dataset.m;mostrar()});
+const mover=d=>{i=(i+d+todos.length)%todos.length;mostrar()};
+$("ant").addEventListener("click",()=>mover(-1));$("seg").addEventListener("click",()=>mover(1));
+document.addEventListener("keydown",e=>{if(e.key==="ArrowLeft")mover(-1);if(e.key==="ArrowRight")mover(1)});
+mostrar();
+}
+</script>
+</body>
+</html>
