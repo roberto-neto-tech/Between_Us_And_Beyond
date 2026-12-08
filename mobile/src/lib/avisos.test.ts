@@ -167,6 +167,20 @@ describe('pedirPermissaoERegistar', () => {
   });
 });
 
+describe('pedirPermissaoERegistar com continuar', () => {
+  it('se a sessão terminar antes do token, não regista', async () => {
+    await expect(pedirPermissaoERegistar({ continuar: () => false })).resolves.toBe('indisponivel');
+    expect(mockN.getExpoPushTokenAsync).not.toHaveBeenCalled();
+    expect(mockRegistar).not.toHaveBeenCalled();
+  });
+  it('se a sessão terminar enquanto se obtém o token, não regista', async () => {
+    let n = 0;
+    await expect(pedirPermissaoERegistar({ continuar: () => n++ === 0 })).resolves.toBe('indisponivel');
+    expect(mockN.getExpoPushTokenAsync).toHaveBeenCalled();
+    expect(mockRegistar).not.toHaveBeenCalled();
+  });
+});
+
 describe('aoTocarAviso', () => {
   it('chama com os dados do aviso tocado e deixa de ouvir', () => {
     const remove = jest.fn();
@@ -266,6 +280,7 @@ describe('ligarAvisos', () => {
 
     desligar();
     expect(removerEstado).toHaveBeenCalled();
+    expect(mockN.setNotificationHandler).toHaveBeenLastCalledWith(null);
     pararDiario();
   });
 

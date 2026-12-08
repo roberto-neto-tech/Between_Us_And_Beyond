@@ -4,7 +4,9 @@ import { Tabs, type BottomTabBarProps } from 'expo-router/js-tabs';
 import { useEffect } from 'react';
 import { separadores } from '../../src/ecras/separadores';
 import { useEspaco } from '../../src/estado/espaco';
-import { aoAtualizarDiario, destinoDoAviso, ligarAvisos, pedirPermissaoERegistar, permissaoDada } from '../../src/lib/avisos';
+import { reregistarSeAceite } from '../../src/estado/ofertaAvisos';
+import { useSessao } from '../../src/estado/sessao';
+import { aoAtualizarDiario, destinoDoAviso, ligarAvisos } from '../../src/lib/avisos';
 import { useTema } from '../../src/tema';
 import { BarraTabs, ComBarraTabs } from '../../src/ui';
 
@@ -36,6 +38,7 @@ export default function LayoutSeparadores() {
   const { c } = useTema();
   const router = useRouter();
   const { recarregar } = useEspaco();
+  const { userId } = useSessao();
 
   // Avisos com a app aberta e o regresso ao primeiro plano recarregam o espaço (e o diário, Task 11);
   // tocar num aviso leva ao destino dele.
@@ -48,11 +51,18 @@ export default function LayoutSeparadores() {
     };
   }, [recarregar, router]);
 
-  // Com a permissão já dada (ex.: voltou a entrar depois de terminar sessão), regista este aparelho
-  // outra vez sem perguntar. A primeira pergunta é feita depois da primeira particularidade (Task 11).
+  // Se esta conta aceitou os avisos e a permissão continua dada (ex.: voltou a entrar depois de
+  // terminar sessão), regista este aparelho outra vez sem perguntar. Se a sessão mudar a meio
+  // (terminar sessão), o registo é cancelado. A primeira pergunta é feita depois da primeira
+  // particularidade (Task 11).
   useEffect(() => {
-    void permissaoDada().then((dada) => (dada ? pedirPermissaoERegistar() : undefined));
-  }, []);
+    if (!userId) return;
+    let vivo = true;
+    void reregistarSeAceite(userId, () => vivo);
+    return () => {
+      vivo = false;
+    };
+  }, [userId]);
 
   return (
     <ComBarraTabs.Provider value>

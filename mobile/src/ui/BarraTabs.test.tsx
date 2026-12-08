@@ -7,7 +7,7 @@ import { estilo, montar } from './testUtil';
 const ITENS: ItemTab[] = [
   { chave: 'diario', icone: 'diario', rotulo: 'Diário' },
   { chave: 'momentos', icone: 'momentos', rotulo: 'Momentos' },
-  { chave: 'nos', icone: 'nos', rotulo: 'Nós' },
+  { chave: 'nos', icone: 'coracao', rotulo: 'Nós' },
 ];
 const linho = TEMAS.find((t) => t.id === 'linho')!;
 

@@ -117,9 +117,14 @@ export function verificar({ largura }) {
     return true;
   };
   const nosTexto = (el) => [...el.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim());
-  // Com uma folha aberta (modal), o que está por trás fica sob o véu e não se toca: verifica-se só
-  // a folha (no web, o Modal vive fora de #root).
-  const modais = [...document.querySelectorAll('[aria-modal="true"]')].filter(visivel);
+  // Com uma folha aberta (modal) que cobre o ecrã todo, o que está por trás fica sob o véu e não se
+  // toca: verifica-se só a folha (no web, o Modal vive fora de #root). Um "modal" mais pequeno do
+  // que o ecrã não cala nada.
+  const cobre = (el) => {
+    const R = r(el);
+    return R.left <= 0.5 && R.top <= 0.5 && R.right >= innerWidth - 0.5 && R.bottom >= innerHeight - 0.5;
+  };
+  const modais = [...document.querySelectorAll('[aria-modal="true"]')].filter((el) => visivel(el) && cobre(el));
   const raiz = modais.length ? modais[modais.length - 1] : document.querySelector('#root');
   const todos = [...raiz.querySelectorAll('*')].filter((el) => !(el instanceof SVGElement));
   const textos = todos.filter((el) => nosTexto(el).length && visivel(el));
@@ -387,7 +392,8 @@ export function nomeDaRota(rota) {
 
 /** Abre uma rota e devolve os problemas (e tira screenshot se `ficheiro` vier). */
 export async function verificarRota(browser, base, { rota, tema, modo, tela, defeito = false, ficheiro }) {
-  const ctx = await browser.newContext({ viewport: { width: tela.w, height: tela.h }, deviceScaleFactor: 2 });
+  // "Reduzir movimento": as folhas aparecem já no sítio, sem esperar pela animação.
+  const ctx = await browser.newContext({ viewport: { width: tela.w, height: tela.h }, deviceScaleFactor: 2, reducedMotion: 'reduce' });
   // O tema também vai pelo armazenamento, para as rotas que não leem ?tema=.
   await ctx.addInitScript(([id, m]) => localStorage.setItem('tema.v1', JSON.stringify({ id, modo: m, personalizados: [] })), [tema, modo]);
   const pagina = await ctx.newPage();

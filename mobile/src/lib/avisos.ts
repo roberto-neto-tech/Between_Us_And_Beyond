@@ -43,8 +43,12 @@ export async function permissaoDada(): Promise<boolean> {
   }
 }
 
-/** Pede a permissão (se ainda não foi dada), obtém o token e regista este aparelho. Nunca lança. */
-export async function pedirPermissaoERegistar(): Promise<ResultadoPermissao> {
+/**
+ * Pede a permissão (se ainda não foi dada), obtém o token e regista este aparelho. Nunca lança.
+ * `continuar` é perguntado antes de cada passo que fala com o servidor: se a sessão terminou
+ * entretanto, devolve 'indisponivel' sem registar o token.
+ */
+export async function pedirPermissaoERegistar({ continuar = () => true }: { continuar?: () => boolean } = {}): Promise<ResultadoPermissao> {
   const id = projectId();
   if (!id || !avisosDisponiveis()) return 'indisponivel';
   try {
@@ -58,7 +62,9 @@ export async function pedirPermissaoERegistar(): Promise<ResultadoPermissao> {
     let dada = (await Notifications.getPermissionsAsync()).granted;
     if (!dada) dada = (await Notifications.requestPermissionsAsync()).granted;
     if (!dada) return 'recusado';
+    if (!continuar()) return 'indisponivel';
     const { data: token } = await Notifications.getExpoPushTokenAsync({ projectId: id });
+    if (!continuar()) return 'indisponivel';
     await api.registarDispositivo(token, Platform.OS as Plataforma);
     return 'ok';
   } catch {
@@ -126,6 +132,8 @@ export function ligarAvisos({ aoTocar }: { aoTocar: (dados: DadosAviso) => void 
     Notifications.setNotificationHandler({
       handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }),
     });
+    // Ao sair dos separadores (ou terminar sessão), os avisos voltam ao comportamento por defeito.
+    parar.push(() => Notifications.setNotificationHandler(null));
     const recebido = Notifications.addNotificationReceivedListener(() => pedirAtualizacaoDiario());
     parar.push(() => recebido.remove());
     parar.push(aoTocarAviso(aoTocar));

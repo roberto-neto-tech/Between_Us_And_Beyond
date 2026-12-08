@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import { Modal, Platform, StyleSheet, Text, View, type ViewStyle } from 'react-native';
+import { useEffect, useState, type ReactNode } from 'react';
+import { AccessibilityInfo, Animated, Easing, Modal, Platform, StyleSheet, Text, useWindowDimensions, View, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTema } from '../tema';
 import { veu } from './cores';
@@ -19,13 +19,12 @@ type PainelProps = {
  * Usado pela `Folha` (com véu) e, sozinho, no catálogo.
  */
 export function FolhaPainel({ titulo, texto, icone, children, testID }: PainelProps) {
-  const { c, d } = useTema();
+  const { c, d, escuro } = useTema();
   const { esp, alt, raio, tipo, largura } = d;
   const ins = useSafeAreaInsets();
   return (
     <View
       testID={testID}
-      accessibilityViewIsModal
       // No web, o Modal põe o foco no primeiro elemento focável: assim é a folha (e o leitor de ecrã
       // lê o título e o texto primeiro), em vez de o primeiro botão aparecer já com o anel de foco.
       focusable={Platform.OS === 'web'}
@@ -34,6 +33,8 @@ export function FolhaPainel({ titulo, texto, icone, children, testID }: PainelPr
         backgroundColor: c.cartao,
         borderTopLeftRadius: raio.folha,
         borderTopRightRadius: raio.folha,
+        // No escuro, o véu e o cartão ficam muito próximos: uma linha de 1 marca o recorte da folha.
+        ...(escuro ? { borderWidth: 1, borderBottomWidth: 0, borderColor: c.linhaForte } : null),
         paddingTop: esp.s,
         paddingLeft: ins.left + esp.l,
         paddingRight: ins.right + esp.l,
@@ -43,7 +44,7 @@ export function FolhaPainel({ titulo, texto, icone, children, testID }: PainelPr
       <View
         style={{ alignSelf: 'center', width: alt.pegaLargura, height: alt.pegaAltura, borderRadius: alt.pegaAltura / 2, backgroundColor: c.linhaForte }}
       />
-      <View style={{ alignItems: 'center', paddingTop: esp.xl, gap: esp.s }}>
+      <View style={{ alignItems: 'center', paddingTop: esp.xl }}>
         {icone ? (
           <View
             testID="ic-folha"
@@ -54,7 +55,7 @@ export function FolhaPainel({ titulo, texto, icone, children, testID }: PainelPr
               alignItems: 'center',
               justifyContent: 'center',
               backgroundColor: c.destaqueSuave,
-              marginBottom: esp.s,
+              marginBottom: esp.l,
             }}
           >
             <Icone nome={icone} tamanho={d.icone.m} cor={c.destaqueTexto} testID="ic-folha-svg" />
@@ -63,7 +64,9 @@ export function FolhaPainel({ titulo, texto, icone, children, testID }: PainelPr
         <Text accessibilityRole="header" style={{ ...tipo.tituloM, color: c.texto, textAlign: 'center', maxWidth: largura.texto }}>
           {titulo}
         </Text>
-        {texto ? <Text style={{ ...tipo.paragrafo, color: c.suave, textAlign: 'center', maxWidth: largura.texto }}>{texto}</Text> : null}
+        {texto ? (
+          <Text style={{ ...tipo.paragrafo, color: c.suave, textAlign: 'center', maxWidth: largura.texto, marginTop: esp.m }}>{texto}</Text>
+        ) : null}
       </View>
       {children ? <View style={{ gap: esp.s, marginTop: esp.xl }}>{children}</View> : null}
     </View>
@@ -72,27 +75,76 @@ export function FolhaPainel({ titulo, texto, icone, children, testID }: PainelPr
 
 type Props = PainelProps & { visivel: boolean; aoFechar: () => void };
 
+/** Duração da entrada e da saída (ms). */
+export const DURACAO_FOLHA = 250;
+
 /**
  * Folha que sobe de baixo, por cima de um véu (confirmações e pedidos, em vez de alert/confirm).
- * Tocar no véu ou no "voltar" do Android chama `aoFechar`.
+ * O véu aparece aos poucos e a folha sobe (250 ms); com "reduzir movimento", aparece logo.
+ * Tocar no véu, o voltar do Android e o gesto de escape do VoiceOver chamam `aoFechar`.
  */
 export function Folha({ visivel, aoFechar, ...painel }: Props) {
   const { c, escuro } = useTema();
+  const { height } = useWindowDimensions();
+  // Fica montada enquanto desce; ao abrir, monta logo (ajuste de estado durante o render).
+  const [montada, setMontada] = useState(visivel);
+  if (visivel && !montada) setMontada(true);
+  const [p] = useState(() => new Animated.Value(0));
+  const reduzir = useReduzirMovimento();
+
+  useEffect(() => {
+    const anim = Animated.timing(p, {
+      toValue: visivel ? 1 : 0,
+      duration: reduzir ? 0 : DURACAO_FOLHA,
+      easing: visivel ? Easing.out(Easing.cubic) : Easing.in(Easing.cubic),
+      useNativeDriver: Platform.OS !== 'web',
+    });
+    anim.start(({ finished }) => {
+      if (finished && !visivel) setMontada(false);
+    });
+    return () => anim.stop();
+  }, [visivel, reduzir, p]);
+
+  const subir = p.interpolate({ inputRange: [0, 1], outputRange: [height, 0] });
   return (
-    <Modal visible={visivel} transparent animationType="fade" onRequestClose={aoFechar} statusBarTranslucent navigationBarTranslucent>
+    <Modal visible={montada} transparent animationType="none" onRequestClose={aoFechar} statusBarTranslucent navigationBarTranslucent>
       <View style={{ flex: 1, justifyContent: 'flex-end' }}>
         {/* Véu: um toque fora da folha fecha-a. Fica fora da acessibilidade e não é um "botão"
-            (fechar também se faz com "Agora não"/"Cancelar" e com o voltar do Android). */}
-        <View
+            (fechar também se faz com "Agora não"/"Cancelar", o voltar do Android e o escape do VoiceOver). */}
+        <Animated.View
           testID="folha-veu"
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
           onStartShouldSetResponder={() => true}
           onResponderRelease={aoFechar}
-          style={[StyleSheet.absoluteFill, { backgroundColor: veu(c, escuro) }]}
+          style={[StyleSheet.absoluteFill, { backgroundColor: veu(c, escuro), opacity: p }]}
         />
-        <FolhaPainel {...painel} />
+        <Animated.View
+          testID="folha-corpo"
+          accessibilityViewIsModal
+          onAccessibilityEscape={aoFechar}
+          style={{ transform: [{ translateY: subir }] }}
+        >
+          <FolhaPainel {...painel} />
+        </Animated.View>
       </View>
     </Modal>
   );
+}
+
+/** "Reduzir movimento" do sistema (iOS/Android; no web, prefers-reduced-motion). */
+function useReduzirMovimento(): boolean {
+  const [reduzir, setReduzir] = useState(false);
+  useEffect(() => {
+    let vivo = true;
+    AccessibilityInfo.isReduceMotionEnabled()
+      .then((r) => vivo && setReduzir(r))
+      .catch(() => {});
+    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduzir);
+    return () => {
+      vivo = false;
+      sub?.remove();
+    };
+  }, []);
+  return reduzir;
 }

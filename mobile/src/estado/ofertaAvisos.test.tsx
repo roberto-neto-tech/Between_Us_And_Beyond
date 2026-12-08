@@ -1,8 +1,12 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { act, fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { Text } from 'react-native';
 import { montar } from '../ui/testUtil';
-import { CHAVE_OFERTA, decidirOferta, useOfertaAvisos } from './ofertaAvisos';
+import { chaveOferta, decidirOferta, reregistarSeAceite, useOfertaAvisos } from './ofertaAvisos';
+
+const mockSessao = { userId: 'u1' as string | null };
+jest.mock('./sessao', () => ({ useSessao: () => ({ userId: mockSessao.userId, carregando: false }) }));
+const CHAVE = chaveOferta('u1');
 
 const mockAv = { disponivel: true, permissao: false, pedir: jest.fn() };
 jest.mock('../lib/avisos', () => ({
@@ -49,6 +53,7 @@ describe('useOfertaAvisos', () => {
     mockAv.disponivel = true;
     mockAv.permissao = false;
     mockAv.pedir.mockReset().mockResolvedValue('ok');
+    mockSessao.userId = 'u1';
   });
 
   it('mostra a folha só uma vez (guardado no aparelho)', async () => {
@@ -56,9 +61,9 @@ describe('useOfertaAvisos', () => {
     expect(screen.queryByText('Queres saber quando o teu par escrever?')).toBeNull();
     await oferecer();
     expect(await screen.findByText('Queres saber quando o teu par escrever?')).toBeTruthy();
-    expect(await AsyncStorage.getItem(CHAVE_OFERTA)).toBe('1');
+    expect(await AsyncStorage.getItem(CHAVE)).toBe('perguntado');
     await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Agora não' })));
-    expect(screen.queryByText('Queres saber quando o teu par escrever?')).toBeNull();
+    await waitFor(() => expect(screen.queryByText('Queres saber quando o teu par escrever?')).toBeNull());
     expect(mockAv.pedir).not.toHaveBeenCalled();
     await oferecer();
     expect(screen.queryByText('Queres saber quando o teu par escrever?')).toBeNull();
@@ -69,7 +74,8 @@ describe('useOfertaAvisos', () => {
     await oferecer();
     await act(async () => fireEvent.press(await screen.findByRole('button', { name: 'Sim, avisa-me' })));
     expect(mockAv.pedir).toHaveBeenCalledTimes(1);
-    expect(screen.queryByText('Queres saber quando o teu par escrever?')).toBeNull();
+    expect(await AsyncStorage.getItem(CHAVE)).toBe('aceite');
+    await waitFor(() => expect(screen.queryByText('Queres saber quando o teu par escrever?')).toBeNull());
   });
 
   it('sem avisos neste aparelho não mostra nada nem marca como oferecido', async () => {
@@ -77,7 +83,7 @@ describe('useOfertaAvisos', () => {
     await montar(<Ecra />);
     await oferecer();
     expect(screen.queryByText('Queres saber quando o teu par escrever?')).toBeNull();
-    expect(await AsyncStorage.getItem(CHAVE_OFERTA)).toBeNull();
+    expect(await AsyncStorage.getItem(CHAVE)).toBeNull();
   });
 
   it('com a permissão já dada regista sem perguntar', async () => {
@@ -86,12 +92,59 @@ describe('useOfertaAvisos', () => {
     await oferecer();
     expect(screen.queryByText('Queres saber quando o teu par escrever?')).toBeNull();
     expect(mockAv.pedir).toHaveBeenCalledTimes(1);
-    expect(await AsyncStorage.getItem(CHAVE_OFERTA)).toBe('1');
+    expect(await AsyncStorage.getItem(CHAVE)).toBe('aceite');
   });
 
   it('chamadas seguidas (antes de gravar) mostram a folha uma só vez', async () => {
     await montar(<Ecra />);
     await oferecer(2);
     expect(screen.getAllByText('Queres saber quando o teu par escrever?')).toHaveLength(1);
+  });
+
+  it('noutra conta no mesmo aparelho volta a perguntar', async () => {
+    await AsyncStorage.setItem(chaveOferta('outra'), 'perguntado');
+    await montar(<Ecra />);
+    await oferecer();
+    expect(await screen.findByText('Queres saber quando o teu par escrever?')).toBeTruthy();
+  });
+
+  it('sem sessão não faz nada', async () => {
+    mockSessao.userId = null;
+    await montar(<Ecra />);
+    await oferecer();
+    expect(screen.queryByText('Queres saber quando o teu par escrever?')).toBeNull();
+  });
+});
+
+describe('reregistarSeAceite', () => {
+  beforeEach(async () => {
+    await AsyncStorage.clear();
+    mockAv.disponivel = true;
+    mockAv.permissao = true;
+    mockAv.pedir.mockReset().mockResolvedValue('ok');
+  });
+
+  it('só regista se esta conta aceitou e a permissão continua dada', async () => {
+    await expect(reregistarSeAceite('u1', () => true)).resolves.toBe(false);
+    await AsyncStorage.setItem(chaveOferta('u1'), 'perguntado');
+    await expect(reregistarSeAceite('u1', () => true)).resolves.toBe(false);
+    await AsyncStorage.setItem(chaveOferta('u1'), 'aceite');
+    mockAv.permissao = false;
+    await expect(reregistarSeAceite('u1', () => true)).resolves.toBe(false);
+    expect(mockAv.pedir).not.toHaveBeenCalled();
+    mockAv.permissao = true;
+    await expect(reregistarSeAceite('u1', () => true)).resolves.toBe(true);
+    expect(mockAv.pedir).toHaveBeenCalledWith({ continuar: expect.any(Function) });
+  });
+
+  it('se a sessão terminar a meio, não regista', async () => {
+    await AsyncStorage.setItem(chaveOferta('u1'), 'aceite');
+    await expect(reregistarSeAceite('u1', () => false)).resolves.toBe(false);
+    expect(mockAv.pedir).not.toHaveBeenCalled();
+  });
+
+  it('a permissão do sistema sozinha não chega (outra conta aceitou)', async () => {
+    await AsyncStorage.setItem(chaveOferta('outra'), 'aceite');
+    await expect(reregistarSeAceite('u1', () => true)).resolves.toBe(false);
   });
 });

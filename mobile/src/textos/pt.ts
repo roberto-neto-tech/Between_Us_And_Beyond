@@ -14,7 +14,7 @@ export const pt = {
   separadores: 'Separadores',
 
   avisos_pergunta: 'Queres saber quando o teu par escrever?',
-  avisos_explicacao: 'Avisamos-te quando o teu par escrever e quando já puderes ler. O que escrevem nunca aparece no aviso.',
+  avisos_explicacao: 'Avisamos-te quando houver uma particularidade nova e quando já a puderes ler. O que escrevem um ao outro nunca aparece no aviso.',
   avisos_sim: 'Sim, avisa-me',
   avisos_agora_nao: 'Agora não',
 

@@ -71,6 +71,15 @@ describe('folha aberta (aria-modal)', () => {
     assert.equal(r.length, 1, r.join('\n'));
     assert.match(r[0], /"Sim"/);
   });
+
+  it('um aria-modal que não cobre o ecrã não cala o resto da página', async () => {
+    const r = await emHtml(`<div role="button" aria-label="Atrás" style="width:30px;height:30px;background:#333"></div>
+      <div aria-modal="true" style="position:fixed;left:0;right:0;bottom:0;height:200px;background:#fff">
+        <div role="button" aria-label="Sim" style="width:30px;height:30px;background:#333"></div>
+      </div>`);
+    assert.deepEqual(regras(r), ['toque']);
+    assert.equal(r.length, 2, r.join('\n'));
+  });
 });
 
 describe('catálogo exportado', () => {
