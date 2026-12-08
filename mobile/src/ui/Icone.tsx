@@ -26,6 +26,7 @@ const ICONES = {
   editar: [{ p: 'M4.1 19.9h4l11-11a2.8 2.8 0 0 0-4-4l-11 11zM13.6 6.4l4 4' }],
   visto: [{ p: 'm5 12.25 4.5 4.5L19 7.25' }],
   sino: [{ p: 'M6 14.25v-5a6 6 0 0 1 12 0v5l1.5 2h-15z' }, { p: 'M10 18.75a2 2 0 0 0 4 0' }],
+  procurar: [{ c: [10.5, 10.5, 6.5] }, { p: 'm15.2 15.2 4.8 4.8' }],
 } satisfies Record<string, Forma[]>;
 
 export type NomeIcone = keyof typeof ICONES;

@@ -1,4 +1,5 @@
 // Componentes base: os ecrãs só usam estes para ícones, botões, cartões, chips, avatares, linhas e cabeçalhos.
+export { AcaoTexto } from './AcaoTexto';
 export { Avatar } from './Avatar';
 export { BarraTabs, type ItemTab } from './BarraTabs';
 export { Botao } from './Botao';
@@ -9,6 +10,7 @@ export { Campo } from './Campo';
 export { Chip } from './Chip';
 export { Codigo } from './Codigo';
 export { ComBarraTabs, Ecra } from './Ecra';
+export { EcraLista, type Secao } from './EcraLista';
 export { Folha, FolhaPainel } from './Folha';
 export { Icone, NOMES_ICONES, type NomeIcone } from './Icone';
 export { Linha } from './Linha';

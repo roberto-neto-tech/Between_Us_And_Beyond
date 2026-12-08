@@ -91,6 +91,8 @@ export const tipo = {
   codigo: { fontFamily: fontes.xb, fontSize: 28, fontWeight: '800' },
   numeroGrande: { fontFamily: fontes.xb, fontSize: 40, fontWeight: '800', letterSpacing: -1 },
   mao: { fontFamily: fontes.mao, fontSize: 21, lineHeight: 25 },
+  /** Letra manuscrita dos dias anteriores (mais pequena do que a de hoje). */
+  maoP: { fontFamily: fontes.mao, fontSize: 19, lineHeight: 23 },
 } satisfies Record<string, Tipo>;
 
 export const design = { esp, raio, alt, largura, icone, tipo, fontes };

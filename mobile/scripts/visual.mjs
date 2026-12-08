@@ -286,7 +286,9 @@ export function verificar({ largura }) {
       const linha = parseFloat(cs.lineHeight) || areaLetra;
       const folga = Math.max(0, (areaLetra - linha) / 2) + 1;
       const largo = nowrap ? T.right > R.right + 0.5 || T.left < R.left - 0.5 : el.scrollWidth > el.clientWidth + 1;
-      if (largo || el.scrollHeight > el.clientHeight + folga) add('cortado-caixa', `Texto a sair da própria caixa: ${nome(el)}`);
+      // Um campo de várias linhas com texto comprido faz scroll por dentro: não está cortado.
+      const rolaPorDentro = el.tagName === 'TEXTAREA' && /(auto|scroll)/.test(cs.overflowY) && !largo;
+      if (!rolaPorDentro && (largo || el.scrollHeight > el.clientHeight + folga)) add('cortado-caixa', `Texto a sair da própria caixa: ${nome(el)}`);
     }
     // Recorte por um antepassado: a caixa do texto (linhas) tem de caber na parte visível.
     const V = visivelDe(el, { left: Math.max(T.left, R.left), right: Math.min(T.right, R.right), top: R.top, bottom: R.bottom });

@@ -148,6 +148,12 @@ describe('FolhaPainel no escuro', () => {
     const s = estilo((await screen.findByTestId('painel')).props.style);
     expect(s).toMatchObject({ borderWidth: 1, borderBottomWidth: 0, borderColor: tema.escuro.linhaForte });
   });
+  it.each(['linho', 'lilas', 'salvia'])('%s: o conteúdo fica a 16 das bordas (a linha de 1 sai do recheio)', async (id) => {
+    await montar(<FolhaPainel titulo="T" testID="painel" />, id, 'escuro');
+    const s = estilo((await screen.findByTestId('painel')).props.style);
+    expect(Number(s.paddingLeft) + Number(s.borderWidth)).toBe(16);
+    expect(Number(s.paddingRight) + Number(s.borderWidth)).toBe(16);
+  });
   it('no claro não tem linha', async () => {
     await montar(<FolhaPainel titulo="T" testID="painel" />);
     expect(estilo((await screen.findByTestId('painel')).props.style).borderWidth).toBeUndefined();

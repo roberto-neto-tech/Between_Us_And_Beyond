@@ -64,3 +64,24 @@ describe('Campo', () => {
     expect(s.paddingLeft).toBe(Number(s.paddingRight) + Number(s.letterSpacing));
   });
 });
+
+describe('Campo com ícone, sem rótulo visível e à mão', () => {
+  it('ícone à esquerda numa caixa "ic-…" centrada por flex; o texto começa depois dela', async () => {
+    await montar(<Campo rotulo="Procurar" semRotulo icone="procurar" valor="" aoMudar={() => {}} testID="c" />);
+    const caixa = estilo(screen.getByTestId('ic-campo').props.style);
+    expect(caixa).toMatchObject({ position: 'absolute', left: 0, top: 0, width: 44, height: 48, alignItems: 'center', justifyContent: 'center' });
+    expect(estilo(screen.getByTestId('c').props.style).paddingLeft).toBe(44);
+    // Sem rótulo visível, mas os leitores de ecrã continuam a dizê-lo.
+    expect(screen.queryByText('Procurar')).toBeNull();
+    expect(screen.getByLabelText('Procurar')).toBeTruthy();
+  });
+
+  it('à mão: várias linhas em Caveat, texto em cima, altura mínima 144', async () => {
+    await montar(<Campo rotulo="O que amaste hoje?" semRotulo variante="mao" valor="" aoMudar={() => {}} testID="c" />);
+    const input = screen.getByTestId('c');
+    expect(input.props.multiline).toBe(true);
+    const s = estilo(input.props.style);
+    expect(s).toMatchObject({ fontFamily: 'Caveat_500Medium', textAlignVertical: 'top', minHeight: 144 });
+    expect(s.height).toBeUndefined();
+  });
+});

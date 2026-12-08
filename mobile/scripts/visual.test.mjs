@@ -51,6 +51,14 @@ describe('verificador em HTML mínimo', () => {
     assert.deepEqual(regras(r), ['cortado-recorte']);
   });
 
+  it('campo de várias linhas com texto comprido faz scroll por dentro → nada; um div cortado → cortado-caixa', async () => {
+    const longo = 'texto comprido '.repeat(60);
+    const campo = await emHtml(`<textarea style="width:300px;height:80px;overflow:auto;font:15px sans-serif;border:1px solid #888">${longo}</textarea>`);
+    assert.deepEqual(regras(campo), []);
+    const div = await emHtml(`<div style="width:300px;height:80px;font:15px sans-serif">${longo}</div>`);
+    assert.deepEqual(regras(div), ['cortado-caixa']);
+  });
+
   it('ícone sem tinta no centro, por cima de um gradiente posicionado → nada', async () => {
     const r = await emHtml(`<div data-testid="ic-x" style="position:relative;width:40px;height:40px;display:flex;align-items:center;justify-content:center">
       <div style="position:absolute;inset:0;background-image:linear-gradient(135deg,#8655F6,#E2177B)"></div>

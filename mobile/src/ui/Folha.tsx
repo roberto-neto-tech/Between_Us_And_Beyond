@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { AccessibilityInfo, Animated, Easing, Modal, Platform, StyleSheet, Text, useWindowDimensions, View, type ViewStyle } from 'react-native';
+import { AccessibilityInfo, Animated, Easing, KeyboardAvoidingView, Modal, Platform, StyleSheet, Text, useWindowDimensions, View, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTema } from '../tema';
 import { veu } from './cores';
@@ -22,6 +22,7 @@ export function FolhaPainel({ titulo, texto, icone, children, testID }: PainelPr
   const { c, d, escuro } = useTema();
   const { esp, alt, raio, tipo, largura } = d;
   const ins = useSafeAreaInsets();
+  const borda = escuro ? 1 : 0;
   return (
     <View
       testID={testID}
@@ -34,10 +35,11 @@ export function FolhaPainel({ titulo, texto, icone, children, testID }: PainelPr
         borderTopLeftRadius: raio.folha,
         borderTopRightRadius: raio.folha,
         // No escuro, o véu e o cartão ficam muito próximos: uma linha de 1 marca o recorte da folha.
-        ...(escuro ? { borderWidth: 1, borderBottomWidth: 0, borderColor: c.linhaForte } : null),
+        ...(escuro ? { borderWidth: borda, borderBottomWidth: 0, borderColor: c.linhaForte } : null),
         paddingTop: esp.s,
-        paddingLeft: ins.left + esp.l,
-        paddingRight: ins.right + esp.l,
+        // A linha do escuro fica por fora do recheio: o conteúdo continua a 16 das bordas.
+        paddingLeft: ins.left + esp.l - borda,
+        paddingRight: ins.right + esp.l - borda,
         paddingBottom: ins.bottom + esp.l,
       }}
     >
@@ -108,7 +110,8 @@ export function Folha({ visivel, aoFechar, ...painel }: Props) {
   const subir = p.interpolate({ inputRange: [0, 1], outputRange: [height, 0] });
   return (
     <Modal visible={montada} transparent animationType="none" onRequestClose={aoFechar} statusBarTranslucent navigationBarTranslucent>
-      <View style={{ flex: 1, justifyContent: 'flex-end' }}>
+      {/* Com um campo na folha, o teclado empurra-a para cima (no Android, o Modal já se ajusta). */}
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, justifyContent: 'flex-end' }}>
         {/* Véu: um toque fora da folha fecha-a. Fica fora da acessibilidade e não é um "botão"
             (fechar também se faz com "Agora não"/"Cancelar", o voltar do Android e o escape do VoiceOver). */}
         <Animated.View
@@ -127,7 +130,7 @@ export function Folha({ visivel, aoFechar, ...painel }: Props) {
         >
           <FolhaPainel {...painel} />
         </Animated.View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

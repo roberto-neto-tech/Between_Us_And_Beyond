@@ -16,5 +16,18 @@
   "/dev/ecra?nome=separadores&estado=diario",
   "/dev/ecra?nome=separadores&estado=momentos",
   "/dev/ecra?nome=separadores&estado=nos",
-  "/dev/ecra?nome=avisos&estado=folha"
+  "/dev/ecra?nome=avisos&estado=folha",
+  "/dev/ecra?nome=diario&estado=hoje-cegas",
+  "/dev/ecra?nome=diario&estado=hoje-revelado",
+  "/dev/ecra?nome=diario&estado=nenhum",
+  "/dev/ecra?nome=diario&estado=apagado",
+  "/dev/ecra?nome=diario&estado=antigo",
+  "/dev/ecra?nome=diario&estado=sem-par",
+  "/dev/ecra?nome=diario&estado=vazio",
+  "/dev/ecra?nome=diario&estado=procura",
+  "/dev/ecra?nome=diario&estado=procura-vazia",
+  "/dev/ecra?nome=diario&estado=escrever-vazio",
+  "/dev/ecra?nome=diario&estado=escrever-rascunho",
+  "/dev/ecra?nome=diario&estado=escrever-limite",
+  "/dev/ecra?nome=diario&estado=escrever-erro"
 ]
