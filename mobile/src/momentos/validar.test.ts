@@ -9,7 +9,16 @@ describe('validarMomento', () => {
       titulo: 'Dá um título a este momento.',
       data: 'Escreve a data do momento.',
     });
-    expect(validarMomento({ ...base, data: '31/02/2026' }).erros).toEqual({ data: 'Escreve a data assim: 28/11/2026.' });
+  });
+
+  it('data com o formato incompleto: diz como se escreve', () => {
+    expect(validarMomento({ ...base, data: '28/11/26' }).erros).toEqual({ data: 'Escreve a data assim: 28/11/2026.' });
+    expect(validarMomento({ ...base, data: '2/1' }).erros).toEqual({ data: 'Escreve a data assim: 28/11/2026.' });
+  });
+
+  it('data que não existe (31/02): pede para confirmar o dia e o mês', () => {
+    expect(validarMomento({ ...base, data: '31/02/2026' }).erros).toEqual({ data: 'Essa data não existe: confirma o dia e o mês.' });
+    expect(validarMomento({ ...base, data: '15/13/2026' }).erros).toEqual({ data: 'Essa data não existe: confirma o dia e o mês.' });
   });
 
   it('dados aparados; opcionais vazios ficam null', () => {

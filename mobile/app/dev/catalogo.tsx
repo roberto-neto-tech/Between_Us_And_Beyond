@@ -156,10 +156,10 @@ function Fotos() {
       <Foto fonte={null} proporcao={d.proporcao.capa} rotulo="Foto ainda sem imagem" />
       <View style={{ flexDirection: 'row', gap: d.esp.s }}>
         <View style={{ flex: 1 }}>
-          <Miniatura fonte={FOTO_EXEMPLO} rotulo="Foto 1 de 2" aoRemover={nada} rotuloRemover="Tirar a foto 1" />
+          <Miniatura fonte={FOTO_EXEMPLO} rotulo="Foto 1 de 2" aoRemover={nada} rotuloRemover="Remover a foto 1" />
         </View>
         <View style={{ flex: 1 }}>
-          <Miniatura fonte={null} rotulo="Foto 2 de 2" aoRemover={nada} rotuloRemover="Tirar a foto 2" />
+          <Miniatura fonte={null} rotulo="Foto 2 de 2" aoRemover={nada} rotuloRemover="Remover a foto 2" />
         </View>
         <View style={{ flex: 1 }}>
           <MiniaturaAdicionar titulo="Adicionar" rotulo="Adicionar fotos" aoPremir={nada} />

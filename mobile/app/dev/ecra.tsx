@@ -5,7 +5,7 @@
 // · diario hoje-cegas|hoje-revelado|nenhum|apagado|antigo|sem-par|vazio|procura|procura-vazia
 //   |escrever-vazio|escrever-rascunho|escrever-limite|escrever-erro (Diário a dois, com a barra).
 // · momentos lista|lista-vazia|detalhe-meu|detalhe-par|apagar|editor-vazio|editor-preenchido|editor-limite
-//   |editor-erro|editor-falha-envio (Momentos, com a barra; fotos de assets/dev, sem rede).
+//   |editor-erro|editor-falha-envio|editor-sair (Momentos, com a barra; fotos de assets/dev, sem rede).
 // Os dados daqui são fictícios e só servem para ver os ecrãs.
 import { Redirect, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
@@ -295,14 +295,17 @@ function MomentosExemplo({ estado }: { estado: string }) {
             : base;
     ecra = (
       <EditorMomento
-        editar={estado === 'editor-preenchido' || estado === 'editor-limite'}
+        editar={estado === 'editor-preenchido' || estado === 'editor-limite' || estado === 'editor-sair'}
+        confirmarSaida={estado === 'editor-sair'}
+        aoSair={nada}
+        aoContinuar={nada}
         inicial={inicial}
         fonteDe={(f) => (f.tipo === 'guardada' ? fonteDev(f.caminho) : null)}
         aoEscolherFotos={async () => []}
         aoGuardar={async () => {}}
         erroDe={erroAoGuardar}
         aoFechar={nada}
-        errosIniciais={estado === 'editor-erro' ? { titulo: t('erro_titulo_vazio'), data: t('erro_data_invalida') } : undefined}
+        errosIniciais={estado === 'editor-erro' ? { titulo: t('erro_titulo_vazio'), data: t('erro_data_inexistente') } : undefined}
         erroGeralInicial={
           estado === 'editor-erro' ? t('momentos_falta') : estado === 'editor-falha-envio' ? erroAoGuardar(new ErroEnvioFotos(new ErroApp('rede'))) : undefined
         }

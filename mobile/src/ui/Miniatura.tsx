@@ -8,9 +8,9 @@ type Props = {
   fonte: ImageSourcePropType | null;
   /** Rótulo da foto (ex.: "Foto 2 de 5"). */
   rotulo: string;
-  /** Com isto, mostra o botão de tirar a foto (canto de cima, à direita). */
+  /** Com isto, mostra o botão de remover a foto (canto de cima, à direita). */
   aoRemover?: () => void;
-  /** O que os leitores de ecrã dizem no botão de tirar (ex.: "Tirar a foto 2"). */
+  /** O que os leitores de ecrã dizem no botão de remover (ex.: "Remover a foto 2"). */
   rotuloRemover?: string;
   testID?: string;
 };
@@ -91,7 +91,7 @@ export function MiniaturaAdicionar({ titulo, rotulo, aoPremir, testID }: PropsAd
       ]}
     >
       <View testID="ic-adicionar-foto" style={{ width: d.alt.iconeEspaco, height: d.alt.iconeEspaco, alignItems: 'center', justifyContent: 'center' }}>
-        <Icone nome="foto" tamanho={d.icone.m} cor={cor} />
+        <Icone nome="momentos" tamanho={d.icone.m} cor={cor} />
       </View>
       <Text style={{ ...d.tipo.corpoP, color: cor }}>{titulo}</Text>
     </Pressable>

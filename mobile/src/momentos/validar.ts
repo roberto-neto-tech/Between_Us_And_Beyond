@@ -18,7 +18,9 @@ export function validarMomento(f: FormMomento): { erros: ErrosMomento; dados: Da
   if (!titulo) erros.titulo = t('erro_titulo_vazio');
   const dia = lerData(f.data);
   if (!f.data.trim()) erros.data = t('erro_data_vazia');
-  else if (!dia) erros.data = t('erro_data_invalida');
+  // Formato incompleto e data que não existe (ex.: 31/02) têm mensagens diferentes.
+  else if (!/^\d{2}\/\d{2}\/\d{4}$/.test(f.data.trim())) erros.data = t('erro_data_invalida');
+  else if (!dia) erros.data = t('erro_data_inexistente');
   if (erros.titulo || erros.data || !dia) return { erros, dados: null };
   return { erros, dados: { titulo, dia, categoria: ouNull(f.categoria), local: ouNull(f.local), texto: ouNull(f.texto) } };
 }

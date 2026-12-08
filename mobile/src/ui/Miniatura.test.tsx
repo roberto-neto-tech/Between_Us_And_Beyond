@@ -3,10 +3,10 @@ import { Miniatura, MiniaturaAdicionar } from './Miniatura';
 import { estilo, montar } from './testUtil';
 
 describe('Miniatura', () => {
-  it('foto quadrada com o botão de tirar (alvo 44, círculo 28 com o ícone ao centro)', async () => {
+  it('foto quadrada com o botão de remover (alvo 44, círculo 28 com o ícone ao centro)', async () => {
     const tirar = jest.fn();
-    await montar(<Miniatura fonte={null} rotulo="Foto 2 de 5" aoRemover={tirar} rotuloRemover="Tirar a foto 2" />);
-    const b = screen.getByRole('button', { name: 'Tirar a foto 2' });
+    await montar(<Miniatura fonte={null} rotulo="Foto 2 de 5" aoRemover={tirar} rotuloRemover="Remover a foto 2" />);
+    const b = screen.getByRole('button', { name: 'Remover a foto 2' });
     expect(estilo(b.props.style)).toMatchObject({ width: 44, height: 44, position: 'absolute', top: 0, right: 0 });
     expect(estilo(screen.getByTestId('ic-remover').props.style)).toMatchObject({ width: 28, height: 28, alignItems: 'center', justifyContent: 'center' });
     await fireEvent.press(b);

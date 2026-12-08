@@ -1,5 +1,5 @@
 // Rotas de app/(tabs)/momentos com a `api` falsa (o teste fica fora de app/ para não virar rota).
-import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import type { ReactElement } from 'react';
 import MomentoRota from '../../app/(tabs)/momentos/[id]';
 import EditarMomentoRota from '../../app/(tabs)/momentos/editar';
@@ -28,15 +28,22 @@ const mockEscolher = jest.fn();
 jest.mock('../momentos/escolherFotos', () => ({ escolherFotos: (max: number) => mockEscolher(max) }));
 const mockRouter = { push: jest.fn(), back: jest.fn(), replace: jest.fn(), canGoBack: () => true };
 const mockParams: { id?: string } = {};
+// usePreventRemove falso: guarda se está a travar e a função chamada quando uma saída é travada.
+const mockTravar = { ativo: false, aoTravar: null as null | ((o: { data: { action: unknown }; repeat: () => void }) => void), libertar: jest.fn() };
 jest.mock('expo-router', () => ({
   useRouter: () => mockRouter,
   useLocalSearchParams: () => mockParams,
   useFocusEffect: () => {},
+  usePreventRemove: (ativo: boolean, aoTravar: typeof mockTravar.aoTravar) => {
+    mockTravar.ativo = ativo;
+    mockTravar.aoTravar = aoTravar;
+    return mockTravar.libertar;
+  },
 }));
 
 const perfil = (userId: string, nome: string): Perfil => ({ userId, nome, tratamento: 'ele', fuso: 'Europe/Lisbon', lembreteAtivo: true, lembreteHora: '21:00' });
 const espaco: Espaco = { id: 'e1', codigo: 'K7MQ2P', inicioRelacao: null, fechado: false, plano: 'gratis', nome: 'Nosso Caminho', iconeEmoji: null, iconeCor: null, iconeFoto: null };
-const mockEspaco = { espaco, eu: perfil('u-roberto', 'Roberto'), par: perfil('u-marina', 'Marina'), recarregar: jest.fn(), erro: null };
+const mockEspaco = { espaco: espaco as Espaco, eu: perfil('u-roberto', 'Roberto'), par: perfil('u-marina', 'Marina'), recarregar: jest.fn(), erro: null };
 jest.mock('../estado/espaco', () => ({ useEspaco: () => mockEspaco }));
 
 const { api } = jest.requireMock('../api') as { api: Record<string, jest.Mock> };
@@ -63,6 +70,9 @@ const comEstado = (ui: ReactElement) => montar(<MomentosProvider espacoId="e1">{
 beforeEach(() => {
   jest.clearAllMocks();
   for (const k of Object.keys(mockParams)) delete mockParams[k as 'id'];
+  mockEspaco.espaco = espaco;
+  mockTravar.ativo = false;
+  mockTravar.aoTravar = null;
   api.momentos.mockResolvedValue(LISTA);
   api.urlsFotos.mockImplementation(async (cs: string[]) => Object.fromEntries(cs.map((c) => [c, `https://x/${c}`])));
   api.apagarFotos.mockResolvedValue(undefined);
@@ -152,6 +162,16 @@ describe('Detalhe do momento', () => {
     expect(api.apagarFotos).toHaveBeenCalledWith(['e1/u-roberto/a.jpg', 'e1/u-roberto/b.jpg']);
   });
 
+  it('depois de apagar, "já não existe" não pisca enquanto o ecrã sai', async () => {
+    mockParams.id = 'm1';
+    await comEstado(<MomentoRota />);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Apagar momento' }));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Apagar' }));
+    await waitFor(() => expect(mockRouter.back).toHaveBeenCalled());
+    expect(screen.queryByText('Este momento já não existe.')).toBeNull();
+    expect(screen.getByRole('header', { name: 'Jantar no Alameda 10' })).toBeTruthy();
+  });
+
   it('se apagar falhar, a folha fica aberta com o erro', async () => {
     api.apagarMomento.mockRejectedValue(new TypeError('Network request failed'));
     mockParams.id = 'm1';
@@ -181,7 +201,7 @@ describe('Editor de momentos', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Guardar' }));
     expect(screen.getByText('Dá um título a este momento.')).toBeTruthy();
     expect(screen.getByText('Escreve a data do momento.')).toBeTruthy();
-    expect(screen.getByText('Falta o título ou a data: vê os campos lá em cima.')).toBeTruthy();
+    expect(screen.getByText('Corrige o título ou a data lá em cima.')).toBeTruthy();
     expect(api.guardarMomento).not.toHaveBeenCalled();
   });
 
@@ -213,7 +233,7 @@ describe('Editor de momentos', () => {
     mockEscolher.mockResolvedValue(fotos(3));
     await comEstado(<EditarMomentoRota />);
     await fireEvent.press(await screen.findByRole('button', { name: 'Adicionar fotos' }));
-    await fireEvent.press(await screen.findByRole('button', { name: 'Tirar a foto 2' }));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Remover a foto 2' }));
     expect(screen.getByText('2/10')).toBeTruthy();
   });
 
@@ -261,11 +281,61 @@ describe('Editor de momentos', () => {
     expect(screen.getByLabelText('Título').props.value).toBe('Jantar no Alameda 10');
     expect(screen.getByLabelText('Data').props.value).toBe('28/11/2026');
     expect(screen.getByText('2/10')).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: 'Tirar a foto 1' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Remover a foto 1' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Guardar' }));
     await waitFor(() => expect(mockRouter.back).toHaveBeenCalled());
     expect(api.guardarMomento).toHaveBeenCalledWith(expect.objectContaining({ id: 'm1', fotos: ['e1/u-roberto/b.jpg'] }));
     expect(api.apagarFotos).toHaveBeenCalledWith(['e1/u-roberto/a.jpg']);
+  });
+
+  it('sair sem alterações não pergunta nada', async () => {
+    await comEstado(<EditarMomentoRota />);
+    await screen.findByRole('header', { name: 'Novo momento' });
+    expect(mockTravar.ativo).toBe(false);
+    await fireEvent.press(screen.getByRole('button', { name: 'Fechar' }));
+    expect(mockRouter.back).toHaveBeenCalled();
+  });
+
+  it('sair com alterações (botão ou gesto) pergunta numa folha: continuar ou sair', async () => {
+    const repetir = jest.fn();
+    await comEstado(<EditarMomentoRota />);
+    await fireEvent.changeText(await screen.findByLabelText('Título'), 'Praia');
+    await waitFor(() => expect(mockTravar.ativo).toBe(true));
+    // A saída (botão "Fechar", gesto ou voltar do Android) é travada pelo usePreventRemove.
+    await act(async () => mockTravar.aoTravar?.({ data: { action: { type: 'GO_BACK' } }, repeat: repetir }));
+    expect(await screen.findByRole('header', { name: 'Sair sem guardar?' })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Continuar a editar' }));
+    expect(repetir).not.toHaveBeenCalled();
+    expect(screen.getByLabelText('Título').props.value).toBe('Praia');
+    await act(async () => mockTravar.aoTravar?.({ data: { action: { type: 'GO_BACK' } }, repeat: repetir }));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Sair' }));
+    expect(mockTravar.libertar).toHaveBeenCalled();
+    expect(repetir).toHaveBeenCalledTimes(1);
+  });
+
+  it('fotos novas também contam como alterações', async () => {
+    mockEscolher.mockResolvedValue(fotos(1));
+    await comEstado(<EditarMomentoRota />);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Adicionar fotos' }));
+    await waitFor(() => expect(mockTravar.ativo).toBe(true));
+  });
+
+  it('depois de guardar, sair já não é travado', async () => {
+    await comEstado(<EditarMomentoRota />);
+    await fireEvent.changeText(await screen.findByLabelText('Título'), 'Praia');
+    await waitFor(() => expect(mockTravar.ativo).toBe(true));
+    await fireEvent.press(screen.getByRole('button', { name: 'Guardar' }));
+    await waitFor(() => expect(mockRouter.replace).toHaveBeenCalled());
+    expect(mockTravar.libertar).toHaveBeenCalled();
+    expect(mockTravar.ativo).toBe(false);
+  });
+
+  it('espaço só para leitura: não abre o editor e diz porquê', async () => {
+    mockEspaco.espaco = { ...espaco, fechado: true };
+    mockParams.id = 'm1';
+    await comEstado(<EditarMomentoRota />);
+    expect(await screen.findByText('Este espaço está só para leitura.')).toBeTruthy();
+    expect(screen.queryByText('Só quem guardou este momento o pode editar.')).toBeNull();
   });
 
   it('o do par não se edita', async () => {

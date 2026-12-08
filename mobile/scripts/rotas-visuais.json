@@ -39,5 +39,6 @@
   "/dev/ecra?nome=momentos&estado=editor-preenchido",
   "/dev/ecra?nome=momentos&estado=editor-limite",
   "/dev/ecra?nome=momentos&estado=editor-erro",
-  "/dev/ecra?nome=momentos&estado=editor-falha-envio"
+  "/dev/ecra?nome=momentos&estado=editor-falha-envio",
+  "/dev/ecra?nome=momentos&estado=editor-sair"
 ]
