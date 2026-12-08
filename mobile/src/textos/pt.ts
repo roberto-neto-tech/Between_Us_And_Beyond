@@ -5,6 +5,18 @@ export const pt = {
   tentarOutraVez: 'Tentar outra vez',
   terminarSessao: 'Terminar sessão',
   diario_titulo: 'Diário a dois',
+  momentos_titulo: 'Momentos',
+  nos_titulo: 'Nós',
+
+  tab_diario: 'Diário',
+  tab_momentos: 'Momentos',
+  tab_nos: 'Nós',
+  separadores: 'Separadores',
+
+  avisos_pergunta: 'Queres saber quando o teu par escrever?',
+  avisos_explicacao: 'Avisamos-te quando o teu par escrever e quando já puderes ler. O que escrevem nunca aparece no aviso.',
+  avisos_sim: 'Sim, avisa-me',
+  avisos_agora_nao: 'Agora não',
 
   entrar_subtitulo: 'O vosso espaço a dois.',
   entrar_apple: 'Continuar com a Apple',

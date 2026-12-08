@@ -59,6 +59,20 @@ describe('verificador em HTML mínimo', () => {
   });
 });
 
+describe('folha aberta (aria-modal)', () => {
+  it('só a folha é verificada: o que está sob o véu não conta (ícone tapado, toque pequeno)', async () => {
+    const r = await emHtml(`<div data-testid="ic-atras" style="width:40px;height:40px;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="#000"/></svg></div>
+      <div role="button" style="width:30px;height:30px;background:#333"></div>
+      <div aria-modal="true" style="position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end">
+        <div style="position:absolute;inset:0;background:rgba(0,0,0,.4)"></div>
+        <div style="position:relative;background:#fff;padding:16px"><div role="button" aria-label="Sim" style="width:30px;height:30px;background:#333"></div></div>
+      </div>`);
+    assert.deepEqual(regras(r), ['toque']);
+    assert.equal(r.length, 1, r.join('\n'));
+    assert.match(r[0], /"Sim"/);
+  });
+});
+
 describe('catálogo exportado', () => {
   let srv;
   let base;

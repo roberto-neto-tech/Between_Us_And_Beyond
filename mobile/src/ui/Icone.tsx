@@ -25,6 +25,7 @@ const ICONES = {
   lixo: [{ p: 'M4 7h16M9 7V3h6v4M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13' }],
   editar: [{ p: 'M4.1 19.9h4l11-11a2.8 2.8 0 0 0-4-4l-11 11zM13.6 6.4l4 4' }],
   visto: [{ p: 'm5 12.25 4.5 4.5L19 7.25' }],
+  sino: [{ p: 'M6 14.25v-5a6 6 0 0 1 12 0v5l1.5 2h-15z' }, { p: 'M10 18.75a2 2 0 0 0 4 0' }],
 } satisfies Record<string, Forma[]>;
 
 export type NomeIcone = keyof typeof ICONES;

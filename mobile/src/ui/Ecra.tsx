@@ -1,7 +1,13 @@
-import type { ReactNode } from 'react';
+import { createContext, useContext, type ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTema } from '../tema';
+
+/**
+ * `true` dentro dos separadores: a barra de baixo já ocupa a área segura de baixo,
+ * por isso o ecrã não a soma outra vez ao espaço do fim.
+ */
+export const ComBarraTabs = createContext(false);
 
 type Props = {
   children: ReactNode;
@@ -21,14 +27,16 @@ export function Ecra({ children, espaco, centrar = false }: Props) {
   const { c, d } = useTema();
   const { esp } = d;
   const ins = useSafeAreaInsets();
+  const baixo = useContext(ComBarraTabs) ? 0 : ins.bottom;
   return (
     <ScrollView
+      testID="ecra-scroll"
       style={{ flex: 1, backgroundColor: c.fundo }}
       contentContainerStyle={{
         flexGrow: 1,
         paddingTop: ins.top + (centrar ? esp.xl : esp.s),
         // Centro ótico: mais folga em baixo do que em cima sobe o bloco 24 pt.
-        paddingBottom: ins.bottom + (centrar ? esp.xxxl + esp.xl : esp.xl),
+        paddingBottom: baixo + (centrar ? esp.xxxl + esp.xl : esp.xl),
       }}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="interactive"

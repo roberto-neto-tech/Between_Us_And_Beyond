@@ -49,3 +49,10 @@ export function pontos135(largura: number, altura: number) {
   const sy = (altura - largura) / (4 * altura);
   return { start: { x: sx, y: sy }, end: { x: 1 - sx, y: 1 - sy } };
 }
+
+/** Véu por trás de uma folha: a tinta escura do tema, translúcida (mais densa no escuro). */
+export function veu(c: Cores, escuro: boolean): string {
+  const h = c.tintaEscura.replace('#', '');
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
+  return `rgba(${r},${g},${b},${escuro ? 0.6 : 0.4})`;
+}

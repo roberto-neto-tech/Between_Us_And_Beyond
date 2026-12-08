@@ -10,6 +10,8 @@ export const raio = {
   fab: 18,
   icone: 10,
   iconeGrande: 22,
+  /** Cantos de cima da folha que sobe de baixo. */
+  folha: 24,
   telefone: 40,
 } as const;
 
@@ -17,6 +19,10 @@ export const alt = {
   botao: 48,
   linha: 48,
   chip: 24,
+  /**
+   * Barra de separadores nas maquetas: 72 = 1 da linha de cima + 55 dos separadores + 16 em baixo.
+   * No aparelho, a margem de baixo é a área segura (quando é maior do que 16).
+   */
   barraTabs: 72,
   fab: 56,
   avatar: 24,
@@ -30,6 +36,11 @@ export const alt = {
   /** Campo do código de 6 caracteres e cada caixa do código mostrado. */
   campoCodigo: 56,
   caixaCodigo: 44,
+  /** Ícone no topo de uma folha (pedido de avisos, confirmações). */
+  iconeFolha: 48,
+  /** Pega da folha. */
+  pegaLargura: 36,
+  pegaAltura: 4,
   /** Alvo de toque mínimo (pt). */
   toque: 44,
 } as const;
@@ -72,7 +83,7 @@ export const tipo = {
     textTransform: 'uppercase',
     letterSpacing: 0.6,
   },
-  tab: { fontFamily: fontes.b, fontSize: 10, fontWeight: '700' },
+  tab: { fontFamily: fontes.b, fontSize: 10, fontWeight: '700', lineHeight: 13 },
   botao: { fontFamily: fontes.b, fontSize: 15, fontWeight: '700' },
   chip: { fontFamily: fontes.b, fontSize: 11, fontWeight: '700' },
   subtitulo: { fontFamily: fontes.m, fontSize: 13, fontWeight: '500' },

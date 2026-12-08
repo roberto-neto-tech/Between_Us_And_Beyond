@@ -1,0 +1,134 @@
+// Avisos no aparelho (push): permissão, registo do token, toques nos avisos e atualização do diário.
+// Os avisos vêm da função `enviar-avisos` com `data: {tipo, dia}` (par_escreveu | revelado | lembrete).
+// Nunca trazem texto escrito por alguém: aqui só se lê `tipo` e `dia`.
+import Constants from 'expo-constants';
+import * as Device from 'expo-device';
+import * as Notifications from 'expo-notifications';
+import { AndroidImportance } from 'expo-notifications';
+import { AppState, Platform } from 'react-native';
+import { api, type Plataforma } from '../api';
+
+export type DadosAviso = { tipo: string; dia?: string };
+export type ResultadoPermissao = 'ok' | 'recusado' | 'indisponivel';
+
+/** Todos os avisos levam ao diário (é lá que se vê quem escreveu, o que foi revelado e o dia de hoje). */
+export function destinoDoAviso(_d: DadosAviso | null | undefined): '/(tabs)/diario' {
+  return '/(tabs)/diario';
+}
+
+/** Lê `tipo` e `dia` do `data` de um aviso, ignorando tudo o resto. */
+export function dadosDoAviso(data: unknown): DadosAviso {
+  const d = (data && typeof data === 'object' ? data : {}) as Record<string, unknown>;
+  const tipo = typeof d.tipo === 'string' ? d.tipo : '';
+  return typeof d.dia === 'string' ? { tipo, dia: d.dia } : { tipo };
+}
+
+function projectId(): string | undefined {
+  const id = (Constants.expoConfig?.extra as { eas?: { projectId?: unknown } } | undefined)?.eas?.projectId;
+  return typeof id === 'string' && id ? id : undefined;
+}
+
+/** Só há avisos num aparelho a sério (não na web nem no simulador) e com o projeto EAS configurado. */
+export function avisosDisponiveis(): boolean {
+  return Platform.OS !== 'web' && Device.isDevice && !!projectId();
+}
+
+/** A permissão já foi dada neste aparelho? (`false` se não houver avisos aqui.) */
+export async function permissaoDada(): Promise<boolean> {
+  if (!avisosDisponiveis()) return false;
+  try {
+    return (await Notifications.getPermissionsAsync()).granted;
+  } catch {
+    return false;
+  }
+}
+
+/** Pede a permissão (se ainda não foi dada), obtém o token e regista este aparelho. Nunca lança. */
+export async function pedirPermissaoERegistar(): Promise<ResultadoPermissao> {
+  const id = projectId();
+  if (!id || !avisosDisponiveis()) return 'indisponivel';
+  try {
+    // No Android 13+ o pedido de permissão só aparece depois de existir um canal.
+    if (Platform.OS === 'android') {
+      await Notifications.setNotificationChannelAsync('default', {
+        name: 'Avisos',
+        importance: AndroidImportance.DEFAULT,
+      });
+    }
+    let dada = (await Notifications.getPermissionsAsync()).granted;
+    if (!dada) dada = (await Notifications.requestPermissionsAsync()).granted;
+    if (!dada) return 'recusado';
+    const { data: token } = await Notifications.getExpoPushTokenAsync({ projectId: id });
+    await api.registarDispositivo(token, Platform.OS as Plataforma);
+    return 'ok';
+  } catch {
+    return 'indisponivel';
+  }
+}
+
+// O aviso que abriu a app (com ela fechada) só é tratado uma vez, mesmo que se volte a ouvir.
+const tratados = new Set<string>();
+
+/** Chama `cb` quando a pessoa toca num aviso (também o que abriu a app). Devolve a função para parar. */
+export function aoTocarAviso(cb: (dados: DadosAviso) => void): () => void {
+  if (Platform.OS === 'web') return () => {};
+  const tratar = (r: Notifications.NotificationResponse | null) => {
+    if (!r) return;
+    const id = r.notification.request.identifier;
+    if (tratados.has(id)) return;
+    tratados.add(id);
+    cb(dadosDoAviso(r.notification.request.content.data));
+  };
+  const sub = Notifications.addNotificationResponseReceivedListener(tratar);
+  try {
+    tratar(Notifications.getLastNotificationResponse());
+  } catch {
+    // Sem aviso inicial (ou módulo indisponível): nada a fazer.
+  }
+  return () => sub.remove();
+}
+
+// ---- Atualizar o diário ----
+// Um aviso recebido com a app aberta e o regresso ao primeiro plano pedem ao diário (e ao espaço)
+// para recarregar. Vêm muitas vezes juntos (tocar num aviso abre a app): juntam-se num só pedido.
+const ESPERA_MS = 400;
+const ouvintes = new Set<() => void>();
+let temporizador: ReturnType<typeof setTimeout> | null = null;
+
+/** Ouve os pedidos de atualização do diário. Devolve a função para parar. */
+export function aoAtualizarDiario(cb: () => void): () => void {
+  ouvintes.add(cb);
+  return () => {
+    ouvintes.delete(cb);
+  };
+}
+
+/** Pede uma atualização; pedidos seguidos (dentro de 400 ms) contam como um. */
+export function pedirAtualizacaoDiario(): void {
+  if (temporizador) clearTimeout(temporizador);
+  temporizador = setTimeout(() => {
+    temporizador = null;
+    for (const cb of [...ouvintes]) cb();
+  }, ESPERA_MS);
+}
+
+/**
+ * Liga os avisos enquanto a app está nos separadores: mostra os avisos que chegam com a app aberta,
+ * pede atualização do diário quando chegam ou quando a app volta ao primeiro plano, e trata os toques.
+ */
+export function ligarAvisos({ aoTocar }: { aoTocar: (dados: DadosAviso) => void }): () => void {
+  const parar: (() => void)[] = [];
+  const estado = AppState.addEventListener('change', (s) => {
+    if (s === 'active') pedirAtualizacaoDiario();
+  });
+  parar.push(() => estado.remove());
+  if (Platform.OS !== 'web') {
+    Notifications.setNotificationHandler({
+      handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }),
+    });
+    const recebido = Notifications.addNotificationReceivedListener(() => pedirAtualizacaoDiario());
+    parar.push(() => recebido.remove());
+    parar.push(aoTocarAviso(aoTocar));
+  }
+  return () => parar.forEach((f) => f());
+}

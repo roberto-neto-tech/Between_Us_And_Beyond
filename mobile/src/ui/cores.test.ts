@@ -1,5 +1,5 @@
 import { TEMAS, gerarTema, razao } from '../tema';
-import { fundoAcao, fundoMarcador, letraSobre, pontos135, tintaEscura } from './cores';
+import { fundoAcao, fundoMarcador, letraSobre, pontos135, tintaEscura, veu } from './cores';
 
 // Ângulo CSS equivalente: o vetor (fim − início) em píxeis tem de apontar a 45° (para baixo e à direita).
 const angulo = (w: number, h: number) => {
@@ -90,5 +90,13 @@ describe('letra sobre o destaque, por tema (letraAcao)', () => {
       expect(tintaEscura(t.escuro)).not.toBe(t.escuro.fundo);
     }
     expect(tintaEscura(tema('linho', 'escuro'))).toBe('#1D1B19');
+  });
+});
+
+describe('veu', () => {
+  it('tinta escura do tema translúcida: 0,4 no claro, 0,6 no escuro', () => {
+    const linho = TEMAS.find((t) => t.id === 'linho')!;
+    expect(veu(linho.claro, false)).toBe('rgba(29,27,25,0.4)');
+    expect(veu(linho.escuro, true)).toBe('rgba(29,27,25,0.6)');
   });
 });

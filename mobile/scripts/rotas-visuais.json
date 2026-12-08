@@ -12,5 +12,9 @@
   "/dev/ecra?nome=espaco&estado=escolher",
   "/dev/ecra?nome=espaco&estado=criado",
   "/dev/ecra?nome=espaco&estado=codigo-erro",
-  "/dev/ecra?nome=inicio&estado=erro"
+  "/dev/ecra?nome=inicio&estado=erro",
+  "/dev/ecra?nome=separadores&estado=diario",
+  "/dev/ecra?nome=separadores&estado=momentos",
+  "/dev/ecra?nome=separadores&estado=nos",
+  "/dev/ecra?nome=avisos&estado=folha"
 ]

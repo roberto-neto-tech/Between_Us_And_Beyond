@@ -117,7 +117,11 @@ export function verificar({ largura }) {
     return true;
   };
   const nosTexto = (el) => [...el.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim());
-  const todos = [...document.querySelectorAll('#root *')].filter((el) => !(el instanceof SVGElement));
+  // Com uma folha aberta (modal), o que está por trás fica sob o véu e não se toca: verifica-se só
+  // a folha (no web, o Modal vive fora de #root).
+  const modais = [...document.querySelectorAll('[aria-modal="true"]')].filter(visivel);
+  const raiz = modais.length ? modais[modais.length - 1] : document.querySelector('#root');
+  const todos = [...raiz.querySelectorAll('*')].filter((el) => !(el instanceof SVGElement));
   const textos = todos.filter((el) => nosTexto(el).length && visivel(el));
   const caixaTexto = (el) => {
     const ns = nosTexto(el);
@@ -171,7 +175,7 @@ export function verificar({ largura }) {
 
   // 1) Ícones centrados na caixa (svg e tinta do desenho, 0,5 px) e à vista.
   let icones = 0;
-  document.querySelectorAll('[data-testid^="ic-"]').forEach((caixa) => {
+  raiz.querySelectorAll('[data-testid^="ic-"]').forEach((caixa) => {
     if (caixa instanceof SVGElement || !visivel(caixa)) return;
     const id = caixa.getAttribute('data-testid');
     const svg = caixa.querySelector('svg');
@@ -212,7 +216,7 @@ export function verificar({ largura }) {
     alvo.remove();
     if (tapado) add('tapado', `Ícone tapado por outro elemento: ${id}`);
   });
-  if (icones === 0 && document.querySelector('#root svg')) {
+  if (icones === 0 && raiz.querySelector('svg')) {
     add('sem-icones', '0 ícones verificados: há svg na página mas nenhuma caixa "ic-…" (usar BotaoIcone/Cabecalho ou testID ic-…)');
   }
 
@@ -225,7 +229,7 @@ export function verificar({ largura }) {
   });
 
   // 1c) Iniciais dos avatares centradas pela tinta da letra (tolerância 1 px).
-  document.querySelectorAll('[data-testid^="av-"]').forEach((caixa) => {
+  raiz.querySelectorAll('[data-testid^="av-"]').forEach((caixa) => {
     if (!visivel(caixa)) return;
     const el = [...caixa.querySelectorAll('*')].concat(caixa).find((e) => nosTexto(e).length);
     if (!el) return;
@@ -289,7 +293,7 @@ export function verificar({ largura }) {
 
   // 4) Alvos de toque: com papel de botão/ligação, ou com cursor de toque (o mais exterior).
   const SEL_TOQUE = '[role="button"], [role="link"], [role="tab"], [role="switch"], [role="checkbox"], [role="radio"], a[href], button, input, textarea';
-  const tocaveis = new Set([...document.querySelectorAll(SEL_TOQUE)].filter(visivel));
+  const tocaveis = new Set([...raiz.querySelectorAll(SEL_TOQUE)].filter(visivel));
   todos.forEach((el) => {
     if (!visivel(el) || getComputedStyle(el).cursor !== 'pointer') return;
     if (el.parentElement && getComputedStyle(el.parentElement).cursor === 'pointer') return;

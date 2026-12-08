@@ -9,7 +9,9 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { DEV_ATIVO } from '../../src/lib/dev';
 import { TemaForcado, useTema } from '../../src/tema';
-import { Avatar, Botao, BotaoIcone, Cabecalho, Campo, Cartao, Chip, Codigo, Ecra, Icone, Linha, Marca, NOMES_ICONES, Opcoes, Titulo } from '../../src/ui';
+import { separadores } from '../../src/ecras/separadores';
+import { Avatar, BarraTabs, Botao, BotaoIcone, Cabecalho, Campo, Cartao, Chip, Codigo, Ecra, FolhaPainel, Icone, Linha, Marca, NOMES_ICONES, Opcoes, Titulo } from '../../src/ui';
+import { veu } from '../../src/ui/cores';
 
 const ATIVO = DEV_ATIVO;
 const nada = () => {};
@@ -105,6 +107,31 @@ function Campos() {
   );
 }
 
+function Separadores() {
+  const { d } = useTema();
+  const [ativo, setAtivo] = useState('diario');
+  return (
+    <View style={{ borderRadius: d.raio.cartao, overflow: 'hidden' }}>
+      <BarraTabs itens={separadores()} ativo={ativo} aoEscolher={setAtivo} />
+    </View>
+  );
+}
+
+// A folha sem o Modal (num modal tapava o catálogo), sobre o véu.
+function FolhaExemplo() {
+  const { c, d, escuro } = useTema();
+  return (
+    <View style={{ borderRadius: d.raio.cartao, overflow: 'hidden', backgroundColor: c.fundo }}>
+      <View style={{ backgroundColor: veu(c, escuro), paddingTop: d.esp.xxxl }}>
+        <FolhaPainel icone="sino" titulo="Queres saber quando o teu par escrever?" texto="Um texto curto a explicar o pedido.">
+          <Botao titulo="Sim, avisa-me" aoPremir={nada} />
+          <Botao titulo="Agora não" variante="neutro" aoPremir={nada} />
+        </FolhaPainel>
+      </View>
+    </View>
+  );
+}
+
 function Conteudo({ defeito }: { defeito: boolean }) {
   const { c, d, temas, temaId, escuro } = useTema();
   const { esp, tipo } = d;
@@ -190,6 +217,14 @@ function Conteudo({ defeito }: { defeito: boolean }) {
           <Linha titulo="Tema" valor={nomeTema} aoPremir={nada} separador />
           <Linha titulo="Versão" valor="1.0.0" separador />
         </Cartao>
+      </Secao>
+
+      <Secao titulo="Barra de separadores">
+        <Separadores />
+      </Secao>
+
+      <Secao titulo="Folha">
+        <FolhaExemplo />
       </Secao>
     </Ecra>
   );
