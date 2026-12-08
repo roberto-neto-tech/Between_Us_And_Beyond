@@ -1,6 +1,7 @@
 import { fireEvent, screen, within } from '@testing-library/react-native';
 import type { DiaDiario } from '../api';
-import { montar } from '../ui/testUtil';
+import { TEMAS } from '../tema';
+import { estilo, montar } from '../ui/testUtil';
 import { CartaoDia, LINHAS_FICTICIAS } from './CartaoDia';
 
 const HOJE = '2026-12-08';
@@ -97,5 +98,22 @@ describe('CartaoDia', () => {
     await montar(cartao({}));
     expect(await screen.findByText('Tu')).toBeTruthy();
     expect(screen.getByText('Marina')).toBeTruthy();
+  });
+
+  it('par apagou: "Apagado" ganha, mesmo com parEscreveu', async () => {
+    await montar(cartao({ parEscreveu: true, parApagado: true }));
+    expect(await screen.findByText('Apagado')).toBeTruthy();
+    expect(screen.queryByTestId('bloco-desfocado', { includeHiddenElements: true })).toBeNull();
+    expect(screen.queryByText('Já escreveu. Escreve a tua para ver.')).toBeNull();
+  });
+
+  it('"Às cegas" no destaque enquanto dá para escrever; neutro num dia fechado', async () => {
+    const linho = TEMAS.find((x) => x.id === 'linho')!.claro;
+    const r = await montar(cartao({ parEscreveu: true }));
+    expect(estilo((await screen.findByTestId('chip-dia')).props.style).backgroundColor).toBe(linho.destaqueSuave);
+    await r.unmount();
+    await montar(cartao({ dia: '2026-11-30', parEscreveu: true }));
+    expect(estilo((await screen.findByTestId('chip-dia')).props.style).backgroundColor).toBe(linho.linha);
+    expect(screen.getByText('Às cegas')).toBeTruthy();
   });
 });

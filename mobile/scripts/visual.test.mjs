@@ -57,6 +57,10 @@ describe('verificador em HTML mínimo', () => {
     assert.deepEqual(regras(campo), []);
     const div = await emHtml(`<div style="width:300px;height:80px;font:15px sans-serif">${longo}</div>`);
     assert.deepEqual(regras(div), ['cortado-caixa']);
+    // Um textarea de 20 px (menos de 3 linhas) a rolar continua a ser texto cortado.
+    const baixo = await emHtml(`<textarea style="width:300px;height:20px;overflow:auto;font:15px sans-serif;line-height:20px;border:1px solid #888;padding:0">${longo}</textarea>`);
+    // (também é um alvo de toque pequeno; aqui interessa o corte)
+    assert.ok(regras(baixo).includes('cortado-caixa'));
   });
 
   it('ícone sem tinta no centro, por cima de um gradiente posicionado → nada', async () => {

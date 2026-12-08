@@ -101,6 +101,7 @@ export function Diario(p: PropsDiario) {
       {texto}
     </Text>
   );
+  const jaEscreviHoje = !!p.dias.find((dia) => dia.dia === hoje)?.meuTexto;
   const semHistoria = !p.procura && !p.primeiraCarga && p.dias.length <= 1 && !p.erro;
 
   return (
@@ -116,7 +117,7 @@ export function Diario(p: PropsDiario) {
           <>
             <Cabecalho
               nome={p.nome}
-              acao={fechado ? undefined : { icone: 'mais', rotulo: t('diario_escrever'), aoPremir: () => aoEscrever(hoje) }}
+              acao={fechado ? undefined : { icone: 'mais', rotulo: jaEscreviHoje ? t('diario_editar') : t('diario_escrever'), aoPremir: () => aoEscrever(hoje) }}
             />
             <Titulo titulo={t('diario_titulo')} subtitulo={subtitulo(p.diasJuntos, !!par)} />
             <Campo

@@ -4,12 +4,12 @@ import { useEffect, useRef, useState } from 'react';
 import { Text, useWindowDimensions, View } from 'react-native';
 import { traduzirErro, type Tratamento } from '../api';
 import { eErroDeRede } from '../api/erros';
+import { rotuloDia } from '../lib/datas';
 import { perguntaDiario } from '../lib/genero';
 import { apagarRascunho, guardarRascunho, lerRascunho } from '../lib/rascunho';
 import { t } from '../textos';
 import { useTema } from '../tema';
 import { Botao, Campo, Folha } from '../ui';
-import { rotuloDia } from './CartaoDia';
 
 /** Máximo de caracteres (o servidor recusa mais do que isto depois de aparar). */
 export const MAX_TEXTO = 2000;
@@ -40,6 +40,10 @@ export function FolhaEscrever({ dia, hoje, par, textoAtual, aoGuardar, aoFechar,
   const [mostrado, setMostrado] = useState(dia);
   const [abertoPara, setAbertoPara] = useState<string | null>(null);
   const espera = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Já se escreveu desde que a folha abriu? Então o rascunho que chega depois não substitui o texto.
+  const mudou = useRef(false);
+  // Gravação em curso: posto antes de qualquer await, para um duplo toque não gravar duas vezes.
+  const aGravarRef = useRef(false);
 
   // Ao abrir: começa no texto já gravado (o rascunho, se houver, chega a seguir).
   if (dia !== abertoPara) {
@@ -53,8 +57,9 @@ export function FolhaEscrever({ dia, hoje, par, textoAtual, aoGuardar, aoFechar,
   useEffect(() => {
     if (!dia || inicial?.texto !== undefined) return;
     let vivo = true;
+    mudou.current = false;
     void lerRascunho(dia).then((r) => {
-      if (vivo && r !== null) setTexto(r);
+      if (vivo && r !== null && !mudou.current) setTexto(r);
     });
     return () => {
       vivo = false;
@@ -78,6 +83,7 @@ export function FolhaEscrever({ dia, hoje, par, textoAtual, aoGuardar, aoFechar,
   );
 
   const mudar = (s: string) => {
+    mudou.current = true;
     setTexto(s);
     setErro(null);
     if (!mostrado) return;
@@ -87,7 +93,8 @@ export function FolhaEscrever({ dia, hoje, par, textoAtual, aoGuardar, aoFechar,
   };
 
   const guardar = async () => {
-    if (!mostrado || aGravar) return;
+    if (!mostrado || aGravarRef.current) return;
+    aGravarRef.current = true;
     const alvo = mostrado;
     // Primeiro no aparelho: se a rede falhar, o texto não se perde.
     pendente.current = null;
@@ -98,11 +105,12 @@ export function FolhaEscrever({ dia, hoje, par, textoAtual, aoGuardar, aoFechar,
     try {
       await aoGuardar(alvo, texto.trim());
       await apagarRascunho(alvo);
-      setAGravar(false);
       aoFechar();
     } catch (e) {
-      setAGravar(false);
       setErro(eErroDeRede(e) ? t('semLigacaoRascunho') : traduzirErro(e));
+    } finally {
+      aGravarRef.current = false;
+      setAGravar(false);
     }
   };
 

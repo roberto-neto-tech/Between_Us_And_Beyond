@@ -1,3 +1,5 @@
+import { t } from '../textos';
+
 const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 const MESES_CURTOS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 
@@ -41,4 +43,13 @@ export function formatarDia(dia: string): string {
 export function mesAno(dia: string): string {
   const [a, m] = partes(dia);
   return `${MESES[m - 1]} ${a}`;
+}
+
+/** "Hoje · 8 dez", "Ontem · 7 dez" ou "6 dez". */
+export function rotuloDia(dia: string, hoje: string): string {
+  const n = diasAtras(dia, hoje);
+  const curto = formatarDia(dia);
+  if (n === 0) return t('diario_hoje', { dia: curto });
+  if (n === 1) return t('diario_ontem', { dia: curto });
+  return curto;
 }

@@ -1,4 +1,4 @@
-import { hojeLocal, diasAtras, podeEscrever, fusoAparelho, formatarDia, mesAno } from './datas';
+import { hojeLocal, diasAtras, podeEscrever, fusoAparelho, formatarDia, mesAno, rotuloDia } from './datas';
 
 describe('datas', () => {
   it('podeEscrever', () => {
@@ -22,5 +22,11 @@ describe('datas', () => {
   });
   it('fusoAparelho', () => {
     expect(typeof fusoAparelho()).toBe('string');
+  });
+
+  it('rotuloDia: "Hoje · 8 dez", "Ontem · 7 dez" e "6 dez"', () => {
+    expect(rotuloDia('2026-12-08', '2026-12-08')).toBe('Hoje · 8 dez');
+    expect(rotuloDia('2026-12-07', '2026-12-08')).toBe('Ontem · 7 dez');
+    expect(rotuloDia('2026-12-06', '2026-12-08')).toBe('6 dez');
   });
 });

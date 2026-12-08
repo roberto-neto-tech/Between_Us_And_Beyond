@@ -42,8 +42,6 @@ type Props = Repassados & {
 };
 
 const ESPACO_LETRAS = 8;
-/** Altura mínima do campo à mão: cinco linhas de Caveat (5 × 25) + recheio, arredondada à grelha. */
-const ALTURA_MAO = 144;
 // No web, tira o contorno de foco do navegador: o foco já se vê na borda do tema.
 // (`none` só existe no react-native-web; com `outlineWidth: 0` o Chrome desenha-o na mesma.)
 const semContorno = Platform.OS === 'web' ? ({ outlineStyle: 'none' } as unknown as TextStyle) : null;
@@ -81,7 +79,7 @@ export function Campo({ rotulo, valor, aoMudar, aoSubmeter, erro, ajuda, variant
           {...resto}
           style={[
             {
-              ...(mao ? { minHeight: ALTURA_MAO, maxHeight: alturaMax } : { height: codigo ? alt.campoCodigo : alt.botao }),
+              ...(mao ? { minHeight: alt.campoMao, maxHeight: alturaMax } : { height: codigo ? alt.campoCodigo : alt.botao }),
               borderRadius: raio.botao,
               borderWidth: largBorda,
               borderColor: borda,

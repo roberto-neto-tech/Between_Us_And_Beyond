@@ -43,6 +43,10 @@ export const alt = {
   pegaAltura: 4,
   /** Alvo de toque mínimo (pt). */
   toque: 44,
+  /** Campo de escrever à mão (diário): altura mínima, cinco linhas de Caveat + recheio. */
+  campoMao: 144,
+  /** Espessura das linhas fictícias por baixo do desfoque (diário às cegas). */
+  linhaFicticia: 10,
 } as const;
 
 /** Larguras máximas: texto corrido ao centro fica com linhas equilibradas nos ecrãs largos. */
@@ -93,6 +97,11 @@ export const tipo = {
   mao: { fontFamily: fontes.mao, fontSize: 21, lineHeight: 25 },
   /** Letra manuscrita dos dias anteriores (mais pequena do que a de hoje). */
   maoP: { fontFamily: fontes.mao, fontSize: 19, lineHeight: 23 },
+  /** Nota de uma ou duas linhas ao lado de um ícone pequeno (ex.: "Já escreveu…"): altura de linha fixa para alinhar o ícone. */
+  nota: { fontFamily: fontes.sb, fontSize: 14, fontWeight: '600', lineHeight: 20 },
 } satisfies Record<string, Tipo>;
 
-export const design = { esp, raio, alt, largura, icone, tipo, fontes };
+/** Intensidade do desfoque (expo-blur, 1–100) sobre o texto ainda por revelar. */
+export const desfoque = { intensidade: 24 } as const;
+
+export const design = { esp, raio, alt, largura, icone, tipo, fontes, desfoque };

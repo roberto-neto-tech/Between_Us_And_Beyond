@@ -287,7 +287,8 @@ export function verificar({ largura }) {
       const folga = Math.max(0, (areaLetra - linha) / 2) + 1;
       const largo = nowrap ? T.right > R.right + 0.5 || T.left < R.left - 0.5 : el.scrollWidth > el.clientWidth + 1;
       // Um campo de várias linhas com texto comprido faz scroll por dentro: não está cortado.
-      const rolaPorDentro = el.tagName === 'TEXTAREA' && /(auto|scroll)/.test(cs.overflowY) && !largo;
+      // Só conta se mostrar pelo menos 3 linhas (um campo de uma linha a rolar é texto cortado).
+      const rolaPorDentro = el.tagName === 'TEXTAREA' && /(auto|scroll)/.test(cs.overflowY) && !largo && el.clientHeight >= 3 * linha;
       if (!rolaPorDentro && (largo || el.scrollHeight > el.clientHeight + folga)) add('cortado-caixa', `Texto a sair da própria caixa: ${nome(el)}`);
     }
     // Recorte por um antepassado: a caixa do texto (linhas) tem de caber na parte visível.
