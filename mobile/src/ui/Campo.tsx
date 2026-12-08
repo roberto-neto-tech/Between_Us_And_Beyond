@@ -30,8 +30,9 @@ type Props = Repassados & {
   /**
    * `codigo`: código de 6 caracteres, letra grande, centrada e espaçada.
    * `mao`: texto de várias linhas na letra manuscrita (diário), a crescer de 144 até `alturaMax`.
+   * `longo`: texto de várias linhas na letra normal (ex.: o texto de um momento), igual ao `mao` no resto.
    */
-  variante?: 'texto' | 'codigo' | 'mao';
+  variante?: 'texto' | 'codigo' | 'mao' | 'longo';
   /** Ícone à esquerda, dentro do campo (ex.: procurar). */
   icone?: NomeIcone;
   /** Sem rótulo visível (o título já o diz); os leitores de ecrã dizem-no na mesma. */
@@ -53,6 +54,8 @@ export function Campo({ rotulo, valor, aoMudar, aoSubmeter, erro, ajuda, variant
   const [foco, setFoco] = useState(false);
   const codigo = variante === 'codigo';
   const mao = variante === 'mao';
+  const longo = variante === 'longo';
+  const variasLinhas = mao || longo;
   // No código (campo ao centro), o rótulo e o erro também ficam ao centro.
   const alinhar = codigo ? ({ textAlign: 'center', alignSelf: 'center', maxWidth: d.largura.texto } as const) : null;
   const borda = erro ? c.perigo : foco ? c.destaqueTexto : c.linhaForte;
@@ -75,11 +78,11 @@ export function Campo({ rotulo, valor, aoMudar, aoSubmeter, erro, ajuda, variant
           placeholderTextColor={codigo ? c.linhaForte : c.suave}
           selectionColor={c.destaqueTexto}
           cursorColor={c.destaqueTexto}
-          multiline={mao}
+          multiline={variasLinhas}
           {...resto}
           style={[
             {
-              ...(mao ? { minHeight: alt.campoMao, maxHeight: alturaMax } : { height: codigo ? alt.campoCodigo : alt.botao }),
+              ...(variasLinhas ? { minHeight: alt.campoMao, maxHeight: alturaMax } : { height: codigo ? alt.campoCodigo : alt.botao }),
               borderRadius: raio.botao,
               borderWidth: largBorda,
               borderColor: borda,
@@ -97,8 +100,8 @@ export function Campo({ rotulo, valor, aoMudar, aoSubmeter, erro, ajuda, variant
                   paddingLeft: recheio + ESPACO_LETRAS,
                   paddingRight: recheio,
                 }
-              : mao
-                ? { ...tipo.mao, textAlignVertical: 'top', paddingTop: esp.m - (largBorda - 1), paddingBottom: esp.m - (largBorda - 1) }
+              : variasLinhas
+                ? { ...(mao ? tipo.mao : tipo.paragrafo), textAlignVertical: 'top', paddingTop: esp.m - (largBorda - 1), paddingBottom: esp.m - (largBorda - 1) }
                 : tipo.corpo,
             icone ? { paddingLeft: alt.toque - (largBorda - 1) } : null,
             semContorno,

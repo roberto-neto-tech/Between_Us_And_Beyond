@@ -27,6 +27,8 @@ const ICONES = {
   visto: [{ p: 'm5 12.25 4.5 4.5L19 7.25' }],
   sino: [{ p: 'M6 14.25v-5a6 6 0 0 1 12 0v5l1.5 2h-15z' }, { p: 'M10 18.75a2 2 0 0 0 4 0' }],
   procurar: [{ c: [10.5, 10.5, 6.5] }, { p: 'm15.2 15.2 4.8 4.8' }],
+  local: [{ p: 'M12 21s-7-6-7-11.25a7 7 0 0 1 14 0C19 15 12 21 12 21z' }, { c: [12, 9.75, 2.5] }],
+  calendario: [{ r: [4, 5.5, 16, 15, 2.5] }, { p: 'M8 3.5v4M16 3.5v4M4 11h16' }],
 } satisfies Record<string, Forma[]>;
 
 export type NomeIcone = keyof typeof ICONES;

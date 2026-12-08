@@ -53,3 +53,42 @@ export function rotuloDia(dia: string, hoje: string): string {
   if (n === 1) return t('diario_ontem', { dia: curto });
   return curto;
 }
+
+/** "2026-11-28" -> "28 nov" no ano de `hoje`; "28 nov 2025" nos outros anos. */
+export function diaCurto(dia: string, hoje: string): string {
+  const curto = formatarDia(dia);
+  return dia.slice(0, 4) === hoje.slice(0, 4) ? curto : `${curto} ${dia.slice(0, 4)}`;
+}
+
+/** "2026-11-28" -> "28 de novembro de 2026" */
+export function diaPorExtenso(dia: string): string {
+  const [a, m, d] = partes(dia);
+  return `${d} de ${MESES[m - 1].toLocaleLowerCase('pt-PT')} de ${a}`;
+}
+
+/** Campo de data enquanto se escreve: só algarismos (máx. 8), com "/" depois do dia e do mês. */
+export function mascaraData(texto: string): string {
+  const n = texto.replace(/\D/g, '').slice(0, 8);
+  // Uma barra escrita logo a seguir ao dia ou ao mês fica (apagar a barra também funciona).
+  const barra = /\D$/.test(texto) && (n.length === 2 || n.length === 4) ? '/' : '';
+  if (n.length <= 2) return n + barra;
+  if (n.length <= 4) return `${n.slice(0, 2)}/${n.slice(2)}${barra}`;
+  return `${n.slice(0, 2)}/${n.slice(2, 4)}/${n.slice(4)}`;
+}
+
+/** "28/11/2026" -> "2026-11-28"; null se não for uma data que existe. */
+export function lerData(texto: string): string | null {
+  const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(texto.trim());
+  if (!m) return null;
+  const [d, mes, a] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  if (a < 1000 || mes < 1 || mes > 12 || d < 1) return null;
+  const ultimo = new Date(Date.UTC(a, mes, 0)).getUTCDate();
+  if (d > ultimo) return null;
+  return `${m[3]}-${m[2]}-${m[1]}`;
+}
+
+/** "2026-11-28" -> "28/11/2026" (para o campo de data). */
+export function paraCampoData(dia: string): string {
+  const [a, m, d] = dia.split('-');
+  return `${d}/${m}/${a}`;
+}

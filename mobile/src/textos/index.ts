@@ -1,6 +1,6 @@
 import { pt } from './pt';
 
-export { SUGESTOES_NOME } from './pt';
+export { SUGESTOES_CATEGORIA, SUGESTOES_NOME } from './pt';
 export type ChaveTexto = keyof typeof pt;
 
 export function t(chave: ChaveTexto, vars?: Record<string, string | number>): string {

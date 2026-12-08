@@ -28,8 +28,11 @@ export interface Api {
   momentos(espacoId?: string): Promise<Momento[]>;
   guardarMomento(m: NovoMomento & { id?: string }): Promise<Momento>;
   apagarMomento(id: string): Promise<void>;
-  /** Redimensiona (1600 px, JPEG 0,8), envia e devolve o caminho no bucket. */
-  enviarFoto(uriLocal: string): Promise<string>;
+  /**
+   * Prepara (1600 px, JPEG 0,8, com `prepararFoto`), envia e devolve o caminho no bucket.
+   * `largura` (px) da foto original, quando já se sabe (ex.: do ImagePicker), poupa uma leitura.
+   */
+  enviarFoto(uriLocal: string, largura?: number): Promise<string>;
   apagarFotos(caminhos: string[]): Promise<void>;
   /** URLs assinados (1 h), em cache em memória até 50 min. */
   urlsFotos(caminhos: string[]): Promise<Record<string, string>>;

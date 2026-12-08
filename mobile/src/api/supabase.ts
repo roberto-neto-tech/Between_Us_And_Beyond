@@ -2,12 +2,13 @@ import type { FunctionsHttpError } from '@supabase/supabase-js';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import * as Crypto from 'expo-crypto';
 import { File } from 'expo-file-system';
-import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
+import { ImageManipulator } from 'expo-image-manipulator';
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import { Platform } from 'react-native';
 
 import { supabase } from '../lib/supabase';
+import { prepararFoto } from '../momentos/fotos';
 import type { Api } from './api';
 import { criarCacheUrls } from './cacheUrls';
 import { ErroApp, codigoDe, eErroDeRede } from './erros';
@@ -27,8 +28,6 @@ import {
 
 WebBrowser.maybeCompleteAuthSession();
 
-const LARGURA_MAX = 1600;
-const QUALIDADE_JPEG = 0.8;
 const VALIDADE_URL_S = 3600;
 
 const cacheUrls = criarCacheUrls();
@@ -97,15 +96,10 @@ async function entrarComOAuth(provider: 'google' | 'apple'): Promise<void> {
   if (r.error) falhar(r.error);
 }
 
-async function redimensionar(uri: string): Promise<string> {
-  const contexto = ImageManipulator.manipulate(uri);
-  const original = await contexto.renderAsync();
-  let imagem = original;
-  if (original.width > LARGURA_MAX) {
-    imagem = await ImageManipulator.manipulate(uri).resize({ width: LARGURA_MAX }).renderAsync();
-  }
-  const guardada = await imagem.saveAsync({ format: SaveFormat.JPEG, compress: QUALIDADE_JPEG });
-  return guardada.uri;
+/** Prepara a foto (1600 px, JPEG 0,8) antes de enviar. Sem a largura, lê-a da própria imagem. */
+async function redimensionar(uri: string, largura?: number): Promise<string> {
+  const l = largura ?? (await ImageManipulator.manipulate(uri).renderAsync()).width;
+  return prepararFoto(uri, l);
 }
 
 async function perfilDoUtilizador(uid: string): Promise<ReturnType<typeof perfilDe> | null> {
@@ -283,9 +277,9 @@ export const apiSupabase: Api = {
     const apagados = ok(await supabase.from('momentos').delete().eq('id', id).select('id'));
     if (!apagados || apagados.length === 0) throw new ErroApp('nao_autorizado');
   },
-  async enviarFoto(uriLocal) {
+  async enviarFoto(uriLocal, largura) {
     const [uid, espacoId] = await Promise.all([userId(), espacoAtivoId()]);
-    const uri = await redimensionar(uriLocal);
+    const uri = await redimensionar(uriLocal, largura);
     const bytes = await new File(uri).arrayBuffer();
     const caminho = `${espacoId}/${uid}/${Crypto.randomUUID()}.jpg`;
     const { error } = await supabase.storage.from('fotos').upload(caminho, bytes, {

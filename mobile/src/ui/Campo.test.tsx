@@ -84,4 +84,13 @@ describe('Campo com ícone, sem rótulo visível e à mão', () => {
     expect(s).toMatchObject({ fontFamily: 'Caveat_500Medium', textAlignVertical: 'top', minHeight: 144 });
     expect(s.height).toBeUndefined();
   });
+
+  it('longo: várias linhas na letra normal, a crescer de 144', async () => {
+    await montar(<Campo rotulo="O que querem lembrar" variante="longo" valor="" aoMudar={() => {}} testID="c" />);
+    const input = screen.getByTestId('c');
+    expect(input.props.multiline).toBe(true);
+    const s = estilo(input.props.style);
+    expect(s).toMatchObject({ fontFamily: 'PlusJakartaSans_500Medium', textAlignVertical: 'top', minHeight: 144 });
+    expect(s.height).toBeUndefined();
+  });
 });

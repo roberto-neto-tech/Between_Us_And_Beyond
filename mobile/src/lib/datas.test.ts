@@ -1,4 +1,4 @@
-import { hojeLocal, diasAtras, podeEscrever, fusoAparelho, formatarDia, mesAno, rotuloDia } from './datas';
+import { hojeLocal, diasAtras, podeEscrever, fusoAparelho, formatarDia, mesAno, rotuloDia, diaCurto, diaPorExtenso, mascaraData, lerData, paraCampoData } from './datas';
 
 describe('datas', () => {
   it('podeEscrever', () => {
@@ -28,5 +28,37 @@ describe('datas', () => {
     expect(rotuloDia('2026-12-08', '2026-12-08')).toBe('Hoje · 8 dez');
     expect(rotuloDia('2026-12-07', '2026-12-08')).toBe('Ontem · 7 dez');
     expect(rotuloDia('2026-12-06', '2026-12-08')).toBe('6 dez');
+  });
+});
+
+describe('datas dos momentos', () => {
+  it('diaCurto: sem o ano no ano de hoje, com o ano nos outros', () => {
+    expect(diaCurto('2026-11-28', '2026-12-08')).toBe('28 nov');
+    expect(diaCurto('2025-11-28', '2026-12-08')).toBe('28 nov 2025');
+  });
+  it('diaPorExtenso', () => {
+    expect(diaPorExtenso('2026-11-28')).toBe('28 de novembro de 2026');
+    expect(diaPorExtenso('2026-03-01')).toBe('1 de março de 2026');
+  });
+  it('mascaraData: só algarismos, com as barras nos sítios', () => {
+    expect(mascaraData('2')).toBe('2');
+    expect(mascaraData('281')).toBe('28/1');
+    expect(mascaraData('28112026')).toBe('28/11/2026');
+    expect(mascaraData('28/11/2026')).toBe('28/11/2026');
+    expect(mascaraData('28-11-2026999')).toBe('28/11/2026');
+    expect(mascaraData('28/')).toBe('28/');
+    expect(mascaraData('')).toBe('');
+  });
+  it('lerData: DD/MM/AAAA → AAAA-MM-DD, ou null se não existir', () => {
+    expect(lerData('28/11/2026')).toBe('2026-11-28');
+    expect(lerData('1/2/2026')).toBeNull();
+    expect(lerData('31/02/2026')).toBeNull();
+    expect(lerData('29/02/2028')).toBe('2028-02-29');
+    expect(lerData('00/01/2026')).toBeNull();
+    expect(lerData('15/13/2026')).toBeNull();
+    expect(lerData('15/12/0999')).toBeNull();
+  });
+  it('paraCampoData', () => {
+    expect(paraCampoData('2026-11-28')).toBe('28/11/2026');
   });
 });

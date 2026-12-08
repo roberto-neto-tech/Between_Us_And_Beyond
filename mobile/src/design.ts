@@ -47,7 +47,17 @@ export const alt = {
   campoMao: 144,
   /** Espessura das linhas fictícias por baixo do desfoque (diário às cegas). */
   linhaFicticia: 10,
+  /** Círculo do botão de tirar uma foto (canto da miniatura); o alvo de toque tem 44. */
+  remover: 28,
+  /** Pontos da galeria (página atual e as outras). */
+  ponto: 6,
 } as const;
+
+/** Proporções (largura ÷ altura) das fotos: capa do cartão, galeria do momento e miniatura do editor. */
+export const proporcao = { capa: 2, galeria: 4 / 3, miniatura: 1 } as const;
+
+/** Fotos por linha na grelha do editor. */
+export const grelha = { colunas: 3 } as const;
 
 /** Larguras máximas: texto corrido ao centro fica com linhas equilibradas nos ecrãs largos. */
 export const largura = { texto: 320 } as const;
@@ -104,4 +114,4 @@ export const tipo = {
 /** Intensidade do desfoque (expo-blur, 1–100) sobre o texto ainda por revelar. */
 export const desfoque = { intensidade: 24 } as const;
 
-export const design = { esp, raio, alt, largura, icone, tipo, fontes, desfoque };
+export const design = { esp, raio, alt, largura, icone, tipo, fontes, desfoque, proporcao, grelha };

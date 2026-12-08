@@ -38,7 +38,15 @@
       "expo-web-browser",
       "expo-apple-authentication",
       "expo-splash-screen",
-      "expo-notifications"
+      "expo-notifications",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "A app usa as fotos que escolheres para as juntar aos vossos momentos.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ]
     ],
     "scheme": "betweenus"
   }

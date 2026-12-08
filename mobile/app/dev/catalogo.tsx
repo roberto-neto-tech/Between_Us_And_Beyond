@@ -10,7 +10,31 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { DEV_ATIVO } from '../../src/lib/dev';
 import { TemaForcado, useTema } from '../../src/tema';
 import { separadores } from '../../src/ecras/separadores';
-import { Avatar, BarraTabs, Botao, BotaoIcone, Cabecalho, Campo, Cartao, Chip, Codigo, Ecra, FolhaPainel, Icone, Linha, Marca, NOMES_ICONES, Opcoes, Titulo } from '../../src/ui';
+import {
+  Avatar,
+  BarraTabs,
+  BarraVoltar,
+  Botao,
+  BotaoIcone,
+  Cabecalho,
+  Campo,
+  CampoData,
+  Cartao,
+  Chip,
+  Codigo,
+  Ecra,
+  FolhaPainel,
+  Foto,
+  Icone,
+  Linha,
+  Marca,
+  Miniatura,
+  MiniaturaAdicionar,
+  NOMES_ICONES,
+  Opcoes,
+  Sugestoes,
+  Titulo,
+} from '../../src/ui';
 import { veu } from '../../src/ui/cores';
 
 const ATIVO = DEV_ATIVO;
@@ -107,6 +131,44 @@ function Campos() {
   );
 }
 
+const FOTO_EXEMPLO = require('../../assets/dev/praia.jpg');
+const CATEGORIAS = ['Restaurante', 'Passeio', 'Viagem', 'Data especial', 'Casa'];
+
+function CamposMomento() {
+  const [data, setData] = useState('28/11/2026');
+  const [categoria, setCategoria] = useState<string | null>('Passeio');
+  const [texto, setTexto] = useState('');
+  const { d } = useTema();
+  return (
+    <View style={{ gap: d.esp.l }}>
+      <CampoData rotulo="Data" valor={data} aoMudar={setData} />
+      <Sugestoes rotulo="Sugestões de categoria" opcoes={CATEGORIAS} valor={categoria} aoEscolher={setCategoria} />
+      <Campo rotulo="O que querem lembrar" variante="longo" placeholder="Conta como foi…" valor={texto} aoMudar={setTexto} />
+    </View>
+  );
+}
+
+function Fotos() {
+  const { d } = useTema();
+  return (
+    <View style={{ gap: d.esp.l }}>
+      <Foto fonte={FOTO_EXEMPLO} proporcao={d.proporcao.galeria} rotulo="Foto com imagem" />
+      <Foto fonte={null} proporcao={d.proporcao.capa} rotulo="Foto ainda sem imagem" />
+      <View style={{ flexDirection: 'row', gap: d.esp.s }}>
+        <View style={{ flex: 1 }}>
+          <Miniatura fonte={FOTO_EXEMPLO} rotulo="Foto 1 de 2" aoRemover={nada} rotuloRemover="Tirar a foto 1" />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Miniatura fonte={null} rotulo="Foto 2 de 2" aoRemover={nada} rotuloRemover="Tirar a foto 2" />
+        </View>
+        <View style={{ flex: 1 }}>
+          <MiniaturaAdicionar titulo="Adicionar" rotulo="Adicionar fotos" aoPremir={nada} />
+        </View>
+      </View>
+    </View>
+  );
+}
+
 function Separadores() {
   const { d } = useTema();
   const [ativo, setAtivo] = useState('diario');
@@ -152,6 +214,19 @@ function Conteudo({ defeito }: { defeito: boolean }) {
 
       <Secao titulo="Campos">
         <Campos />
+      </Secao>
+
+      <Secao titulo="Barra de voltar">
+        <BarraVoltar rotuloVoltar="Voltar" aoVoltar={nada} titulo="Momentos" acoes={[{ icone: 'editar', rotulo: 'Editar', aoPremir: nada }]} />
+        <BarraVoltar rotuloVoltar="Fechar sem guardar" aoVoltar={nada} icone="fechar" />
+      </Secao>
+
+      <Secao titulo="Campos dos momentos">
+        <CamposMomento />
+      </Secao>
+
+      <Secao titulo="Fotos">
+        <Fotos />
       </Secao>
 
       <Secao titulo="Marca">

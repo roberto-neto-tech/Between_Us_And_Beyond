@@ -29,5 +29,15 @@
   "/dev/ecra?nome=diario&estado=escrever-vazio",
   "/dev/ecra?nome=diario&estado=escrever-rascunho",
   "/dev/ecra?nome=diario&estado=escrever-limite",
-  "/dev/ecra?nome=diario&estado=escrever-erro"
+  "/dev/ecra?nome=diario&estado=escrever-erro",
+  "/dev/ecra?nome=momentos&estado=lista",
+  "/dev/ecra?nome=momentos&estado=lista-vazia",
+  "/dev/ecra?nome=momentos&estado=detalhe-meu",
+  "/dev/ecra?nome=momentos&estado=detalhe-par",
+  "/dev/ecra?nome=momentos&estado=apagar",
+  "/dev/ecra?nome=momentos&estado=editor-vazio",
+  "/dev/ecra?nome=momentos&estado=editor-preenchido",
+  "/dev/ecra?nome=momentos&estado=editor-limite",
+  "/dev/ecra?nome=momentos&estado=editor-erro",
+  "/dev/ecra?nome=momentos&estado=editor-falha-envio"
 ]

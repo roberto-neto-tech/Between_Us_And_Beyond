@@ -1,20 +1,25 @@
 // Componentes base: os ecrãs só usam estes para ícones, botões, cartões, chips, avatares, linhas e cabeçalhos.
 export { AcaoTexto } from './AcaoTexto';
 export { Avatar } from './Avatar';
+export { BarraVoltar } from './BarraVoltar';
 export { BarraTabs, type ItemTab } from './BarraTabs';
 export { Botao } from './Botao';
 export { BotaoIcone } from './BotaoIcone';
 export { Cabecalho } from './Cabecalho';
 export { Cartao } from './Cartao';
 export { Campo } from './Campo';
+export { CampoData } from './CampoData';
 export { Chip } from './Chip';
 export { Codigo } from './Codigo';
 export { ComBarraTabs, Ecra } from './Ecra';
 export { EcraLista, type Secao } from './EcraLista';
 export { Folha, FolhaPainel } from './Folha';
+export { Foto } from './Foto';
 export { Icone, NOMES_ICONES, type NomeIcone } from './Icone';
 export { Linha } from './Linha';
 export { LogoGoogle } from './LogoGoogle';
 export { Marca } from './Marca';
+export { Miniatura, MiniaturaAdicionar } from './Miniatura';
 export { Opcoes } from './Opcoes';
+export { Sugestoes } from './Sugestoes';
 export { Titulo } from './Titulo';

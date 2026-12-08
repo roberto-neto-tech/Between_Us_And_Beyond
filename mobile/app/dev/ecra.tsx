@@ -4,13 +4,18 @@
 // · separadores diario|momentos|nos (ecrãs provisórios com a barra) · avisos folha (folha dos avisos aberta por cima do diário)
 // · diario hoje-cegas|hoje-revelado|nenhum|apagado|antigo|sem-par|vazio|procura|procura-vazia
 //   |escrever-vazio|escrever-rascunho|escrever-limite|escrever-erro (Diário a dois, com a barra).
+// · momentos lista|lista-vazia|detalhe-meu|detalhe-par|apagar|editor-vazio|editor-preenchido|editor-limite
+//   |editor-erro|editor-falha-envio (Momentos, com a barra; fotos de assets/dev, sem rede).
 // Os dados daqui são fictícios e só servem para ver os ecrãs.
 import { Redirect, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
-import { ErroApp, traduzirErro, type DiaDiario, type Tratamento } from '../../src/api';
+import { View, type ImageSourcePropType } from 'react-native';
+import { ErroApp, traduzirErro, type DiaDiario, type Momento as TipoMomento, type Tratamento } from '../../src/api';
 import { FolhaEscrever, MAX_TEXTO } from '../../src/diario/FolhaEscrever';
 import { Diario } from '../../src/ecras/Diario';
+import { EditorMomento } from '../../src/ecras/EditorMomento';
+import { Momento } from '../../src/ecras/Momento';
+import { Momentos } from '../../src/ecras/Momentos';
 import { Entrar, type FaseEntrar } from '../../src/ecras/Entrar';
 import { ErroConta } from '../../src/ecras/ErroConta';
 import { FolhaAvisos } from '../../src/ecras/FolhaAvisos';
@@ -21,6 +26,9 @@ import { PrimeiraVezPerfil } from '../../src/ecras/PrimeiraVezPerfil';
 import { normalizarCodigoEmail, normalizarCodigoEspaco } from '../../src/estado/validar';
 import { hojeLocal } from '../../src/lib/datas';
 import { DEV_ATIVO } from '../../src/lib/dev';
+import type { FotoEditor } from '../../src/momentos/tipos';
+import { erroAoGuardar, ErroEnvioFotos } from '../../src/momentos/useMomentos';
+import { formDe, formVazio } from '../../src/momentos/validar';
 import { t } from '../../src/textos';
 import { TemaForcado, useTema } from '../../src/tema';
 import { BarraTabs, ComBarraTabs } from '../../src/ui';
@@ -204,6 +212,127 @@ function DiarioExemplo({ estado }: { estado: string }) {
   );
 }
 
+// --- Momentos (dados fictícios; fotos pequenas de assets/dev, sem rede) ---
+
+const FOTOS_DEV: Record<string, ImageSourcePropType> = {
+  praia: require('../../assets/dev/praia.jpg'),
+  jantar: require('../../assets/dev/jantar.jpg'),
+  castelo: require('../../assets/dev/castelo.jpg'),
+  jardim: require('../../assets/dev/jardim.jpg'),
+};
+const NOMES_FOTOS = Object.keys(FOTOS_DEV);
+/** "dev/praia" → a imagem; um caminho sem imagem (ex.: "dev/a-carregar") fica no gradiente. */
+const fonteDev = (caminho: string): ImageSourcePropType | null => FOTOS_DEV[caminho.replace('dev/', '')] ?? null;
+const EU_ID = 'roberto';
+const momentoDev = (x: Partial<TipoMomento>): TipoMomento => ({
+  id: 'm',
+  autorId: EU_ID,
+  titulo: '',
+  dia: haDias(0),
+  categoria: null,
+  local: null,
+  texto: null,
+  fotos: [],
+  extra: {},
+  ...x,
+});
+const MOMENTOS: TipoMomento[] = [
+  momentoDev({
+    id: 'm1',
+    titulo: 'Jantar no Alameda 10',
+    dia: haDias(10),
+    categoria: 'Restaurante',
+    local: 'Porto',
+    texto:
+      'Pedimos o arroz de pato e o empregado trouxe uma vela para a mesa sem ninguém pedir. Ficámos até fecharem a cozinha, a falar da viagem que ainda não marcámos.',
+    fotos: ['dev/jantar', 'dev/jardim', 'dev/praia', 'dev/castelo'],
+  }),
+  momentoDev({ id: 'm2', autorId: 'marina', titulo: 'Praia da Luz ao fim da tarde', dia: haDias(23), categoria: 'Passeio', local: 'Lagos', fotos: ['dev/praia'] }),
+  momentoDev({ id: 'm3', titulo: 'O primeiro jantar cá em casa', dia: haDias(40), categoria: 'Casa' }),
+  momentoDev({
+    id: 'm4',
+    autorId: 'marina',
+    titulo: 'O Castelo',
+    dia: '2025-11-02',
+    categoria: 'Viagem',
+    local: 'Guimarães',
+    fotos: ['dev/castelo', 'dev/a-carregar'],
+  }),
+];
+const fotosDev = (n: number): FotoEditor[] =>
+  Array.from({ length: n }, (_, i) => ({ chave: `f${i}`, tipo: 'guardada', caminho: `dev/${NOMES_FOTOS[i % NOMES_FOTOS.length]}` }));
+
+function MomentosExemplo({ estado }: { estado: string }) {
+  const { c } = useTema();
+  const hoje = hojeLocal();
+  let ecra;
+  if (estado.startsWith('detalhe') || estado === 'apagar') {
+    const m = estado === 'detalhe-par' ? { ...MOMENTOS[3], texto: 'Subimos as escadas todas só para ver a cidade lá de cima. Fazia frio e partilhámos o cachecol.' } : MOMENTOS[0];
+    const meu = m.autorId === EU_ID;
+    ecra = (
+      <Momento
+        momento={m}
+        aCarregar={false}
+        podeMexer={meu}
+        autor={meu ? { nome: 'Roberto', quem: 'eu' } : { nome: 'Marina', quem: 'par' }}
+        fontes={m.fotos.map(fonteDev)}
+        aoVoltar={nada}
+        aoEditar={nada}
+        aoApagar={async () => {}}
+        erroDe={traduzirErro}
+        confirmarInicial={estado === 'apagar'}
+      />
+    );
+  } else if (estado.startsWith('editor')) {
+    const base = estado === 'editor-vazio' || estado === 'editor-erro' ? formVazio(hoje) : formDe(MOMENTOS[0]);
+    const inicial =
+      estado === 'editor-erro'
+        ? { ...base, titulo: '', data: '31/02/2026' }
+        : estado === 'editor-limite'
+          ? { ...base, fotos: fotosDev(10) }
+          : estado === 'editor-falha-envio'
+            ? { ...base, fotos: fotosDev(3) }
+            : base;
+    ecra = (
+      <EditorMomento
+        editar={estado === 'editor-preenchido' || estado === 'editor-limite'}
+        inicial={inicial}
+        fonteDe={(f) => (f.tipo === 'guardada' ? fonteDev(f.caminho) : null)}
+        aoEscolherFotos={async () => []}
+        aoGuardar={async () => {}}
+        erroDe={erroAoGuardar}
+        aoFechar={nada}
+        errosIniciais={estado === 'editor-erro' ? { titulo: t('erro_titulo_vazio'), data: t('erro_data_invalida') } : undefined}
+        erroGeralInicial={
+          estado === 'editor-erro' ? t('momentos_falta') : estado === 'editor-falha-envio' ? erroAoGuardar(new ErroEnvioFotos(new ErroApp('rede'))) : undefined
+        }
+      />
+    );
+  } else {
+    ecra = (
+      <Momentos
+        nome="Nosso Caminho"
+        momentos={estado === 'lista-vazia' ? [] : MOMENTOS}
+        hoje={hoje}
+        fonteDe={fonteDev}
+        fechado={false}
+        primeiraCarga={false}
+        aRecarregar={false}
+        erro={null}
+        aoNovo={nada}
+        aoAbrir={nada}
+        aoRecarregar={nada}
+      />
+    );
+  }
+  return (
+    <View style={{ flex: 1, backgroundColor: c.fundo }}>
+      <ComBarraTabs.Provider value>{ecra}</ComBarraTabs.Provider>
+      <BarraTabs itens={separadores()} ativo="momentos" aoEscolher={nada} testID="barra-tabs" />
+    </View>
+  );
+}
+
 export default function EcraExemplo() {
   const p = useLocalSearchParams<{ nome?: string; estado?: string; tema?: string; modo?: string }>();
   if (!DEV_ATIVO) return <Redirect href="/" />;
@@ -214,6 +343,8 @@ export default function EcraExemplo() {
       <SeparadoresExemplo estado={estado} />
     ) : p.nome === 'diario' ? (
       <DiarioExemplo estado={estado} />
+    ) : p.nome === 'momentos' ? (
+      <MomentosExemplo estado={estado} />
     ) : p.nome === 'avisos' ? (
       <SeparadoresExemplo estado="diario" folha />
     ) : p.nome === 'inicio' ? (
