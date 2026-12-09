@@ -1,3 +1,4 @@
+import { View } from 'react-native';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { Cabecalho } from './Cabecalho';
 import { estilo, montar } from './testUtil';
@@ -23,5 +24,13 @@ describe('Cabecalho', () => {
   it('altura 40', async () => {
     await montar(<Cabecalho nome="Nós" testID="cab" />);
     expect(estilo((await screen.findByTestId('cab')).props.style).height).toBe(40);
+  });
+});
+
+describe('Cabecalho com o ícone do espaço', () => {
+  it('mostra o ícone dado em vez do coração', async () => {
+    await montar(<Cabecalho nome="Nosso Caminho" icone={<View testID="av-espaco" />} />);
+    expect(screen.getByTestId('av-espaco')).toBeTruthy();
+    expect(screen.queryByTestId('ic-espaco')).toBeNull();
   });
 });

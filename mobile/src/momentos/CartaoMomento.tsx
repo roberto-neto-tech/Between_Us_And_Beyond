@@ -13,7 +13,8 @@ type Props = {
   hoje: string;
   /** A 1.ª foto (null: ainda sem URL; não se usa se o momento não tiver fotos). */
   capa: ImageSourcePropType | null;
-  aoAbrir: (id: string) => void;
+  /** Sem ele, o cartão só se vê (ex.: momentos de um espaço anterior). */
+  aoAbrir?: (id: string) => void;
   testID?: string;
 };
 
@@ -24,13 +25,25 @@ export function metaMomento(m: Pick<Momento, 'categoria' | 'local' | 'dia'>, hoj
 
 function CartaoMomentoBase({ momento: m, hoje, capa, aoAbrir, testID }: Props) {
   const { c, d } = useTema();
-  return (
-    <Cartao semPadding aoPremir={() => aoAbrir(m.id)} rotulo={t('momentos_abrir', { titulo: m.titulo })} testID={testID}>
+  const conteudo = (
+    <>
       {m.fotos.length > 0 ? <Foto fonte={capa} proporcao={d.proporcao.capa} raio={0} testID="capa" /> : null}
       <View style={{ padding: d.esp.l, gap: d.esp.xs }}>
         <Text style={{ ...d.tipo.secao, color: c.texto }}>{m.titulo}</Text>
         <Text style={{ ...d.tipo.subtitulo, color: c.suave }}>{metaMomento(m, hoje)}</Text>
       </View>
+    </>
+  );
+  if (!aoAbrir) {
+    return (
+      <Cartao semPadding testID={testID}>
+        {conteudo}
+      </Cartao>
+    );
+  }
+  return (
+    <Cartao semPadding aoPremir={() => aoAbrir(m.id)} rotulo={t('momentos_abrir', { titulo: m.titulo })} testID={testID}>
+      {conteudo}
     </Cartao>
   );
 }

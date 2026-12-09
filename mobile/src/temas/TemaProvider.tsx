@@ -150,15 +150,28 @@ export function useTema(): ContextoTema {
 }
 
 /**
- * Força um tema e/ou modo só para os filhos, sem guardar nada (catálogo e verificação visual).
+ * Força um tema e/ou modo só para os filhos, sem guardar nada (catálogo, verificação visual e
+ * pré-visualizações). `tema` (ex.: um personalizado ainda por guardar) ganha a `temaId`.
  * Ids desconhecidos são ignorados.
  */
-export function TemaForcado({ temaId, modo, children }: { temaId?: string; modo?: 'claro' | 'escuro'; children: ReactNode }) {
+type PropsForcado = {
+  temaId?: string;
+  tema?: TemaDef;
+  modo?: 'claro' | 'escuro';
+  /** Temas personalizados de exemplo, juntos aos guardados (só para os ecrãs de exemplo). */
+  extra?: TemaPers[];
+  children: ReactNode;
+};
+
+export function TemaForcado({ temaId, tema: dado, modo, extra, children }: PropsForcado) {
   const base = useTema();
   const valor = useMemo<ContextoTema>(() => {
-    const tema = base.temas.find((t) => t.id === temaId) ?? base.temas.find((t) => t.id === base.temaId) ?? TEMAS[0];
+    const comExtra = extra?.length
+      ? { ...base, temas: [...base.temas, ...extra.map(gerarTema)], personalizados: [...base.personalizados, ...extra] }
+      : base;
+    const tema = dado ?? comExtra.temas.find((t) => t.id === temaId) ?? comExtra.temas.find((t) => t.id === base.temaId) ?? TEMAS[0];
     const escuro = modo ? modo === 'escuro' : base.escuro;
-    return { ...base, c: escuro ? tema.escuro : tema.claro, escuro, temaId: tema.id, modo: modo ?? base.modo };
-  }, [base, temaId, modo]);
+    return { ...comExtra, c: escuro ? tema.escuro : tema.claro, escuro, temaId: tema.id, modo: modo ?? base.modo };
+  }, [base, temaId, dado, modo, extra]);
   return <Ctx.Provider value={valor}>{children}</Ctx.Provider>;
 }

@@ -8,7 +8,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { Platform } from 'react-native';
 
 import { supabase } from '../lib/supabase';
-import { prepararFoto } from '../momentos/fotos';
+import { LARGURA_ICONE, LARGURA_MAX, prepararFoto } from '../momentos/fotos';
 import type { Api } from './api';
 import { criarCacheUrls } from './cacheUrls';
 import { ErroApp, codigoDe, eErroDeRede } from './erros';
@@ -96,10 +96,23 @@ async function entrarComOAuth(provider: 'google' | 'apple'): Promise<void> {
   if (r.error) falhar(r.error);
 }
 
-/** Prepara a foto (1600 px, JPEG 0,8) antes de enviar. Sem a largura, lê-a da própria imagem. */
-async function redimensionar(uri: string, largura?: number): Promise<string> {
+/** Prepara a foto (até `max` px, JPEG 0,8) antes de enviar. Sem a largura, lê-a da própria imagem. */
+async function redimensionar(uri: string, largura?: number, max = LARGURA_MAX): Promise<string> {
   const l = largura ?? (await ImageManipulator.manipulate(uri).renderAsync()).width;
-  return prepararFoto(uri, l);
+  return prepararFoto(uri, l, max);
+}
+
+/** Envia uma foto já preparada para o bucket `fotos`, em `{espaco}/{eu}/{prefixo}{uuid}.jpg`. */
+async function enviarParaFotos(uri: string, prefixo: string): Promise<string> {
+  const [uid, espacoId] = await Promise.all([userId(), espacoAtivoId()]);
+  const bytes = await new File(uri).arrayBuffer();
+  const caminho = `${espacoId}/${uid}/${prefixo}${Crypto.randomUUID()}.jpg`;
+  const { error } = await supabase.storage.from('fotos').upload(caminho, bytes, {
+    contentType: 'image/jpeg',
+    upsert: false,
+  });
+  if (error) falhar(error);
+  return caminho;
 }
 
 async function perfilDoUtilizador(uid: string): Promise<ReturnType<typeof perfilDe> | null> {
@@ -278,16 +291,10 @@ export const apiSupabase: Api = {
     if (!apagados || apagados.length === 0) throw new ErroApp('nao_autorizado');
   },
   async enviarFoto(uriLocal, largura) {
-    const [uid, espacoId] = await Promise.all([userId(), espacoAtivoId()]);
-    const uri = await redimensionar(uriLocal, largura);
-    const bytes = await new File(uri).arrayBuffer();
-    const caminho = `${espacoId}/${uid}/${Crypto.randomUUID()}.jpg`;
-    const { error } = await supabase.storage.from('fotos').upload(caminho, bytes, {
-      contentType: 'image/jpeg',
-      upsert: false,
-    });
-    if (error) falhar(error);
-    return caminho;
+    return enviarParaFotos(await redimensionar(uriLocal, largura), '');
+  },
+  async enviarIconeEspaco(uriLocal, largura) {
+    return enviarParaFotos(await redimensionar(uriLocal, largura, LARGURA_ICONE), 'icone-');
   },
   async apagarFotos(caminhos) {
     if (caminhos.length === 0) return;

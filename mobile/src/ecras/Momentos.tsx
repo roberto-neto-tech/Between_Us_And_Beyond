@@ -10,6 +10,8 @@ import { Botao, Cabecalho, Cartao, EcraLista, Icone, Titulo, type Secao } from '
 export type PropsMomentos = {
   /** Nome do espaço (cabeçalho). */
   nome: string;
+  /** Ícone do espaço (32) no cabeçalho; sem ele, o coração da app. */
+  icone?: ReactNode;
   momentos: Momento[];
   hoje: string;
   /** Fonte da foto de um caminho (null enquanto não há URL). */
@@ -52,7 +54,7 @@ export function Momentos(p: PropsMomentos) {
         aoRecarregar={p.aoRecarregar}
         topo={
           <>
-            <Cabecalho nome={p.nome} acao={p.fechado ? undefined : { icone: 'mais', rotulo: t('momentos_novo'), aoPremir: p.aoNovo }} />
+            <Cabecalho nome={p.nome} icone={p.icone} acao={p.fechado ? undefined : { icone: 'mais', rotulo: t('momentos_novo'), aoPremir: p.aoNovo }} />
             <Titulo titulo={t('momentos_titulo')} subtitulo={p.primeiraCarga ? undefined : subtitulo(p.momentos.length)} />
             {p.erro ? <ErroMomentos texto={p.erro} aoTentar={p.aoRecarregar} /> : null}
           </>

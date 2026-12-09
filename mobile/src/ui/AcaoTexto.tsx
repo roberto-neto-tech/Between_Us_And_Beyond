@@ -7,6 +7,8 @@ type Props = {
   /** O que os leitores de ecrã dizem, quando o título sozinho não chega (ex.: "Editar: 6 dez"). */
   rotulo?: string;
   aoPremir: () => void;
+  /** `perigo` para ações que apagam (ex.: "Apagar" num tema). */
+  variante?: 'destaque' | 'perigo';
   testID?: string;
 };
 
@@ -15,7 +17,7 @@ type Props = {
  * Ocupa a linha de 24 onde está, mas o alvo de toque tem 44 (margens negativas); o texto fica
  * alinhado com a borda direita do conteúdo.
  */
-export function AcaoTexto({ titulo, rotulo, aoPremir, testID }: Props) {
+export function AcaoTexto({ titulo, rotulo, aoPremir, variante = 'destaque', testID }: Props) {
   const { c, d } = useTema();
   const { esp, alt } = d;
   const folga = (alt.toque - alt.chip) / 2;
@@ -42,7 +44,7 @@ export function AcaoTexto({ titulo, rotulo, aoPremir, testID }: Props) {
         foco.anel,
       ]}
     >
-      <Text style={{ ...d.tipo.corpoP, color: ajustarParaContraste(c.destaqueTexto, c.cartao) }}>{titulo}</Text>
+      <Text style={{ ...d.tipo.corpoP, color: ajustarParaContraste(variante === 'perigo' ? c.perigo : c.destaqueTexto, c.cartao) }}>{titulo}</Text>
     </Pressable>
   );
 }

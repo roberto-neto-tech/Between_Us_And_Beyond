@@ -16,6 +16,8 @@ type Pessoa = { nome: string };
 export type PropsDiario = {
   /** Nome do espaço (cabeçalho). */
   nome: string;
+  /** Ícone do espaço (32) no cabeçalho; sem ele, o coração da app. */
+  icone?: ReactNode;
   eu: Pessoa;
   par: (Pessoa & { tratamento: Tratamento }) | null;
   fechado: boolean;
@@ -117,6 +119,7 @@ export function Diario(p: PropsDiario) {
           <>
             <Cabecalho
               nome={p.nome}
+              icone={p.icone}
               acao={fechado ? undefined : { icone: 'mais', rotulo: jaEscreviHoje ? t('diario_editar') : t('diario_escrever'), aoPremir: () => aoEscrever(hoje) }}
             />
             <Titulo titulo={t('diario_titulo')} subtitulo={subtitulo(p.diasJuntos, !!par)} />
@@ -158,7 +161,8 @@ export function Diario(p: PropsDiario) {
   );
 }
 
-function Convite({ codigo, aoEnviar }: { codigo: string; aoEnviar: () => void }) {
+/** Convite ao par: o código e "Enviar" (Diário e Nós, enquanto o par não entra). */
+export function Convite({ codigo, aoEnviar }: { codigo: string; aoEnviar: () => void }) {
   const { c, d } = useTema();
   return (
     <Cartao testID="convite">

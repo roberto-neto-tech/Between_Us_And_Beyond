@@ -92,3 +92,18 @@ export function paraCampoData(dia: string): string {
   const [a, m, d] = dia.split('-');
   return `${d}/${m}/${a}`;
 }
+
+/** Campo de hora enquanto se escreve: só algarismos (máx. 4), com ":" depois das horas. */
+export function mascaraHora(texto: string): string {
+  const n = texto.replace(/\D/g, '').slice(0, 4);
+  const dois = /\D$/.test(texto) && n.length === 2 ? ':' : '';
+  if (n.length <= 2) return n + dois;
+  return `${n.slice(0, 2)}:${n.slice(2)}`;
+}
+
+/** "21:00" -> "21:00"; null se não for uma hora (00:00 a 23:59). */
+export function lerHora(texto: string): string | null {
+  const m = /^(\d{2}):(\d{2})$/.exec(texto.trim());
+  if (!m) return null;
+  return Number(m[1]) <= 23 && Number(m[2]) <= 59 ? `${m[1]}:${m[2]}` : null;
+}

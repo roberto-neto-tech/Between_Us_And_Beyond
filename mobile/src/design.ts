@@ -10,6 +10,10 @@ export const raio = {
   fab: 18,
   icone: 10,
   iconeGrande: 22,
+  /** Miniatura de um tema (fundo e cartão em pequeno). */
+  mini: 12,
+  miniCartao: 10,
+  miniBotao: 8,
   /** Cantos de cima da folha que sobe de baixo. */
   folha: 24,
   telefone: 40,
@@ -51,6 +55,18 @@ export const alt = {
   remover: 28,
   /** Pontos da galeria (página atual e as outras). */
   ponto: 6,
+  /** Interruptor (lembrete): pista e bola. A linha onde vive tem 48. */
+  pistaLargura: 48,
+  pistaAltura: 28,
+  bola: 22,
+  /** Amostra de cor (paletas): o círculo é o próprio alvo de toque. */
+  amostra: 44,
+  /** Ícone do espaço na pré-visualização de "Nome e ícone" e em Nós (igual à marca). */
+  iconeEspacoGrande: 72,
+  /** Miniatura de um tema: cartão do diário em pequeno e o botão. */
+  miniBotao: 28,
+  miniAvatar: 16,
+  miniLinha: 6,
 } as const;
 
 /** Proporções (largura ÷ altura) das fotos: capa do cartão, galeria do momento e miniatura do editor. */
@@ -107,6 +123,9 @@ export const tipo = {
   mao: { fontFamily: fontes.mao, fontSize: 21, lineHeight: 25 },
   /** Letra manuscrita dos dias anteriores (mais pequena do que a de hoje). */
   maoP: { fontFamily: fontes.mao, fontSize: 19, lineHeight: 23 },
+  /** Textos da miniatura de um tema (pré-visualização). */
+  mini: { fontFamily: fontes.b, fontSize: 11, fontWeight: '700' },
+  maoMini: { fontFamily: fontes.mao, fontSize: 16, lineHeight: 18 },
   /** Nota de uma ou duas linhas ao lado de um ícone pequeno (ex.: "Já escreveu…"): altura de linha fixa para alinhar o ícone. */
   nota: { fontFamily: fontes.sb, fontSize: 14, fontWeight: '600', lineHeight: 20 },
 } satisfies Record<string, Tipo>;

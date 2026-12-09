@@ -1,5 +1,5 @@
 import { manipulateAsync } from 'expo-image-manipulator';
-import { enviarTodas, prepararFoto } from './fotos';
+import { enviarTodas, LARGURA_ICONE, prepararFoto } from './fotos';
 
 jest.mock('expo-image-manipulator', () => ({
   manipulateAsync: jest.fn(async () => ({ uri: 'file:///pronta.jpg', width: 1600, height: 1200 })),
@@ -25,6 +25,11 @@ describe('prepararFoto', () => {
   it('exatamente 1600 não é redimensionada', async () => {
     await prepararFoto('file:///certa.jpg', 1600);
     expect(manipular).toHaveBeenCalledWith('file:///certa.jpg', [], { compress: 0.8, format: 'jpeg' });
+  });
+
+  it('ícone do espaço: no máximo 512 de largura', async () => {
+    await prepararFoto('file:///icone.jpg', 3000, LARGURA_ICONE);
+    expect(manipular).toHaveBeenCalledWith('file:///icone.jpg', [{ resize: { width: 512 } }], { compress: 0.8, format: 'jpeg' });
   });
 });
 

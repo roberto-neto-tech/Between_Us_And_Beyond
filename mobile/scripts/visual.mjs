@@ -10,7 +10,7 @@
 // Problemas detetados (cada um começa por [regra]):
 //  1. [centro] ícone (svg ou tinta do desenho) fora do centro da caixa "ic-…" > 0,5 px;
 //     [tapado] ícone tapado por outro elemento; [sem-icones] página com svg mas sem caixas "ic-…";
-//     [letra-icone] ícones feitos com letras ou emojis ("+", "›", "×", "❤", …);
+//     [letra-icone] ícones feitos com letras ou emojis ("+", "›", "×", "❤", …), exceto o emoji de conteúdo numa caixa "av-…";
 //     [inicial] inicial de um avatar ("av-…") fora do centro > 1 px (tinta da letra)
 //  2. [cortado-reticencias] texto com reticências/line-clamp mais largo que a caixa (largura natural;
 //     scrollWidth não serve com reticências); [cortado-caixa] texto a sair da própria caixa;
@@ -225,9 +225,11 @@ export function verificar({ largura }) {
     add('sem-icones', '0 ícones verificados: há svg na página mas nenhuma caixa "ic-…" (usar BotaoIcone/Cabecalho ou testID ic-…)');
   }
 
-  // 1b) Ícones feitos com letras ou emojis (proibido).
+  // 1b) Ícones feitos com letras ou emojis (proibido). Um emoji dentro de uma caixa "av-…" é conteúdo
+  //     escolhido pelo casal (o ícone do espaço), não um ícone da interface: conta como "inicial" (1c).
   textos.forEach((el) => {
     const t = el.textContent.trim();
+    if (el.closest('[data-testid^="av-"]')) return;
     if (el.children.length === 0 && (/^[+›‹×❤●▮✓✔←→<>]+$/.test(t) || /\p{Extended_Pictographic}/u.test(t))) {
       add('letra-icone', `Ícone feito com texto "${t}": ${nome(el)}`);
     }

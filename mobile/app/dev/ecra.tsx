@@ -6,13 +6,25 @@
 //   |escrever-vazio|escrever-rascunho|escrever-limite|escrever-erro (Diário a dois, com a barra).
 // · momentos lista|lista-vazia|detalhe-meu|detalhe-par|apagar|editor-vazio|editor-preenchido|editor-limite
 //   |editor-erro|editor-falha-envio|editor-sair (Momentos, com a barra; fotos de assets/dev, sem rede).
+// · nos par|sem-par|sem-data|data · nome sugestoes|outro-longo|emoji|foto · definicoes inicial|hora
+//   · aparencia prontos|cinco|apagar · tema vazio|preenchido|hex-invalido|escurecido · sobre inicial
+//   · anterior diario|momentos (Nós e as páginas de dentro, com a barra).
 // Os dados daqui são fictícios e só servem para ver os ecrãs.
 import { Redirect, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View, type ImageSourcePropType } from 'react-native';
 import { ErroApp, traduzirErro, type DiaDiario, type Momento as TipoMomento, type Tratamento } from '../../src/api';
 import { FolhaEscrever, MAX_TEXTO } from '../../src/diario/FolhaEscrever';
+import { Anterior } from '../../src/ecras/Anterior';
+import { Aparencia } from '../../src/ecras/Aparencia';
+import { Definicoes } from '../../src/ecras/Definicoes';
 import { Diario } from '../../src/ecras/Diario';
+import { EditorTema } from '../../src/ecras/EditorTema';
+import { NomeEspaco } from '../../src/ecras/NomeEspaco';
+import { Nos } from '../../src/ecras/Nos';
+import { Sobre } from '../../src/ecras/Sobre';
+import { IconeEspaco } from '../../src/nos/IconeEspaco';
+import { RASCUNHO_NOVO } from '../../src/temas/paleta';
 import { EditorMomento } from '../../src/ecras/EditorMomento';
 import { Momento } from '../../src/ecras/Momento';
 import { Momentos } from '../../src/ecras/Momentos';
@@ -30,7 +42,7 @@ import type { FotoEditor } from '../../src/momentos/tipos';
 import { erroAoGuardar, ErroEnvioFotos } from '../../src/momentos/useMomentos';
 import { formDe, formVazio } from '../../src/momentos/validar';
 import { t } from '../../src/textos';
-import { TemaForcado, useTema } from '../../src/tema';
+import { TemaForcado, useTema, type TemaPers } from '../../src/tema';
 import { BarraTabs, ComBarraTabs } from '../../src/ui';
 
 const nada = () => {};
@@ -336,6 +348,130 @@ function MomentosExemplo({ estado }: { estado: string }) {
   );
 }
 
+// --- Nós (dados fictícios) ---
+
+const ESPACO_NOS = { nome: 'Nosso Caminho', iconeEmoji: '⛵', iconeCor: 'azul', iconeFoto: null };
+const PERSONALIZADOS: TemaPers[] = [
+  { id: 'p1', nome: 'Mar do Norte', base: 'fria', destaque: '#13707A', eu: '#3B6FD9', par: '#EC4899' },
+  { id: 'p2', nome: 'Pôr do sol', base: 'quente', destaque: '#F2A93B', eu: '#C0392B', par: '#8E3B6B' },
+  { id: 'p3', nome: 'Grafite', base: 'neutra', destaque: '#4F5FE0', eu: '#1F9D74', par: '#E8634F' },
+  { id: 'p4', nome: 'Framboesa', base: 'quente', destaque: '#D9507A', eu: '#7C4DEB', par: '#F2A93B' },
+  { id: 'p5', nome: 'Jardim', base: 'neutra', destaque: '#2F6B55', eu: '#C9A227', par: '#E8634F' },
+];
+
+function NosExemplo({ ecra, estado }: { ecra: string; estado: string }) {
+  const { c, temas, temaId } = useTema();
+  const nomeTema = temas.find((x) => x.id === temaId)?.nome ?? '';
+  let corpo;
+  if (ecra === 'nos') {
+    const semPar = estado === 'sem-par';
+    corpo = (
+      <Nos
+        nome={semPar ? t('nomeApp') : 'Nosso Caminho'}
+        icone={<IconeEspaco espaco={semPar ? { iconeEmoji: null, iconeCor: null, iconeFoto: null } : ESPACO_NOS} tamanho={72} />}
+        eu={ROBERTO}
+        par={semPar ? null : MARINA}
+        codigo="K7MQ2P"
+        inicioRelacao={estado === 'par' || estado === 'data' ? haDias(390) : null}
+        hoje={hojeLocal()}
+        lembrete="21:00"
+        tema={nomeTema}
+        temAnterior={estado === 'par'}
+        aoNomeIcone={nada}
+        aoEnviarCodigo={nada}
+        aoDefinicoes={nada}
+        aoTema={nada}
+        aoAnterior={nada}
+        aoSobre={nada}
+        aoGuardarInicio={async () => {}}
+        erroDe={traduzirErro}
+        folhaInicial={estado === 'data'}
+      />
+    );
+  } else if (ecra === 'nome') {
+    const foto = estado === 'foto';
+    corpo = (
+      <NomeEspaco
+        inicial={
+          estado === 'sugestoes'
+            ? { nome: 'Nosso Caminho', iconeEmoji: null, iconeCor: null, iconeFoto: null }
+            : { nome: 'A Casa Amarela', iconeEmoji: estado === 'emoji' ? '🍷' : '⛵', iconeCor: estado === 'emoji' ? 'lilas' : 'azul', iconeFoto: foto ? 'dev/praia' : null }
+        }
+        fonteFotoAtual={foto ? FOTOS_DEV.praia : null}
+        outroInicial={estado === 'outro-longo' ? 'A nossa casinha à beira-mar em Peniche' : undefined}
+        aoEscolherFoto={async () => null}
+        aoGuardar={async () => {}}
+        erroDe={traduzirErro}
+        aoVoltar={nada}
+      />
+    );
+  } else if (ecra === 'definicoes') {
+    corpo = (
+      <Definicoes
+        nome="Roberto"
+        tratamento="ele"
+        lembreteAtivo
+        lembreteHora="21:00"
+        tema={nomeTema}
+        aoGuardarPerfil={async () => {}}
+        aoMudarLembrete={async () => {}}
+        aoAparencia={nada}
+        aoTerminarSessao={async () => {}}
+        aoSairEspaco={nada}
+        aoApagarConta={nada}
+        aoVoltar={nada}
+        erroDe={traduzirErro}
+        folhaInicial={estado === 'hora' ? 'hora' : undefined}
+      />
+    );
+  } else if (ecra === 'aparencia') {
+    corpo = (
+      <TemaForcado extra={estado === 'prontos' ? undefined : PERSONALIZADOS}>
+        <Aparencia aoCriar={nada} aoEditar={nada} aoVoltar={nada} apagarInicial={estado === 'apagar' ? 'p2' : undefined} />
+      </TemaForcado>
+    );
+  } else if (ecra === 'tema') {
+    const inicial =
+      estado === 'vazio'
+        ? RASCUNHO_NOVO
+        : estado === 'hex-invalido'
+          ? { nome: 'Mar do Norte', base: 'fria' as const, destaque: '#13707A', eu: '#3B6', par: '#EC4899' }
+          : estado === 'escurecido'
+            ? { nome: 'Framboesa', base: 'quente' as const, destaque: '#D9507A', eu: '#7C4DEB', par: '#F2A93B' }
+            : { nome: 'Mar do Norte', base: 'fria' as const, destaque: '#13707A', eu: '#3B6FD9', par: '#EC4899' };
+    corpo = <EditorTema editar={estado !== 'vazio'} inicial={inicial} aoGuardar={async () => {}} erroDe={traduzirErro} aoFechar={nada} />;
+  } else if (ecra === 'sobre') {
+    corpo = <Sobre versao="1.0.0" aoPrivacidade={null} aoVoltar={nada} />;
+  } else {
+    const dias = [
+      dia(400, { meuTexto: 'O abraço à chegada do comboio.', parEscreveu: true, parTexto: 'Guardaste-me o último pastel de nata.' }),
+      dia(405, { meuTexto: 'A paciência com o meu mau humor.', parEscreveu: true, parTexto: 'Lembraste-te da consulta da minha mãe.' }),
+      dia(431, { meuTexto: 'O teu riso no cinema.' }),
+    ];
+    corpo = (
+      <Anterior
+        nome="Lado a Lado"
+        vista={estado === 'momentos' ? 'momentos' : 'diario'}
+        aoVista={nada}
+        dias={dias}
+        momentos={[MOMENTOS[1], MOMENTOS[2]]}
+        hoje={hojeLocal()}
+        eu={ROBERTO}
+        fonteDe={fonteDev}
+        aCarregar={false}
+        erro={null}
+        aoVoltar={nada}
+      />
+    );
+  }
+  return (
+    <View style={{ flex: 1, backgroundColor: c.fundo }}>
+      <ComBarraTabs.Provider value>{corpo}</ComBarraTabs.Provider>
+      <BarraTabs itens={separadores()} ativo="nos" aoEscolher={nada} testID="barra-tabs" />
+    </View>
+  );
+}
+
 export default function EcraExemplo() {
   const p = useLocalSearchParams<{ nome?: string; estado?: string; tema?: string; modo?: string }>();
   if (!DEV_ATIVO) return <Redirect href="/" />;
@@ -348,6 +484,8 @@ export default function EcraExemplo() {
       <DiarioExemplo estado={estado} />
     ) : p.nome === 'momentos' ? (
       <MomentosExemplo estado={estado} />
+    ) : ['nos', 'nome', 'definicoes', 'aparencia', 'tema', 'sobre', 'anterior'].includes(p.nome ?? '') ? (
+      <NosExemplo ecra={p.nome ?? ''} estado={estado} />
     ) : p.nome === 'avisos' ? (
       <SeparadoresExemplo estado="diario" folha />
     ) : p.nome === 'inicio' ? (

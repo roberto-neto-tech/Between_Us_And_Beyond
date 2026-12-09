@@ -1,4 +1,4 @@
-import { hojeLocal, diasAtras, podeEscrever, fusoAparelho, formatarDia, mesAno, rotuloDia, diaCurto, diaPorExtenso, mascaraData, lerData, paraCampoData } from './datas';
+import { hojeLocal, diasAtras, podeEscrever, fusoAparelho, formatarDia, mesAno, rotuloDia, diaCurto, diaPorExtenso, mascaraData, lerData, paraCampoData, mascaraHora, lerHora } from './datas';
 
 describe('datas', () => {
   it('podeEscrever', () => {
@@ -60,5 +60,24 @@ describe('datas dos momentos', () => {
   });
   it('paraCampoData', () => {
     expect(paraCampoData('2026-11-28')).toBe('28/11/2026');
+  });
+});
+
+describe('horas', () => {
+  it('mascaraHora põe os dois pontos', () => {
+    expect(mascaraHora('2')).toBe('2');
+    expect(mascaraHora('21')).toBe('21');
+    expect(mascaraHora('21:')).toBe('21:');
+    expect(mascaraHora('2130')).toBe('21:30');
+    expect(mascaraHora('21:305')).toBe('21:30');
+    expect(mascaraHora('ab9')).toBe('9');
+  });
+  it('lerHora aceita 00:00 a 23:59', () => {
+    expect(lerHora('21:00')).toBe('21:00');
+    expect(lerHora('00:00')).toBe('00:00');
+    expect(lerHora('23:59')).toBe('23:59');
+    expect(lerHora('24:00')).toBeNull();
+    expect(lerHora('21:60')).toBeNull();
+    expect(lerHora('9:00')).toBeNull();
   });
 });

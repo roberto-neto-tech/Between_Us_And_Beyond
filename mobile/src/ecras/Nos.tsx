@@ -1,0 +1,187 @@
+// Ecrã Nós (só apresentação): a rota app/(tabs)/nos/index.tsx liga-o ao espaço, ao tema e à api.
+import { useState, type ReactNode } from 'react';
+import { Text, View } from 'react-native';
+import { diaPorExtenso, lerData, paraCampoData } from '../lib/datas';
+import { diasJuntosDesde } from '../lib/espaco';
+import { t } from '../textos';
+import { useTema } from '../tema';
+import { Avatar, Botao, Cartao, CampoData, Ecra, Folha, Icone, Linha } from '../ui';
+import { Convite } from './Diario';
+
+type Pessoa = { nome: string };
+
+export type PropsNos = {
+  /** Nome do espaço (nomeDoEspaco). */
+  nome: string;
+  /** O ícone do espaço em grande (72). */
+  icone: ReactNode;
+  eu: Pessoa;
+  par: Pessoa | null;
+  codigo: string | null;
+  /** AAAA-MM-DD ou null (ainda não escolheram). */
+  inicioRelacao: string | null;
+  hoje: string;
+  /** "21:00" ou "Desligado". */
+  lembrete: string;
+  /** Nome do tema deste telemóvel. */
+  tema: string;
+  temAnterior: boolean;
+  aoNomeIcone: () => void;
+  aoEnviarCodigo: () => void;
+  aoDefinicoes: () => void;
+  aoTema: () => void;
+  aoAnterior: () => void;
+  aoSobre: () => void;
+  /** Grava a data do início (null tira-a); rejeita se falhar. */
+  aoGuardarInicio: (dia: string | null) => Promise<void>;
+  erroDe: (e: unknown) => string;
+  /** Só para os estados de exemplo (/dev/ecra): a folha da data já aberta. */
+  folhaInicial?: boolean;
+};
+
+export function Nos(p: PropsNos) {
+  const { c, d } = useTema();
+  const { esp, tipo } = d;
+  const [folha, setFolha] = useState(!!p.folhaInicial);
+
+  return (
+    <View style={{ flex: 1, backgroundColor: c.fundo }}>
+      <Ecra>
+        {/* O ícone e o nome levam a "Nome e ícone" (é o que se muda aqui). */}
+        <Cartao aoPremir={p.aoNomeIcone} rotulo={t('nos_nome_icone')} estilo={{ backgroundColor: 'transparent', borderWidth: 0, padding: 0 }} testID="nos-heroi">
+          <View style={{ alignItems: 'center', gap: esp.m, paddingTop: esp.l }}>
+            {p.icone}
+            <Text accessibilityRole="header" style={{ ...tipo.titulo, color: c.texto, textAlign: 'center' }}>
+              {p.nome}
+            </Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: esp.s }}>
+              <Avatar nome={p.eu.nome} quem="eu" />
+              <Text style={{ ...tipo.corpoP, color: c.texto }}>{p.par ? t('nos_par', { eu: p.eu.nome, par: p.par.nome }) : p.eu.nome}</Text>
+              {p.par ? <Avatar nome={p.par.nome} quem="par" /> : null}
+            </View>
+          </View>
+        </Cartao>
+
+        {/* Sem par, o convite vem primeiro: é o que falta para o espaço ser a dois. */}
+        {!p.par && p.codigo ? <Convite codigo={p.codigo} aoEnviar={p.aoEnviarCodigo} /> : null}
+
+        {p.inicioRelacao ? (
+          <DiasJuntos inicio={p.inicioRelacao} hoje={p.hoje} aoPremir={() => setFolha(true)} />
+        ) : (
+          <Cartao aoPremir={() => setFolha(true)} rotulo={t('nos_quando')} testID="nos-quando">
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: esp.m }}>
+              <View
+                testID="ic-calendario"
+                style={{ width: d.alt.botaoIcone, height: d.alt.botaoIcone, borderRadius: d.raio.botao, alignItems: 'center', justifyContent: 'center', backgroundColor: c.destaqueSuave }}
+              >
+                <Icone nome="calendario" tamanho={d.icone.m} cor={c.destaqueTexto} />
+              </View>
+              <View style={{ flex: 1, gap: esp.xs }}>
+                <Text style={{ ...tipo.secao, color: c.texto }}>{t('nos_quando')}</Text>
+                <Text style={{ ...tipo.subtitulo, color: c.suave }}>{t('nos_quando_texto')}</Text>
+              </View>
+              <Icone nome="seta" tamanho={d.icone.p} cor={c.suave} />
+            </View>
+          </Cartao>
+        )}
+
+        <Cartao semPadding estilo={{ paddingHorizontal: esp.l }}>
+          <Linha titulo={t('nos_nome_icone')} aoPremir={p.aoNomeIcone} testID="linha-nome" />
+          <Linha titulo={t('nos_lembrete')} valor={p.lembrete} aoPremir={p.aoDefinicoes} separador />
+          <Linha titulo={t('nos_tema')} valor={p.tema} aoPremir={p.aoTema} separador />
+          <Linha titulo={t('nos_definicoes')} aoPremir={p.aoDefinicoes} separador />
+        </Cartao>
+
+        <Cartao semPadding estilo={{ paddingHorizontal: esp.l }}>
+          {p.temAnterior ? <Linha titulo={t('nos_anterior')} aoPremir={p.aoAnterior} /> : null}
+          <Linha titulo={t('nos_sobre')} aoPremir={p.aoSobre} separador={p.temAnterior} />
+        </Cartao>
+      </Ecra>
+      <FolhaInicio
+        visivel={folha}
+        inicio={p.inicioRelacao}
+        hoje={p.hoje}
+        aoFechar={() => setFolha(false)}
+        aoGuardar={p.aoGuardarInicio}
+        erroDe={p.erroDe}
+      />
+    </View>
+  );
+}
+
+function DiasJuntos({ inicio, hoje, aoPremir }: { inicio: string; hoje: string; aoPremir: () => void }) {
+  const { c, d } = useTema();
+  const n = diasJuntosDesde(inicio, hoje);
+  return (
+    <Cartao aoPremir={aoPremir} rotulo={n === 1 ? t('nos_ha_um_dia') : t('nos_ha_dias', { n })} testID="nos-dias">
+      <View style={{ alignItems: 'center', gap: d.esp.xs }}>
+        <Text style={{ ...d.tipo.numeroGrande, color: c.texto }}>{n}</Text>
+        <Text style={{ ...d.tipo.corpoP, color: c.texto }}>{n === 1 ? t('nos_dia') : t('nos_dias')}</Text>
+        <Text style={{ ...d.tipo.meta, color: c.suave }}>{t('nos_desde', { data: diaPorExtenso(inicio) })}</Text>
+      </View>
+    </Cartao>
+  );
+}
+
+type PropsFolha = {
+  visivel: boolean;
+  inicio: string | null;
+  hoje: string;
+  aoFechar: () => void;
+  aoGuardar: (dia: string | null) => Promise<void>;
+  erroDe: (e: unknown) => string;
+};
+
+/** Folha para escrever (ou tirar) a data do início, DD/MM/AAAA, até hoje. */
+function FolhaInicio({ visivel, inicio, hoje, aoFechar, aoGuardar, erroDe }: PropsFolha) {
+  const [texto, setTexto] = useState(inicio ? paraCampoData(inicio) : '');
+  const [erro, setErro] = useState<string | null>(null);
+  const [aGravar, setAGravar] = useState(false);
+  // Ao abrir, começa sempre do que está guardado.
+  const [aberta, setAberta] = useState(visivel);
+  if (visivel !== aberta) {
+    setAberta(visivel);
+    if (visivel) {
+      setTexto(inicio ? paraCampoData(inicio) : '');
+      setErro(null);
+    }
+  }
+
+  const gravar = async (dia: string | null) => {
+    setAGravar(true);
+    setErro(null);
+    try {
+      await aoGuardar(dia);
+      aoFechar();
+    } catch (e) {
+      setErro(erroDe(e));
+    } finally {
+      setAGravar(false);
+    }
+  };
+  const guardar = () => {
+    const dia = lerData(texto);
+    if (!/^\d{2}\/\d{2}\/\d{4}$/.test(texto.trim())) return setErro(t('erro_data_invalida'));
+    if (!dia) return setErro(t('erro_data_inexistente'));
+    if (dia > hoje) return setErro(t('erro_data_futura'));
+    void gravar(dia);
+  };
+
+  return (
+    <Folha visivel={visivel} aoFechar={aoFechar} icone="calendario" titulo={t('nos_data_titulo')} texto={t('nos_data_texto')} testID="folha-inicio">
+      <CampoData
+        rotulo={t('nos_data_campo')}
+        valor={texto}
+        aoMudar={(s) => {
+          setTexto(s);
+          setErro(null);
+        }}
+        erro={erro}
+        testID="campo-inicio"
+      />
+      <Botao titulo={t('nos_data_guardar')} aoPremir={guardar} aCarregar={aGravar} testID="guardar-inicio" />
+      {inicio ? <Botao titulo={t('nos_data_tirar')} variante="neutro" aoPremir={() => void gravar(null)} desativado={aGravar} /> : null}
+      <Botao titulo={t('nos_cancelar')} variante="neutro" aoPremir={aoFechar} desativado={aGravar} />
+    </Folha>
+  );
+}

@@ -13,14 +13,21 @@ export function tintaEscura(c: Cores): string {
  * - `clara`/`escura`: a letra é essa; se uma paragem não chegar, muda só a luminosidade (HSL) dela,
  *   o mínimo necessário (escurece para letra clara, clareia para letra escura).
  * - `auto` (regra 5.12): fica a cor do tema e escolhe-se a letra, branca ou escura, que passa
- *   (se as duas passarem, a de mais contraste); só se nenhuma passar se ajusta a cor.
+ *   (se as duas passarem, a de mais contraste); só se nenhuma passar se escurece a cor, o mínimo
+ *   necessário, e a letra fica branca.
  */
 export function letraSobre(cores: string[], c: Cores, pref: Cores['letraAcao'] = c.letraAcao): { cores: string[]; texto: string } {
   const pior = (t: string) => Math.min(...cores.map((x) => razao(t, x)));
   const escura = tintaEscura(c);
-  const texto = pref === 'clara' ? BRANCO : pref === 'escura' ? escura : pior(escura) > pior(BRANCO) ? escura : BRANCO;
+  let texto = pref === 'clara' ? BRANCO : pref === 'escura' ? escura : pior(escura) > pior(BRANCO) ? escura : BRANCO;
   if (pior(texto) >= MIN) return { cores, texto };
+  if (pref === 'auto') texto = BRANCO;
   return { cores: cores.map((x) => ajustarParaContraste(x, texto, MIN)), texto };
+}
+
+/** O destaque do tema teve de escurecer para a letra dos botões se ler (nenhuma passava). */
+export function destaqueEscurecido(c: Cores): boolean {
+  return fundoAcao(c).cor.toUpperCase() !== (c.destaqueGradiente?.[0] ?? c.destaque).toUpperCase();
 }
 
 /** Fundo e letra das ações (botão primário, botão de ícone): o destaque, ou o gradiente do Lilás. */

@@ -7,6 +7,8 @@ import { Diario } from '../../src/ecras/Diario';
 import { useEspaco } from '../../src/estado/espaco';
 import { useOfertaAvisos } from '../../src/estado/ofertaAvisos';
 import { t } from '../../src/textos';
+import { nomeDoEspaco } from '../../src/lib/espaco';
+import { IconeDoEspaco } from '../../src/nos/IconeEspaco';
 
 const SEM_NOME = { nome: '' };
 
@@ -41,7 +43,8 @@ export default function DiarioRota() {
   const atual = aEscrever ? (diario.dias.find((d) => d.dia === aEscrever)?.meuTexto ?? null) : null;
   return (
     <Diario
-      nome={espaco?.nome ?? t('nomeApp')}
+      nome={nomeDoEspaco(espaco)}
+      icone={<IconeDoEspaco tamanho={32} />}
       eu={eu ?? SEM_NOME}
       par={par}
       fechado={espaco?.fechado ?? false}

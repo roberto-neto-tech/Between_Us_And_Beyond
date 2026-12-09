@@ -48,6 +48,9 @@
         }
       ]
     ],
-    "scheme": "betweenus"
+    "scheme": "betweenus",
+    "extra": {
+      "privacidadeUrl": ""
+    }
   }
 }

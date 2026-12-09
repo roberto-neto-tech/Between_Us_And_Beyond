@@ -8,7 +8,7 @@ import { useState, type ReactNode } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { DEV_ATIVO } from '../../src/lib/dev';
-import { TemaForcado, useTema } from '../../src/tema';
+import { TEMAS, TemaForcado, useTema } from '../../src/tema';
 import { separadores } from '../../src/ecras/separadores';
 import {
   Avatar,
@@ -19,19 +19,24 @@ import {
   Cabecalho,
   Campo,
   CampoData,
+  CampoHora,
   Cartao,
+  CartaoTema,
   Chip,
   Codigo,
   Ecra,
+  Escolhas,
   FolhaPainel,
   Foto,
   Icone,
+  Interruptor,
   Linha,
   Marca,
   Miniatura,
   MiniaturaAdicionar,
   NOMES_ICONES,
   Opcoes,
+  PaletaCores,
   Sugestoes,
   Titulo,
 } from '../../src/ui';
@@ -194,6 +199,57 @@ function FolhaExemplo() {
   );
 }
 
+const PALETA = [
+  { valor: '#E8634F', hex: '#E8634F', nome: 'Coral' },
+  { valor: '#F2A93B', hex: '#F2A93B', nome: 'Âmbar' },
+  { valor: '#2F6B55', hex: '#2F6B55', nome: 'Sálvia' },
+  { valor: '#3B6FD9', hex: '#3B6FD9', nome: 'Azul' },
+  { valor: '#7C4DEB', hex: '#7C4DEB', nome: 'Lilás' },
+  { valor: '#EC4899', hex: '#EC4899', nome: 'Rosa' },
+];
+const TEXTOS_MINI = { dia: 'Hoje', frase: 'O teu riso.', botao: 'Guardar' };
+const LETRAS = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
+
+function Escolher() {
+  const { c, d, escuro } = useTema();
+  const [lembrete, setLembrete] = useState(true);
+  const [cor, setCor] = useState('#2F6B55');
+  const [letra, setLetra] = useState('C');
+  const [hora, setHora] = useState('21:00');
+  const [tema, setTema] = useState('linho');
+  return (
+    <View style={{ gap: d.esp.l }}>
+      <Cartao semPadding estilo={{ paddingHorizontal: d.esp.l }}>
+        <Interruptor titulo="Lembrete diário" ajuda="Só se ainda não escreveste nesse dia." valor={lembrete} aoMudar={setLembrete} />
+        <Interruptor titulo="Desligado" valor={false} aoMudar={nada} separador />
+      </Cartao>
+      <PaletaCores rotulo="Cor de destaque" cores={PALETA} colunas={6} valor={cor} aoEscolher={setCor} />
+      <Escolhas
+        rotulo="Letras"
+        colunas={5}
+        valor={letra}
+        aoEscolher={setLetra}
+        itens={LETRAS.map((l) => ({ chave: l, rotulo: `Letra ${l}`, conteudo: <Text style={{ ...d.tipo.secao, color: c.texto }}>{l}</Text> }))}
+      />
+      <CampoHora rotulo="Hora" valor={hora} aoMudar={setHora} />
+      <View style={{ flexDirection: 'row', gap: d.esp.m }}>
+        {TEMAS.slice(0, 2).map((t, i) => (
+          <View key={t.id} style={{ flex: 1 }}>
+            <CartaoTema
+              tema={t}
+              modo={escuro ? 'escuro' : 'claro'}
+              textos={TEXTOS_MINI}
+              ativo={tema === t.id}
+              aoEscolher={() => setTema(t.id)}
+              acoes={i === 1 ? [{ titulo: 'Editar', rotulo: 'Editar tema', aoPremir: nada }, { titulo: 'Apagar', rotulo: 'Apagar tema', aoPremir: nada, perigo: true }] : undefined}
+            />
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}
+
 function Conteudo({ defeito }: { defeito: boolean }) {
   const { c, d, temas, temaId, escuro } = useTema();
   const { esp, tipo } = d;
@@ -283,6 +339,10 @@ function Conteudo({ defeito }: { defeito: boolean }) {
           <Avatar nome="Roberto" quem="eu" tamanho={72} />
           <Avatar nome="Marina" quem="par" tamanho={72} />
         </View>
+      </Secao>
+
+      <Secao titulo="Escolher">
+        <Escolher />
       </Secao>
 
       <Secao titulo="Linhas">

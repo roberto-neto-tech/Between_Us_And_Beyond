@@ -30,6 +30,7 @@ export const apiDemo: Api = {
   guardarMomento: async () => indisponivel(),
   apagarMomento: async () => indisponivel(),
   enviarFoto: async () => indisponivel(),
+  enviarIconeEspaco: async () => indisponivel(),
   apagarFotos: async () => indisponivel(),
   urlsFotos: async () => indisponivel(),
   registarDispositivo: async () => indisponivel(),

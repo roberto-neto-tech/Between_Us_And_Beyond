@@ -1,5 +1,5 @@
 import { TEMAS, gerarTema, razao } from '../tema';
-import { fundoAcao, fundoMarcador, letraSobre, pontos135, tintaEscura, veu } from './cores';
+import { destaqueEscurecido, fundoAcao, fundoMarcador, letraSobre, pontos135, tintaEscura, veu } from './cores';
 
 // Ângulo CSS equivalente: o vetor (fim − início) em píxeis tem de apontar a 45° (para baixo e à direita).
 const angulo = (w: number, h: number) => {
@@ -81,6 +81,17 @@ describe('letra sobre o destaque, por tema (letraAcao)', () => {
     const r = letraSobre(['#808080'], c); // cinzento médio: nem branco nem escuro chegam a 4,5
     expect(r.cores[0]).not.toBe('#808080');
     expect(razao(r.cores[0], r.texto)).toBeGreaterThanOrEqual(4.5);
+    // Escurece (letra branca), nunca clareia.
+    expect(r.texto).toBe('#FFFFFF');
+    expect(razao(r.cores[0], '#FFFFFF')).toBeLessThan(4.7);
+  });
+
+  it('destaqueEscurecido: só quando nenhuma letra passava', () => {
+    const cinza = gerarTema({ id: 'g', nome: 'G', base: 'quente', destaque: '#808080', eu: '#5B6CF0', par: '#E8634F' });
+    expect(destaqueEscurecido(cinza.claro)).toBe(true);
+    const coral = gerarTema({ id: 'c', nome: 'C', base: 'quente', destaque: '#E8634F', eu: '#5B6CF0', par: '#E8634F' });
+    expect(destaqueEscurecido(coral.claro)).toBe(false);
+    for (const t of TEMAS) expect(destaqueEscurecido(t.claro)).toBe(t.id === 'lilas');
   });
 
   it('tinta escura: o texto do esquema claro, também no modo escuro (nunca o fundo escuro)', () => {

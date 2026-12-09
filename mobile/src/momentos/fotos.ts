@@ -9,12 +9,16 @@ export const QUALIDADE_JPEG = 0.8;
 /** Fotos por momento (o servidor recusa mais). */
 export const MAX_FOTOS = 10;
 
+/** Largura máxima da foto do ícone do espaço (px): aparece no máximo a 72 pt. */
+export const LARGURA_ICONE = 512;
+
 /**
- * Devolve o URI local de uma cópia pronta a enviar: JPEG 0,8, reduzida a 1600 de largura só se
- * for mais larga (nunca aumenta). Converte sempre, para HEIC/PNG também chegarem em JPEG.
+ * Devolve o URI local de uma cópia pronta a enviar: JPEG 0,8, reduzida a `max` de largura (1600 nos
+ * momentos, 512 no ícone do espaço) só se for mais larga (nunca aumenta). Converte sempre, para
+ * HEIC/PNG também chegarem em JPEG.
  */
-export async function prepararFoto(uri: string, largura: number): Promise<string> {
-  const acoes: Action[] = largura > LARGURA_MAX ? [{ resize: { width: LARGURA_MAX } }] : [];
+export async function prepararFoto(uri: string, largura: number, max: number = LARGURA_MAX): Promise<string> {
+  const acoes: Action[] = largura > max ? [{ resize: { width: max } }] : [];
   const r = await manipulateAsync(uri, acoes, { compress: QUALIDADE_JPEG, format: SaveFormat.JPEG });
   return r.uri;
 }

@@ -71,6 +71,15 @@ describe('verificador em HTML mínimo', () => {
   });
 });
 
+describe('emojis', () => {
+  it('emoji solto → letra-icone; emoji de conteúdo centrado numa caixa av- → nada', async () => {
+    const solto = await emHtml('<div style="font:24px sans-serif">🍷</div>');
+    assert.deepEqual(regras(solto), ['letra-icone']);
+    const conteudo = await emHtml('<div data-testid="av-espaco" style="width:72px;height:72px;display:flex;align-items:center;justify-content:center;background:#F6C453"><div style="font-size:40px;line-height:50px">🍷</div></div>');
+    assert.deepEqual(regras(conteudo), []);
+  });
+});
+
 describe('folha aberta (aria-modal)', () => {
   it('só a folha é verificada: o que está sob o véu não conta (ícone tapado, toque pequeno)', async () => {
     const r = await emHtml(`<div data-testid="ic-atras" style="width:40px;height:40px;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="#000"/></svg></div>

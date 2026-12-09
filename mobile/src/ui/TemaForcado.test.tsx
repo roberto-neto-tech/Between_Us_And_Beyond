@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { screen } from '@testing-library/react-native';
 import { Text } from 'react-native';
-import { useTema } from '../tema';
+import { gerarTema, TemaForcado, useTema } from '../tema';
 import { montar } from './testUtil';
 
 function Sonda() {
@@ -19,5 +19,17 @@ describe('TemaForcado', () => {
   it('id desconhecido mantém o tema atual', async () => {
     await montar(<Sonda />, 'xpto', 'claro');
     expect(await screen.findByText('linho|false|#FBF8F4')).toBeTruthy();
+  });
+});
+
+describe('TemaForcado com um tema dado', () => {
+  it('usa o tema dado (ex.: personalizado ainda por guardar)', async () => {
+    const tema = gerarTema({ id: 'novo', nome: 'Novo', base: 'neutra', destaque: '#336699', eu: '#336699', par: '#CC3366' });
+    await montar(
+      <TemaForcado tema={tema} modo="escuro">
+        <Sonda />
+      </TemaForcado>,
+    );
+    expect(await screen.findByText('novo|true|#121212')).toBeTruthy();
   });
 });

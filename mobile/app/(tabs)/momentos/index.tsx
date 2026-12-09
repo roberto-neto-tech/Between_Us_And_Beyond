@@ -6,7 +6,8 @@ import { useEspaco } from '../../../src/estado/espaco';
 import { hojeLocal } from '../../../src/lib/datas';
 import { fonteDoCaminho } from '../../../src/momentos/fontes';
 import { useMomentos } from '../../../src/momentos/useMomentos';
-import { t } from '../../../src/textos';
+import { nomeDoEspaco } from '../../../src/lib/espaco';
+import { IconeDoEspaco } from '../../../src/nos/IconeEspaco';
 
 export default function MomentosRota() {
   const router = useRouter();
@@ -37,7 +38,8 @@ export default function MomentosRota() {
 
   return (
     <Momentos
-      nome={espaco?.nome ?? t('nomeApp')}
+      nome={nomeDoEspaco(espaco)}
+      icone={<IconeDoEspaco tamanho={32} />}
       momentos={momentos}
       hoje={hojeLocal()}
       fonteDe={fonteDe}
