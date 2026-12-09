@@ -8,8 +8,8 @@ for n in sorted(os.listdir(SRC)):
     if not m: continue
     k = m.group(1).replace('dev_catalogo', 'catalogo')
     im = Image.open(os.path.join(SRC, n)).convert('RGB')
-    im = im.resize((360, round(im.height * 360 / im.width)), Image.LANCZOS)
-    b = io.BytesIO(); im.save(b, 'JPEG', quality=66, optimize=True, progressive=True)
+    im = im.resize((320, round(im.height * 320 / im.width)), Image.LANCZOS)
+    b = io.BytesIO(); im.save(b, 'JPEG', quality=60, optimize=True, progressive=True)
     d[f'{k}-{m.group(2)}-{m.group(3)}'] = 'data:image/jpeg;base64,' + base64.b64encode(b.getvalue()).decode()
 p = os.path.join(os.path.dirname(__file__), 'index.html')
 s = open(p).read()
