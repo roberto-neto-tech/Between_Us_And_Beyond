@@ -107,17 +107,32 @@ export function CartaoTema({ tema, modo, textos, ativo, aoEscolher, acoes = [], 
         {...foco.props}
         style={({ pressed }) => [{ flex: 1, padding: recheio, gap: esp.s, borderRadius: raio.cartao - borda, opacity: pressed ? 0.85 : 1 }, foco.anel]}
       >
-        <MiniTema tema={tema} modo={modo} textos={textos} />
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: esp.s, minHeight: d.alt.avatar, paddingHorizontal: esp.xs }}>
-          <Text style={{ ...tipo.corpoP, color: c.texto, flex: 1 }}>{tema.nome}</Text>
+        <View>
+          <MiniTema tema={tema} modo={modo} textos={textos} />
+          {/* O visto fica sobre o canto da miniatura: não tira largura ao nome (todos os cartões com a mesma altura). */}
           {ativo ? (
             <View
               testID="ic-tema-ativo"
-              style={{ width: d.alt.avatar, height: d.alt.avatar, borderRadius: d.alt.avatar / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: acao.cor }}
+              style={{
+                position: 'absolute',
+                top: -esp.xs,
+                right: -esp.xs,
+                width: d.alt.avatar,
+                height: d.alt.avatar,
+                borderRadius: d.alt.avatar / 2,
+                borderWidth: borda,
+                borderColor: c.cartao,
+                alignItems: 'center',
+                justifyContent: 'center',
+                backgroundColor: acao.cor,
+              }}
             >
               <Icone nome="visto" tamanho={d.icone.xp} cor={acao.texto} />
             </View>
           ) : null}
+        </View>
+        <View style={{ justifyContent: 'center', minHeight: d.alt.avatar, paddingHorizontal: esp.xs }}>
+          <Text style={{ ...tipo.corpoP, color: c.texto }}>{tema.nome}</Text>
         </View>
       </Pressable>
       {acoes.length > 0 ? (

@@ -5,7 +5,7 @@ import type { Momento } from '../api';
 import { CartaoMomento } from '../momentos/CartaoMomento';
 import { t } from '../textos';
 import { useTema } from '../tema';
-import { Botao, Cabecalho, Cartao, EcraLista, Icone, Titulo, type Secao } from '../ui';
+import { Botao, Cabecalho, Cartao, EcraLista, IconeCaixa, Titulo, type Secao } from '../ui';
 
 export type PropsMomentos = {
   /** Nome do espaço (cabeçalho). */
@@ -75,15 +75,10 @@ export function Momentos(p: PropsMomentos) {
 /** Ainda sem momentos: ícone, convite curto e o atalho para o primeiro. */
 function Vazio({ aoNovo }: { aoNovo?: () => void }) {
   const { c, d } = useTema();
-  const { esp, alt, raio, tipo } = d;
+  const { esp, tipo } = d;
   return (
     <View testID="momentos-vazio" style={{ alignItems: 'center', paddingTop: esp.xxl, gap: esp.l }}>
-      <View
-        testID="ic-momentos-vazio"
-        style={{ width: alt.iconeFolha, height: alt.iconeFolha, borderRadius: raio.botao, alignItems: 'center', justifyContent: 'center', backgroundColor: c.destaqueSuave }}
-      >
-        <Icone nome="momentos" tamanho={d.icone.m} cor={c.destaqueTexto} />
-      </View>
+      <IconeCaixa nome="momentos" tamanho="g" testID="ic-momentos-vazio" />
       <View style={{ gap: esp.s, alignItems: 'center' }}>
         <Text accessibilityRole="header" style={{ ...tipo.secao, color: c.texto, textAlign: 'center' }}>
           {t('momentos_vazio_titulo')}

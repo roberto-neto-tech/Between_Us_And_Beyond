@@ -19,6 +19,7 @@ export type LinhaEspaco = {
   icone_emoji: string | null;
   icone_cor: string | null;
   icone_foto: string | null;
+  criado_em?: string;
 };
 export type LinhaMembro = { user_id: string; estado: string };
 export type LinhaDia = {
@@ -60,6 +61,7 @@ export const espacoDe = (r: LinhaEspaco): Espaco => ({
   iconeEmoji: r.icone_emoji,
   iconeCor: r.icone_cor,
   iconeFoto: r.icone_foto,
+  ...(r.criado_em ? { criadoEm: r.criado_em } : {}),
 });
 
 export const membroDe = (r: LinhaMembro): Membro => ({

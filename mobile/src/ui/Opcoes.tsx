@@ -46,7 +46,7 @@ type PropsSegmento = { texto: string; sim: boolean; erro: boolean; corEscolhida:
 
 function Segmento({ texto, sim, erro, corEscolhida, aoPremir, testID }: PropsSegmento) {
   const { c, d } = useTema();
-  const { raio, alt, tipo } = d;
+  const { esp, raio, alt, tipo } = d;
   const foco = useFocoVisivel();
   return (
     <Pressable
@@ -66,6 +66,8 @@ function Segmento({ texto, sim, erro, corEscolhida, aoPremir, testID }: PropsSeg
           backgroundColor: sim ? c.destaqueSuave : c.cartao,
           alignItems: 'center',
           justifyContent: 'center',
+          // Recheio a sério dos dois lados: o texto nunca encosta à borda.
+          paddingHorizontal: esp.m,
           opacity: pressed ? 0.85 : 1,
         },
         foco.anel,

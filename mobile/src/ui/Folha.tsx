@@ -3,7 +3,8 @@ import { AccessibilityInfo, Animated, Easing, KeyboardAvoidingView, Modal, Platf
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTema } from '../tema';
 import { veu } from './cores';
-import { Icone, type NomeIcone } from './Icone';
+import { IconeCaixa } from './IconeCaixa';
+import { type NomeIcone } from './Icone';
 
 type PainelProps = {
   titulo: string;
@@ -48,20 +49,7 @@ export function FolhaPainel({ titulo, texto, icone, children, testID }: PainelPr
       />
       <View style={{ alignItems: 'center', paddingTop: esp.xl }}>
         {icone ? (
-          <View
-            testID="ic-folha"
-            style={{
-              width: alt.iconeFolha,
-              height: alt.iconeFolha,
-              borderRadius: raio.botao,
-              alignItems: 'center',
-              justifyContent: 'center',
-              backgroundColor: c.destaqueSuave,
-              marginBottom: esp.l,
-            }}
-          >
-            <Icone nome={icone} tamanho={d.icone.m} cor={c.destaqueTexto} testID="ic-folha-svg" />
-          </View>
+          <IconeCaixa nome={icone} tamanho="g" testID="ic-folha" estilo={{ marginBottom: esp.l }} />
         ) : null}
         <Text accessibilityRole="header" style={{ ...tipo.tituloM, color: c.texto, textAlign: 'center', maxWidth: largura.texto }}>
           {titulo}

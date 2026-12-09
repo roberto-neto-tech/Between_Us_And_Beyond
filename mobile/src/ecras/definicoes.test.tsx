@@ -1,10 +1,12 @@
 // Rotas Definições, Sobre e Espaço anterior com a `api` falsa.
-import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { useState } from 'react';
 import AnteriorRota from '../../app/(tabs)/nos/anterior';
 import DefinicoesRota from '../../app/(tabs)/nos/definicoes';
 import SobreRota from '../../app/(tabs)/nos/sobre';
 import { ErroApp, type Espaco, type Perfil } from '../api';
 import { montar } from '../ui/testUtil';
+import { Definicoes, type PropsDefinicoes } from './Definicoes';
 
 jest.mock('../api', () => {
   const real = jest.requireActual('../api');
@@ -54,6 +56,46 @@ describe('Definições', () => {
     await fireEvent.press(screen.getByRole('switch', { name: 'Lembrete diário' }));
     expect(await screen.findByText('Sem ligação. Tenta outra vez quando tiveres rede.')).toBeTruthy();
     expect(screen.getByRole('switch', { name: 'Lembrete diário' })).toBeChecked();
+  });
+
+  it('dois toques seguidos no interruptor só gravam uma vez', async () => {
+    let soltar: () => void = () => {};
+    api.atualizarLembrete.mockImplementation(() => new Promise((r) => (soltar = () => r(EU))));
+    await montar(<DefinicoesRota />);
+    const s = screen.getByRole('switch', { name: 'Lembrete diário' });
+    await fireEvent.press(s);
+    await fireEvent.press(s);
+    expect(api.atualizarLembrete).toHaveBeenCalledTimes(1);
+    soltar();
+    await waitFor(() => expect(mockEspaco.recarregar).toHaveBeenCalled());
+  });
+
+  it('o interruptor segue o perfil quando este muda (depois de recarregar)', async () => {
+    const props: PropsDefinicoes = {
+      nome: 'Roberto',
+      tratamento: 'ele',
+      lembreteAtivo: true,
+      lembreteHora: '21:00',
+      tema: 'Linho & Coral',
+      aoGuardarPerfil: async () => {},
+      aoMudarLembrete: async () => {},
+      aoAparencia: () => {},
+      aoTerminarSessao: async () => {},
+      aoSairEspaco: () => {},
+      aoApagarConta: () => {},
+      aoVoltar: () => {},
+      erroDe: () => 'erro',
+    };
+    let mudar: (v: boolean) => void = () => {};
+    function Caixa() {
+      const [v, setV] = useState(true);
+      mudar = setV;
+      return <Definicoes {...props} lembreteAtivo={v} />;
+    }
+    await montar(<Caixa />);
+    expect(screen.getByRole('switch', { name: 'Lembrete diário' })).toBeChecked();
+    await act(async () => mudar(false));
+    expect(screen.getByRole('switch', { name: 'Lembrete diário' })).not.toBeChecked();
   });
 
   it('mudar a hora: valida HH:MM e grava', async () => {

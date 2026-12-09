@@ -21,11 +21,12 @@ describe('Opcoes', () => {
     expect(f).toHaveBeenCalledWith('neutro');
   });
 
-  it('cada opção tem 48 de altura e raio 14', async () => {
+  it('cada opção tem 48 de altura, raio 14 e 12 de recheio de cada lado', async () => {
     await montar(<Opcoes rotulo="X" opcoes={OPCOES} valor={null} aoEscolher={() => {}} testID="o" />);
     const s = estilo(screen.getByTestId('o-ele').props.style);
     expect(s.height).toBe(48);
     expect(s.borderRadius).toBe(14);
+    expect(s.paddingHorizontal).toBe(12);
   });
 
   it('mostra o erro', async () => {

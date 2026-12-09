@@ -19,6 +19,7 @@ export { Escolhas } from './Escolhas';
 export { Folha, FolhaPainel } from './Folha';
 export { Foto } from './Foto';
 export { Icone, NOMES_ICONES, type NomeIcone } from './Icone';
+export { IconeCaixa } from './IconeCaixa';
 export { Interruptor } from './Interruptor';
 export { Linha } from './Linha';
 export { LogoGoogle } from './LogoGoogle';

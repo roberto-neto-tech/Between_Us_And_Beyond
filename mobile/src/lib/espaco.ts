@@ -50,3 +50,9 @@ export function corIcone(chave: string | null | undefined): string {
 export function diasJuntosDesde(inicio: string, hoje: string): number {
   return Math.max(0, diasAtras(inicio, hoje));
 }
+
+/** O espaço anterior a mostrar: o criado mais recentemente (sem data vai para o fim). Não confia na ordem da api. */
+export function espacoMaisRecente<T extends Pick<Espaco, 'criadoEm'>>(lista: readonly T[]): T | null {
+  const ordenada = [...lista].sort((a, b) => (b.criadoEm ?? '').localeCompare(a.criadoEm ?? ''));
+  return ordenada[0] ?? null;
+}

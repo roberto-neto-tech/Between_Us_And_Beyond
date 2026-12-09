@@ -5,7 +5,7 @@ import { api, traduzirErro, type Espaco } from '../../../src/api';
 import { useDiario } from '../../../src/diario/useDiario';
 import { Anterior, type Vista } from '../../../src/ecras/Anterior';
 import { useEspaco } from '../../../src/estado/espaco';
-import { nomeDoEspaco } from '../../../src/lib/espaco';
+import { espacoMaisRecente, nomeDoEspaco } from '../../../src/lib/espaco';
 import { fonteDoCaminho } from '../../../src/momentos/fontes';
 import { useEstadoMomentos } from '../../../src/momentos/useMomentos';
 
@@ -18,7 +18,7 @@ export default function AnteriorRota() {
   useEffect(() => {
     let vivo = true;
     api.espacosAnteriores().then(
-      (l) => vivo && setAnterior({ espaco: l[0] ?? null, erro: null }),
+      (l) => vivo && setAnterior({ espaco: espacoMaisRecente(l), erro: null }),
       (e: unknown) => vivo && setAnterior({ espaco: null, erro: traduzirErro(e) }),
     );
     return () => {

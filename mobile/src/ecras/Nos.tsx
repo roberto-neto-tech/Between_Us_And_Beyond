@@ -5,7 +5,7 @@ import { diaPorExtenso, lerData, paraCampoData } from '../lib/datas';
 import { diasJuntosDesde } from '../lib/espaco';
 import { t } from '../textos';
 import { useTema } from '../tema';
-import { Avatar, Botao, Cartao, CampoData, Ecra, Folha, Icone, Linha } from '../ui';
+import { Avatar, Botao, Cartao, CampoData, Ecra, Folha, Icone, IconeCaixa, Linha } from '../ui';
 import { Convite } from './Diario';
 
 type Pessoa = { nome: string };
@@ -70,12 +70,7 @@ export function Nos(p: PropsNos) {
         ) : (
           <Cartao aoPremir={() => setFolha(true)} rotulo={t('nos_quando')} testID="nos-quando">
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: esp.m }}>
-              <View
-                testID="ic-calendario"
-                style={{ width: d.alt.botaoIcone, height: d.alt.botaoIcone, borderRadius: d.raio.botao, alignItems: 'center', justifyContent: 'center', backgroundColor: c.destaqueSuave }}
-              >
-                <Icone nome="calendario" tamanho={d.icone.m} cor={c.destaqueTexto} />
-              </View>
+              <IconeCaixa nome="calendario" testID="ic-calendario" />
               <View style={{ flex: 1, gap: esp.xs }}>
                 <Text style={{ ...tipo.secao, color: c.texto }}>{t('nos_quando')}</Text>
                 <Text style={{ ...tipo.subtitulo, color: c.suave }}>{t('nos_quando_texto')}</Text>
@@ -112,11 +107,19 @@ export function Nos(p: PropsNos) {
 function DiasJuntos({ inicio, hoje, aoPremir }: { inicio: string; hoje: string; aoPremir: () => void }) {
   const { c, d } = useTema();
   const n = diasJuntosDesde(inicio, hoje);
+  // No próprio dia, "0 dias juntos" soa a nada: diz-se que começou hoje.
+  const rotulo = n === 0 ? t('nos_comecou_hoje') : n === 1 ? t('nos_ha_um_dia') : t('nos_ha_dias', { n });
   return (
-    <Cartao aoPremir={aoPremir} rotulo={n === 1 ? t('nos_ha_um_dia') : t('nos_ha_dias', { n })} testID="nos-dias">
+    <Cartao aoPremir={aoPremir} rotulo={rotulo} testID="nos-dias">
       <View style={{ alignItems: 'center', gap: d.esp.xs }}>
-        <Text style={{ ...d.tipo.numeroGrande, color: c.texto }}>{n}</Text>
-        <Text style={{ ...d.tipo.corpoP, color: c.texto }}>{n === 1 ? t('nos_dia') : t('nos_dias')}</Text>
+        {n === 0 ? (
+          <Text style={{ ...d.tipo.titulo, color: c.texto, textAlign: 'center' }}>{t('nos_comecou_hoje')}</Text>
+        ) : (
+          <>
+            <Text style={{ ...d.tipo.numeroGrande, color: c.texto }}>{n}</Text>
+            <Text style={{ ...d.tipo.corpoP, color: c.texto }}>{n === 1 ? t('nos_dia') : t('nos_dias')}</Text>
+          </>
+        )}
         <Text style={{ ...d.tipo.meta, color: c.suave }}>{t('nos_desde', { data: diaPorExtenso(inicio) })}</Text>
       </View>
     </Cartao>

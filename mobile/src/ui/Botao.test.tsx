@@ -35,6 +35,16 @@ describe('Botao', () => {
     expect(f).not.toHaveBeenCalled();
   });
 
+  it('desativado: cores neutras e opaco (lê-se, mas sem cor de ação nem gradiente)', async () => {
+    await montar(<Botao titulo="Criar" variante="secundario" aoPremir={() => {}} desativado testID="b" />, 'lilas', 'escuro');
+    const caixa = estilo(screen.getByTestId('b-caixa').props.style);
+    expect(caixa.opacity).toBe(1);
+    expect(caixa.borderWidth).toBe(1);
+    expect(screen.queryByTestId('botao-gradiente')).toBeNull();
+    const r = await montar(<Botao titulo="Guardar" aoPremir={() => {}} desativado testID="p" />, 'lilas');
+    expect(r.queryAllByTestId('botao-gradiente')).toHaveLength(0);
+  });
+
   it('gradiente só no Lilás (primário)', async () => {
     const r = await montar(<Botao titulo="Guardar" aoPremir={() => {}} />, 'lilas');
     expect(await screen.findByTestId('botao-gradiente')).toBeTruthy();

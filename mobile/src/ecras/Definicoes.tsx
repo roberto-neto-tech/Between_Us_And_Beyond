@@ -1,5 +1,5 @@
 // Definições (só apresentação): a rota app/(tabs)/nos/definicoes.tsx liga-a ao perfil, ao tema e à api.
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import type { Tratamento } from '../api';
 import { NOME_MAX } from '../estado/validar';
@@ -42,19 +42,27 @@ export function Definicoes(p: PropsDefinicoes) {
   const { c, d } = useTema();
   const { esp } = d;
   const [folha, setFolha] = useState<Folhas>(p.folhaInicial ?? null);
-  // O interruptor muda logo; se gravar falhar, volta atrás e diz o que fazer.
-  const [ativo, setAtivo] = useState(p.lembreteAtivo);
+  // O interruptor muda logo (valor pendente enquanto grava); se falhar, volta atrás e diz o que fazer.
+  // Sem nada pendente segue o perfil, que muda depois de `recarregar`.
+  const [pendente, setPendente] = useState<boolean | null>(null);
+  const ativo = pendente ?? p.lembreteAtivo;
+  const ocupado = useRef(false);
   const [erro, setErro] = useState<string | null>(null);
   const [aSair, setASair] = useState(false);
 
   const mudarLembrete = async (v: boolean) => {
-    setAtivo(v);
+    // Um segundo toque enquanto o primeiro grava é ignorado.
+    if (ocupado.current) return;
+    ocupado.current = true;
+    setPendente(v);
     setErro(null);
     try {
       await p.aoMudarLembrete(v, p.lembreteHora);
     } catch (e) {
-      setAtivo(!v);
       setErro(p.erroDe(e));
+    } finally {
+      ocupado.current = false;
+      setPendente(null);
     }
   };
   const terminar = async () => {

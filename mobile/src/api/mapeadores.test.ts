@@ -19,6 +19,11 @@ describe('mapeadores', () => {
     });
   });
 
+  it('espacoDe guarda criado_em quando vem', () => {
+    const base = { id: 'e1', codigo: 'ABC234', inicio_relacao: null, fechado: true, plano: 'gratis', nome: null, icone_emoji: null, icone_cor: null, icone_foto: null };
+    expect(espacoDe({ ...base, criado_em: '2025-03-01T10:00:00Z' }).criadoEm).toBe('2025-03-01T10:00:00Z');
+  });
+
   it('diaDiarioDe trata nulos como falso', () => {
     expect(diaDiarioDe({ dia: '2026-12-01', meu_texto: null, par_escreveu: null, par_texto: null, par_apagado: null })).toEqual({
       dia: '2026-12-01', meuTexto: null, parEscreveu: false, parTexto: null, parApagado: false,

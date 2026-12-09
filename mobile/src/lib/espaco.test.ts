@@ -1,4 +1,4 @@
-import { corIcone, diasJuntosDesde, EMOJIS_ESPACO, HEX_ICONE, nomeDoEspaco, nomeEspacoValido } from './espaco';
+import { corIcone, diasJuntosDesde, espacoMaisRecente, EMOJIS_ESPACO, HEX_ICONE, nomeDoEspaco, nomeEspacoValido } from './espaco';
 
 describe('espaço', () => {
   it('nomeDoEspaco', () => {
@@ -21,5 +21,13 @@ describe('espaço', () => {
   it('diasJuntosDesde', () => {
     expect(diasJuntosDesde('2025-11-13', '2026-12-08')).toBe(390);
     expect(diasJuntosDesde('2026-12-09', '2026-12-08')).toBe(0);
+  });
+  it('espacoMaisRecente escolhe o criado mais recentemente, seja qual for a ordem', () => {
+    const a = { id: 'a', criadoEm: '2024-01-01T00:00:00Z' };
+    const b = { id: 'b', criadoEm: '2025-06-01T00:00:00Z' };
+    const c: { id: string; criadoEm?: string } = { id: 'c' };
+    expect(espacoMaisRecente([a, c, b])?.id).toBe('b');
+    expect(espacoMaisRecente([c, a])?.id).toBe('a');
+    expect(espacoMaisRecente([])).toBeNull();
   });
 });

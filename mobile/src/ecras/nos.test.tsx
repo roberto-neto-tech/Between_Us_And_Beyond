@@ -67,6 +67,15 @@ describe('Nós', () => {
     expect(screen.queryByText('Quando começou a vossa história?')).toBeNull();
   });
 
+  it('no próprio dia diz "Começou hoje" (e não "0 dias juntos")', async () => {
+    mockEspaco.espaco = { ...ESPACO, inicioRelacao: haDias(0) };
+    await montar(<NosRota />);
+    expect(screen.getByLabelText('Começou hoje')).toBeTruthy();
+    expect(screen.getByText('Começou hoje')).toBeTruthy();
+    expect(screen.queryByText('0')).toBeNull();
+    expect(screen.queryByText('dias juntos')).toBeNull();
+  });
+
   it('sem início pergunta quando começou e grava a data escrita', async () => {
     await montar(<NosRota />);
     await fireEvent.press(screen.getByRole('button', { name: 'Quando começou a vossa história?' }));

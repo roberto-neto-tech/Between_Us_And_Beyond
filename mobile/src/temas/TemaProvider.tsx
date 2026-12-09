@@ -3,6 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { useColorScheme } from 'react-native';
 import { design, fontes } from '../design';
 import { gerarTema } from './gerar';
+import { NOME_TEMA_MAX } from './paleta';
 import { TEMAS, TEMA_PADRAO } from './predefinidos';
 import type { Base, Cores, TemaDef, TemaPers } from './tipos';
 
@@ -41,6 +42,8 @@ function persValido(p: unknown): p is TemaPers {
     typeof o.id === 'string' &&
     o.id.length > 0 &&
     typeof o.nome === 'string' &&
+    o.nome.trim().length > 0 &&
+    o.nome.trim().length <= NOME_TEMA_MAX &&
     BASES.includes(o.base as Base) &&
     [o.destaque, o.eu, o.par].every((c) => typeof c === 'string' && HEX.test(c))
   );

@@ -24,13 +24,15 @@ export function Botao({ titulo, aoPremir, variante = 'primario', aCarregar = fal
   const { c, d } = useTema();
   const { esp, raio, alt, tipo } = d;
   const acao = fundoAcao(c);
-  const gradiente = variante === 'primario' ? acao.gradiente : undefined;
-  const cores = {
+  const gradiente = variante === 'primario' && !desativado ? acao.gradiente : undefined;
+  const corVariante = {
     primario: { fundo: acao.cor, texto: acao.texto, borda: 'transparent' },
     secundario: { fundo: c.destaqueSuave, texto: ajustarParaContraste(c.destaqueTexto, c.destaqueSuave), borda: 'transparent' },
     neutro: { fundo: c.cartao, texto: c.texto, borda: c.linhaForte },
     perigo: { fundo: 'transparent', texto: c.perigo, borda: c.perigo },
   }[variante];
+  // Desativado: sem cor de ação (vê-se que não dá), mas opaco e com texto suave, que se lê bem.
+  const cores = desativado ? { fundo: c.cartao, texto: c.suave, borda: c.linhaForte } : corVariante;
   const inativo = desativado || aCarregar;
   const [tam, setTam] = useState({ w: 0, h: 0 });
   const pontos = pontos135(tam.w, tam.h);
@@ -63,7 +65,7 @@ export function Botao({ titulo, aoPremir, variante = 'primario', aCarregar = fal
             backgroundColor: cores.fundo,
             borderWidth: cores.borda === 'transparent' ? 0 : 1,
             borderColor: cores.borda,
-            opacity: desativado ? 0.5 : pressed ? 0.85 : 1,
+            opacity: pressed && !inativo ? 0.85 : 1,
           }}
         >
           {gradiente ? (

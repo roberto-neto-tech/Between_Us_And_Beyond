@@ -29,6 +29,7 @@ import {
   FolhaPainel,
   Foto,
   Icone,
+  IconeCaixa,
   Interruptor,
   Linha,
   Marca,
@@ -232,6 +233,10 @@ function Escolher() {
         itens={LETRAS.map((l) => ({ chave: l, rotulo: `Letra ${l}`, conteudo: <Text style={{ ...d.tipo.secao, color: c.texto }}>{l}</Text> }))}
       />
       <CampoHora rotulo="Hora" valor={hora} aoMudar={setHora} />
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: d.esp.m }}>
+        <IconeCaixa nome="calendario" testID="ic-caixa-m" />
+        <IconeCaixa nome="momentos" tamanho="g" testID="ic-caixa-g" />
+      </View>
       <View style={{ flexDirection: 'row', gap: d.esp.m }}>
         {TEMAS.slice(0, 2).map((t, i) => (
           <View key={t.id} style={{ flex: 1 }}>

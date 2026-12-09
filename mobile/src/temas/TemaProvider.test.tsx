@@ -134,6 +134,16 @@ describe('TemaProvider', () => {
     expect(C().temas.length).toBe(4);
   });
 
+  it('descarta personalizados com nome vazio ou com mais de 20 letras', async () => {
+    const vinte = { ...pers(1), nome: 'A'.repeat(20) };
+    await AsyncStorage.setItem(
+      'tema.v1',
+      JSON.stringify({ id: 'linho', modo: 'auto', personalizados: [vinte, { ...pers(2), nome: 'A'.repeat(21) }, { ...pers(3), nome: '   ' }] }),
+    );
+    await montar();
+    await waitFor(() => expect(C().personalizados).toEqual([vinte]));
+  });
+
   it('armazenamento estragado usa o tema por defeito', async () => {
     await AsyncStorage.setItem('tema.v1', '{lixo');
     await montar();

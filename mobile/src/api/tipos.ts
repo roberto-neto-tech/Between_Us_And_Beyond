@@ -22,6 +22,8 @@ export type Espaco = {
   iconeCor: string | null;
   /** Caminho no bucket `fotos`. */
   iconeFoto: string | null;
+  /** ISO 8601 (criado_em); serve para ordenar os espaços anteriores. */
+  criadoEm?: string;
 };
 
 export type Membro = {
