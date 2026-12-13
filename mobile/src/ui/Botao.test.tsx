@@ -45,6 +45,14 @@ describe('Botao', () => {
     expect(r.queryAllByTestId('botao-gradiente')).toHaveLength(0);
   });
 
+  it('perigo desativado: continua com a cor do perigo, esbatido (não fica cinzento)', async () => {
+    await montar(<Botao titulo="Sair do espaço" variante="perigo" aoPremir={() => {}} desativado testID="s" />);
+    const caixa = estilo(screen.getByTestId('s-caixa').props.style);
+    expect(caixa.opacity).toBe(0.5);
+    expect(caixa.borderColor).toBe(estilo(screen.getByText('Sair do espaço').props.style).color);
+    expect(screen.getByRole('button', { name: 'Sair do espaço' })).toBeDisabled();
+  });
+
   it('gradiente só no Lilás (primário)', async () => {
     const r = await montar(<Botao titulo="Guardar" aoPremir={() => {}} />, 'lilas');
     expect(await screen.findByTestId('botao-gradiente')).toBeTruthy();

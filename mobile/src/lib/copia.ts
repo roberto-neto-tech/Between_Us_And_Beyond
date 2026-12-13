@@ -17,11 +17,30 @@ export function nomeDaCopia(hoje: string): string {
   return `entre-nos-copia-${hoje}.zip`;
 }
 
-/** Base64 de um ZIP com `dados.json` e `fotos/<nome>.jpg` (o nome é o fim do caminho no bucket). */
+/**
+ * Nome de uma foto dentro do ZIP: o fim do caminho no bucket, só com `[A-Za-z0-9._-]`.
+ * Um nome vazio, `.` ou `..` passa a `foto.jpg`; um nome repetido leva `-2`, `-3`… antes da extensão.
+ */
+export function nomeNoZip(caminho: string, usados: Set<string>): string {
+  const limpo = (caminho.split('/').pop() ?? '').replace(/[^A-Za-z0-9._-]/g, '');
+  const base = limpo === '' || limpo === '.' || limpo === '..' ? 'foto.jpg' : limpo;
+  const ponto = base.lastIndexOf('.');
+  const [raiz, ext] = ponto > 0 ? [base.slice(0, ponto), base.slice(ponto)] : [base, ''];
+  let nome = base;
+  for (let n = 2; usados.has(nome.toLowerCase()); n++) nome = `${raiz}-${n}${ext}`;
+  // Sem distinguir maiúsculas: há sistemas de ficheiros onde `A.jpg` e `a.jpg` são o mesmo.
+  usados.add(nome.toLowerCase());
+  return nome;
+}
+
+/** Base64 de um ZIP com `dados.json` e `fotos/<nome>.jpg` (ver `nomeNoZip`). */
+// TODO: escrever o ZIP para um ficheiro aos poucos (foto a foto) em vez de juntar tudo em memória em base64;
+// com centenas de fotos isto pesa num telemóvel antigo.
 export async function montarZip(dados: unknown, fotos: FotoCopia[]): Promise<string> {
   const zip = new JSZip();
   zip.file('dados.json', JSON.stringify(dados, null, 2));
-  for (const f of fotos) zip.file(`fotos/${f.caminho.split('/').pop()}`, f.base64, { base64: true });
+  const usados = new Set<string>();
+  for (const f of fotos) zip.file(`fotos/${nomeNoZip(f.caminho, usados)}`, f.base64, { base64: true });
   return zip.generateAsync({ type: 'base64' });
 }
 

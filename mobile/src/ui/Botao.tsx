@@ -32,7 +32,9 @@ export function Botao({ titulo, aoPremir, variante = 'primario', aCarregar = fal
     perigo: { fundo: 'transparent', texto: c.perigo, borda: c.perigo },
   }[variante];
   // Desativado: sem cor de ação (vê-se que não dá), mas opaco e com texto suave, que se lê bem.
-  const cores = desativado ? { fundo: c.cartao, texto: c.suave, borda: c.linhaForte } : corVariante;
+  // O perigo desativado continua a ser perigo, mas esbatido: vê-se o que é e que ainda não dá.
+  const perigoEsbatido = desativado && variante === 'perigo';
+  const cores = desativado && !perigoEsbatido ? { fundo: c.cartao, texto: c.suave, borda: c.linhaForte } : corVariante;
   const inativo = desativado || aCarregar;
   const [tam, setTam] = useState({ w: 0, h: 0 });
   const pontos = pontos135(tam.w, tam.h);
@@ -65,7 +67,7 @@ export function Botao({ titulo, aoPremir, variante = 'primario', aCarregar = fal
             backgroundColor: cores.fundo,
             borderWidth: cores.borda === 'transparent' ? 0 : 1,
             borderColor: cores.borda,
-            opacity: pressed && !inativo ? 0.85 : 1,
+            opacity: perigoEsbatido ? 0.5 : pressed && !inativo ? 0.85 : 1,
           }}
         >
           {gradiente ? (

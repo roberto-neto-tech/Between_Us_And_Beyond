@@ -456,7 +456,7 @@ function NosExemplo({ ecra, estado }: { ecra: string; estado: string }) {
         inicial={{
           palavra: estado === 'inicial' ? '' : estado === 'palavra' && sair ? 'sair' : t(sair ? 'sair_palavra' : 'apagar_palavra'),
           copia: estado === 'copia' ? 'a-preparar' : estado === 'copia-erro' ? 'erro' : undefined,
-          erroFinal: estado === 'erro' ? `${traduzirErro(new ErroApp('rede'))} ${t('sair_nada_apagado')}` : undefined,
+          erroFinal: estado === 'erro' ? traduzirErro(new ErroApp('rede')) : undefined,
         }}
       />
     );

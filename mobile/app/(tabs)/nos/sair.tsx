@@ -6,7 +6,6 @@ import { useEspaco } from '../../../src/estado/espaco';
 import { descarregarFoto, guardarEPartilhar, nomeDaCopia, prepararCopia } from '../../../src/lib/copia';
 import { hojeLocal } from '../../../src/lib/datas';
 import { oA } from '../../../src/lib/genero';
-import { t } from '../../../src/textos';
 
 const maiuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -46,8 +45,8 @@ export default function SairRota() {
         }
         await recarregar();
       }}
-      // Sair é tudo ou nada no servidor; ao apagar a conta, só se promete o que se sabe.
-      erroDe={(e) => (apagar ? traduzirErro(e) : `${traduzirErro(e)} ${t('sair_nada_apagado')}`)}
+      // Um erro pode chegar depois de o servidor já ter feito a sua parte: não se promete que nada mudou.
+      erroDe={traduzirErro}
       aoVoltar={() => (router.canGoBack() ? router.back() : router.replace('/nos/definicoes'))}
     />
   );

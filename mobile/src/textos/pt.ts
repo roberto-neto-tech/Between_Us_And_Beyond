@@ -170,7 +170,7 @@ export const pt = {
   def_a_terminar: 'A terminar sessão',
 
   sair_subtitulo: 'Lê com calma. É isto que acontece.',
-  sair_teu_titulo: 'O que é teu sai contigo',
+  sair_teu_titulo: 'O que é teu sai do espaço',
   sair_teu_texto: 'Os teus textos do diário e os teus momentos, com as fotos, são apagados deste espaço.',
   apagar_teu_titulo: 'O que é teu é apagado',
   apagar_teu_texto: 'Os teus textos do diário, os teus momentos e as fotos saem de todos os teus espaços. A conta também é apagada.',
@@ -187,14 +187,12 @@ export const pt = {
   sair_copia_a_preparar: 'A preparar a cópia',
   sair_copia_pronta: 'Cópia pronta. Guarda-a num sítio seguro.',
   sair_copia_erro: 'A cópia não ficou pronta. Confirma a ligação e tenta outra vez. Nada foi apagado.',
-  sair_confirmar: 'Quando tiveres a certeza',
   sair_escreve: 'Escreve {palavra} para confirmar',
   sair_palavra: 'SAIR',
   apagar_palavra: 'APAGAR',
   sair_a_sair: 'A sair do espaço',
   apagar_a_apagar: 'A apagar a conta',
   sair_ficar: 'Afinal fico',
-  sair_nada_apagado: 'Nada foi apagado.',
 
   ap_titulo: 'Aparência',
   ap_subtitulo: 'Só muda neste telemóvel. Cada um escolhe o seu.',

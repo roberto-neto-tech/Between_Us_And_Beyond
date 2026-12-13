@@ -90,7 +90,7 @@ describe('Sair do espaço', () => {
     await montar(<SairRota />);
     await fireEvent.changeText(screen.getByLabelText('Escreve SAIR para confirmar'), 'SAIR');
     await fireEvent.press(final('Sair do espaço'));
-    expect(await screen.findByText('Sem ligação. Tenta outra vez quando tiveres rede. Nada foi apagado.')).toBeTruthy();
+    expect(await screen.findByText('Sem ligação. Tenta outra vez quando tiveres rede.')).toBeTruthy();
     expect(mockEspaco.recarregar).not.toHaveBeenCalled();
     await fireEvent.press(final('Sair do espaço'));
     await waitFor(() => expect(mockEspaco.recarregar).toHaveBeenCalled());
@@ -115,6 +115,24 @@ describe('Sair do espaço', () => {
     expect(await screen.findByText('A cópia não ficou pronta. Confirma a ligação e tenta outra vez. Nada foi apagado.')).toBeTruthy();
     expect(copia.guardarEPartilhar).not.toHaveBeenCalled();
     expect(api.sairDoEspaco).not.toHaveBeenCalled();
+  });
+
+  it('se o telemóvel não partilha ficheiros, diz isso (tentar outra vez não ajuda)', async () => {
+    copia.guardarEPartilhar.mockRejectedValueOnce(new ErroApp('copia_indisponivel'));
+    await montar(<SairRota />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Descarregar uma cópia' }));
+    expect(await screen.findByText('Este telemóvel não consegue partilhar ficheiros. Tenta noutro aparelho.')).toBeTruthy();
+    expect(screen.queryByText(/A cópia não ficou pronta/)).toBeNull();
+  });
+
+  it('se já tinha saído (sem_espaco), recarrega na mesma e não mostra erro', async () => {
+    api.sairDoEspaco.mockRejectedValueOnce(new ErroApp('sem_espaco'));
+    await montar(<SairRota />);
+    await fireEvent.changeText(screen.getByLabelText('Escreve SAIR para confirmar'), 'SAIR');
+    await fireEvent.press(final('Sair do espaço'));
+    await waitFor(() => expect(mockEspaco.recarregar).toHaveBeenCalledTimes(1));
+    expect(screen.queryByText(/Ainda não tens um espaço/)).toBeNull();
+    expect(screen.queryByText(/Tenta outra vez/)).toBeNull();
   });
 
   it('o ícone do espaço só entra na cópia se a foto for minha', async () => {
@@ -142,6 +160,17 @@ describe('Apagar a minha conta', () => {
     await waitFor(() => expect(api.terminarSessao).toHaveBeenCalledTimes(1));
     expect(api.apagarConta).toHaveBeenCalledTimes(1);
     expect(api.sairDoEspaco).not.toHaveBeenCalled();
+  });
+
+  it('se terminar a sessão falhar depois de a conta ser apagada, ignora e não mostra erro', async () => {
+    api.terminarSessao.mockRejectedValueOnce(new ErroApp('rede'));
+    await montar(<SairRota />);
+    await fireEvent.changeText(screen.getByLabelText('Escreve APAGAR para confirmar'), 'APAGAR');
+    await fireEvent.press(final('Apagar a minha conta'));
+    await waitFor(() => expect(api.terminarSessao).toHaveBeenCalledTimes(1));
+    expect(api.apagarConta).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText(/Sem ligação/)).toBeNull();
+    expect(screen.queryByText(/Tenta outra vez/)).toBeNull();
   });
 
   it('se apagar falhar, não termina a sessão e diz o que fazer', async () => {

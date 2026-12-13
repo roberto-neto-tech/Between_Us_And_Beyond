@@ -2,10 +2,11 @@
 // Explica o que acontece, oferece a cópia e só ativa o botão final depois de se escrever a palavra.
 import { useRef, useState } from 'react';
 import { Text, View } from 'react-native';
+import { ErroApp } from '../api';
 import { t } from '../textos';
 import { useTema } from '../tema';
 import { BarraVoltar, Botao, Campo, Cartao, Ecra, IconeCaixa, Titulo, type NomeIcone } from '../ui';
-import { ErroGeral, Secao } from './comum';
+import { Secao } from './comum';
 
 export type ModoSair = 'sair' | 'apagar';
 type EstadoCopia = 'parada' | 'a-preparar' | 'pronta';
@@ -51,9 +52,10 @@ export function Sair(p: PropsSair) {
     try {
       await p.aoCopia();
       setCopia('pronta');
-    } catch {
+    } catch (e) {
       setCopia('parada');
-      setErroCopia(t('sair_copia_erro'));
+      // Um telemóvel que não partilha ficheiros não melhora com outra tentativa: diz-se isso mesmo.
+      setErroCopia(t(e instanceof ErroApp && e.codigo === 'copia_indisponivel' ? 'erro_copia_indisponivel' : 'sair_copia_erro'));
     } finally {
       ocupado.current = false;
     }
@@ -79,7 +81,10 @@ export function Sair(p: PropsSair) {
       <Ecra espaco={esp.xl}>
         <View style={{ gap: esp.l }}>
           <BarraVoltar rotuloVoltar={t('def_voltar')} aoVoltar={p.aoVoltar} titulo={t('def_titulo')} />
-          <Titulo titulo={acao} subtitulo={t('sair_subtitulo')} />
+          <View style={{ gap: esp.s }}>
+            <Titulo titulo={acao} />
+            <Text style={{ ...d.tipo.subtitulo, color: c.suave }}>{t('sair_subtitulo')}</Text>
+          </View>
           <Cartao estilo={{ gap: esp.l }} testID="sair-explicacao">
             <Ponto icone="diario" titulo={t(sair ? 'sair_teu_titulo' : 'apagar_teu_titulo')} texto={t(sair ? 'sair_teu_texto' : 'apagar_teu_texto')} />
             <Ponto icone="coracao" titulo={t('sair_par_titulo', { par: p.par || t('sair_par_generico') })} texto={t('sair_par_texto')} />
@@ -114,8 +119,8 @@ export function Sair(p: PropsSair) {
           </Cartao>
         </Secao>
 
-        <Secao titulo={t('sair_confirmar')}>
-          <View style={{ gap: esp.l }}>
+        <View style={{ gap: esp.l }}>
+          <View style={{ gap: esp.s }}>
             <Campo
               rotulo={t('sair_escreve', { palavra: t(sair ? 'sair_palavra' : 'apagar_palavra') })}
               valor={palavra}
@@ -128,20 +133,24 @@ export function Sair(p: PropsSair) {
               editable={!aConfirmar}
               testID="campo-palavra"
             />
-            <View style={{ gap: esp.s }}>
-              <Botao
-                titulo={aConfirmar ? t(sair ? 'sair_a_sair' : 'apagar_a_apagar') : acao}
-                variante="perigo"
-                aoPremir={() => void confirmar()}
-                aCarregar={aConfirmar}
-                desativado={!palavraCerta(palavra, p.modo) || aCopiar}
-                testID="confirmar-sair"
-              />
-              <Botao titulo={t('sair_ficar')} variante="neutro" aoPremir={p.aoVoltar} desativado={aConfirmar} testID="ficar" />
-            </View>
-            <ErroGeral texto={erroFinal} />
+            {erroFinal ? (
+              <Text accessibilityLiveRegion="polite" style={{ ...d.tipo.ajuda, color: c.perigo }}>
+                {erroFinal}
+              </Text>
+            ) : null}
           </View>
-        </Secao>
+          <View style={{ gap: esp.s }}>
+            <Botao
+              titulo={aConfirmar ? t(sair ? 'sair_a_sair' : 'apagar_a_apagar') : acao}
+              variante="perigo"
+              aoPremir={() => void confirmar()}
+              aCarregar={aConfirmar}
+              desativado={!palavraCerta(palavra, p.modo) || aCopiar}
+              testID="confirmar-sair"
+            />
+            <Botao titulo={t('sair_ficar')} variante="neutro" aoPremir={p.aoVoltar} desativado={aConfirmar} testID="ficar" />
+          </View>
+        </View>
       </Ecra>
     </View>
   );
