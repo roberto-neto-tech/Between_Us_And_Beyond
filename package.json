@@ -12,7 +12,10 @@
     "test": "npm run check && npm run build:test && npm run shots",
     "db:test": "node supabase/tests/run.mjs",
     "fn:test": "npx -y deno test supabase/functions",
-    "test:migracao": "node --test test/migracao/*.test.mjs"
+    "test:migracao": "node --test test/migracao/*.test.mjs",
+    "store:shots": "node store/screenshots.mjs",
+    "store:icones": "node store/icones.mjs",
+    "store:fotos": "node store/fotos-demo.mjs"
   },
   "devDependencies": {
     "playwright": "^1.48.0"

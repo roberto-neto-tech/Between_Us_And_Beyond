@@ -144,6 +144,7 @@ nada do trabalho na app nativa pode partir `src/app.html`, `test/` nem a publica
 - `cd mobile && npm test` — testes Jest da app (`jest-expo`); `npm run typecheck` para o TypeScript.
 - `cd mobile && npx expo start` — arrancar a app em desenvolvimento.
 - `cd mobile && npm run visual` — verificação visual (ícones centrados, texto cortado, sobreposições, toque ≥ 44, margens 16, contraste 4,5) das rotas em `scripts/rotas-visuais.json`; screenshots em `mobile/test-out/visual/`. Usa `playwright-core` com o Chromium de `PW_CHROMIUM`, senão `/opt/pw-browsers/chromium`, senão o do Playwright. Ecrãs só com os componentes de `mobile/src/ui/` (catálogo em `/dev/catalogo`). `npm run visual -- --defeito` tem de falhar em todas as regras; `npm run visual:teste` testa o próprio verificador.
+- Lojas (`store/`, saída em `store/out/`, fora do git): `npm run store:shots` tira os 10 screenshots à app em modo demonstração (`EXPO_PUBLIC_DEMO=1`, casal fictício de `mobile/src/api/demo.ts`); `npm run store:icones` gera os ícones de `mobile/assets/` a partir de `store/icone/icone.svg` e a folha `store/out/icone-proposta.png`; `npm run store:fotos` gera as fotos de `mobile/assets/demo/`.
 - Rotas em `mobile/app/`, código em `mobile/src/` (`tema.ts`, `textos/`, `lib/`). Texto visível ao
   utilizador sempre via `t()` (`mobile/src/textos`), em português de Portugal.
 - Identificador `com.betweenusandbeyond.app`, esquema `betweenus`.

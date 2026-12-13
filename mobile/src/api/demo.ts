@@ -1,40 +1,270 @@
+// Modo demonstração (EXPO_PUBLIC_DEMO=1): a `Api` em memória, sem rede nem conta, com um casal
+// fictício (a Rita, que é quem tem a app aberta, e o Tiago). Serve para os screenshots das lojas
+// (store/screenshots.mjs) e para mostrar a app a alguém. Nada daqui é de pessoas reais: os textos
+// são inventados e as fotos de assets/demo são desenhadas por store/fotos-demo.mjs.
+// O que se escreve fica só na memória e desaparece ao fechar a app.
+import { Image, type ImageSourcePropType } from 'react-native';
+import { hojeLocal, podeEscrever } from '../lib/datas';
 import type { Api } from './api';
 import { ErroApp } from './erros';
+import type { DiaDiario, Espaco, Momento, Perfil } from './tipos';
 
-// Provisório: a demonstração a sério chega na Task 16.
+export const DEMO_EU = 'demo-rita';
+export const DEMO_PAR = 'demo-tiago';
+const ESPACO_ID = 'demo-espaco';
+/** O mesmo limite de `dias_diario` no servidor. */
+const POR_PAGINA = 40;
+const MAX_TEXTO = 2000;
+
+const FOTOS: Record<string, ImageSourcePropType> = {
+  'demo/por-do-sol.jpg': require('../../assets/demo/por-do-sol.jpg'),
+  'demo/praia.jpg': require('../../assets/demo/praia.jpg'),
+  'demo/serra.jpg': require('../../assets/demo/serra.jpg'),
+  'demo/lago.jpg': require('../../assets/demo/lago.jpg'),
+  'demo/noite.jpg': require('../../assets/demo/noite.jpg'),
+  'demo/trilho.jpg': require('../../assets/demo/trilho.jpg'),
+  'demo/campo.jpg': require('../../assets/demo/campo.jpg'),
+};
+
+/** O endereço de uma foto incluída na app (na web o `require` já dá o endereço; no telemóvel, um número). */
+function uriDe(fonte: ImageSourcePropType): string {
+  const f: unknown = fonte;
+  if (typeof f === 'string') return f;
+  if (typeof f === 'object' && f !== null && 'uri' in f && typeof f.uri === 'string') return f.uri;
+  const resolver = (Image as { resolveAssetSource?: (x: ImageSourcePropType) => { uri?: string } | null }).resolveAssetSource;
+  return resolver?.(fonte)?.uri ?? `demo:${String(f)}`;
+}
+
+/** `hoje` menos `n` dias (AAAA-MM-DD). */
+function haDias(hoje: string, n: number): string {
+  const [a, m, d] = hoje.split('-').map(Number);
+  return new Date(Date.UTC(a, m - 1, d - n)).toISOString().slice(0, 10);
+}
+
+type Linha = { dia: string; eu: string | null; par: string | null };
+
+// [há quantos dias, a Rita, o Tiago]. Hoje e há 2 dias, o Tiago já escreveu e a Rita ainda não:
+// são os 2 dias às cegas.
+const DIARIO: [number, string | null, string | null][] = [
+  [0, null, 'Deixaste um bilhete no meu casaco e só o encontrei no comboio. Fui o caminho todo a sorrir.'],
+  [1, 'Fizeste o jantar sem eu pedir, e ainda guardaste a última fatia de bolo para mim.', 'Adormeceste a meio do filme, com os pés em cima de mim. Não me mexi até ao fim.'],
+  [2, null, 'Hoje ri-me sozinho no trabalho por tua causa. Depois conto-te.'],
+  [3, 'A tua mão à procura da minha no meio da rua, sem olhares.', 'Cantaste no carro a música toda, com a letra errada. Não te corrigi.'],
+  [4, 'Ligaste só para ouvir a minha voz. Dois minutos que me valeram o dia.', 'O teu "já cheguei" à porta. Continua a ser o som de que mais gosto.'],
+  [5, 'O café já estava feito quando acordei. Com a caneca certa.', 'Vi-te a dançar na cozinha quando pensavas que eu não estava a ver.'],
+  [6, 'Ouviste a minha história do trabalho até ao fim, mesmo cansado.', 'Emprestaste-me o cachecol e ficaste tu com frio. Reparei.'],
+  [8, 'O passeio à beira-rio sem destino. Não precisámos de dizer quase nada.', 'Paraste para fazer festas a todos os cães do caminho. A todos.'],
+  [9, 'Disseste "nós" a falar das férias do ano que vem.', 'A maneira como explicas as coisas à tua avó, com toda a paciência.'],
+  [10, 'Riste-te tanto ao jantar que tiveste de sair da mesa.', 'Trouxeste-me um pastel de nata "porque sim".'],
+  [11, 'Arranjaste a estante que eu andava a adiar há meses.', 'Lembraste-te do nome do meu colega novo. Eu só te tinha dito uma vez.'],
+  [13, 'O abraço demorado antes de saíres de casa.', 'Ficaste comigo ao telefone até eu chegar a casa.'],
+  [14, 'Domingo de chuva, manta e sopa. Não trocava por nada.', 'Leste-me em voz alta o capítulo de que mais gostaste.'],
+  [15, 'Viste o jogo comigo e torceste a sério.', 'Guardaste-me lugar no sofá, com a almofada de que gosto.'],
+  [16, 'A tua letra na lista das compras. Até aí fazes desenhos.', 'Pediste desculpa primeiro. Eu sei quanto isso te custa.'],
+  [17, 'Fomos ver o mar só porque sim, já de noite.', 'Disseste que tinhas orgulho em mim. Fiquei a pensar nisso o dia inteiro.'],
+  [19, 'Ensinaste-me a fazer o arroz da tua mãe.', 'A tua cara quando provaste o arroz. Valeu a pena queimar o primeiro.'],
+  [20, 'Acordaste-me com cuidado, de luz apagada.', 'Puseste a nossa música quando entrei em casa.'],
+  [21, 'Planeámos a viagem no chão da sala, com o mapa aberto.', 'Marcaste no mapa todos os sítios onde queres ir comigo.'],
+  [23, 'Primeiro dia aqui. Quero lembrar-me destas coisas pequenas.', 'Vamos escrever isto todos os dias? Eu começo: gosto de chegar a casa e estares cá.'],
+];
+
+// [id, quem guardou, há quantos dias, título, categoria, local, texto, fotos].
+const MOMENTOS: [string, string, number, string, string, string, string, string[]][] = [
+  [
+    'demo-1',
+    DEMO_EU,
+    6,
+    'Pôr do sol na Costa Nova',
+    'Passeio',
+    'Costa Nova, Aveiro',
+    'Chegámos mesmo a tempo. Ficámos sentados no paredão até o céu ficar roxo, sem pressa nenhuma de voltar.',
+    ['demo/por-do-sol.jpg', 'demo/praia.jpg'],
+  ],
+  [
+    'demo-2',
+    DEMO_PAR,
+    27,
+    'Fim de semana na Serra da Estrela',
+    'Viagem',
+    'Manteigas',
+    'Dois dias de frio, lareira e queijo. Subimos até à Torre e a Rita fez o primeiro boneco de neve do ano.',
+    ['demo/serra.jpg', 'demo/lago.jpg'],
+  ],
+  [
+    'demo-3',
+    DEMO_EU,
+    58,
+    'Noite de estrelas no Alentejo',
+    'Data especial',
+    'Monsaraz',
+    'Três anos de nós. Deitámo-nos na relva a contar estrelas cadentes e perdemos a conta à quarta.',
+    ['demo/noite.jpg'],
+  ],
+  [
+    'demo-4',
+    DEMO_PAR,
+    96,
+    'Caminhada na Arrábida',
+    'Passeio',
+    'Serra da Arrábida',
+    'Doze quilómetros, um mergulho no fim e a promessa de voltar na primavera.',
+    ['demo/trilho.jpg', 'demo/praia.jpg'],
+  ],
+  [
+    'demo-5',
+    DEMO_EU,
+    141,
+    'Piquenique entre as papoilas',
+    'Passeio',
+    'Castro Verde',
+    'Uma toalha, pão, queijo e o campo todo só para nós.',
+    ['demo/campo.jpg'],
+  ],
+];
+
+const copia = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
 const indisponivel = (): never => {
   throw new ErroApp('demo_indisponivel');
 };
 
-export const apiDemo: Api = {
-  sessao: async () => indisponivel(),
-  aoMudarSessao: () => indisponivel(),
-  enviarCodigoEmail: async () => indisponivel(),
-  confirmarCodigoEmail: async () => indisponivel(),
-  entrarComApple: async () => indisponivel(),
-  entrarComGoogle: async () => indisponivel(),
-  terminarSessao: async () => indisponivel(),
-  meuPerfil: async () => indisponivel(),
-  guardarPerfil: async () => indisponivel(),
-  atualizarLembrete: async () => indisponivel(),
-  meuEspaco: async () => indisponivel(),
-  espacosAnteriores: async () => indisponivel(),
-  criarEspaco: async () => indisponivel(),
-  entrarEspaco: async () => indisponivel(),
-  definirInicioRelacao: async () => indisponivel(),
-  atualizarEspaco: async () => indisponivel(),
-  diasDiario: async () => indisponivel(),
-  escreverDiario: async () => indisponivel(),
-  diasJuntos: async () => indisponivel(),
-  momentos: async () => indisponivel(),
-  guardarMomento: async () => indisponivel(),
-  apagarMomento: async () => indisponivel(),
-  enviarFoto: async () => indisponivel(),
-  enviarIconeEspaco: async () => indisponivel(),
-  apagarFotos: async () => indisponivel(),
-  urlsFotos: async () => indisponivel(),
-  registarDispositivo: async () => indisponivel(),
-  exportarMeusDados: async () => indisponivel(),
-  sairDoEspaco: async () => indisponivel(),
-  apagarConta: async () => indisponivel(),
-};
+/** Uma demonstração nova (`hoje` só muda nos testes). */
+export function criarApiDemo(hoje: () => string = hojeLocal): Api {
+  const criadoEm = hoje();
+  let eu: Perfil = { userId: DEMO_EU, nome: 'Rita', tratamento: 'ela', fuso: 'Europe/Lisbon', lembreteAtivo: true, lembreteHora: '21:00' };
+  const par: Perfil = { userId: DEMO_PAR, nome: 'Tiago', tratamento: 'ele', fuso: 'Europe/Lisbon', lembreteAtivo: true, lembreteHora: '21:00' };
+  let espaco: Espaco = {
+    id: ESPACO_ID,
+    codigo: 'RT7K2M',
+    // Três anos e uns dias: "juntos há …" em Nós.
+    inicioRelacao: haDias(criadoEm, 3 * 365 + 58),
+    fechado: false,
+    plano: 'gratis',
+    nome: 'Entre Nós',
+    iconeEmoji: null,
+    iconeCor: null,
+    iconeFoto: null,
+    criadoEm: `${haDias(criadoEm, 23)}T09:00:00.000Z`,
+  };
+  const diario: Linha[] = DIARIO.map(([n, e, p]) => ({ dia: haDias(criadoEm, n), eu: e, par: p }));
+  let momentos: Momento[] = MOMENTOS.map(([id, autorId, n, titulo, categoria, local, texto, fotos]) => ({
+    id,
+    autorId,
+    titulo,
+    dia: haDias(criadoEm, n),
+    categoria,
+    local,
+    texto,
+    fotos,
+    extra: {},
+  }));
+  let seguinte = 1;
+
+  // A regra às cegas: o texto do par só sai daqui depois de eu ter escrito nesse dia.
+  const paraFora = (l: Linha): DiaDiario => ({
+    dia: l.dia,
+    meuTexto: l.eu,
+    parEscreveu: l.par !== null,
+    parTexto: l.eu !== null ? l.par : null,
+    parApagado: false,
+  });
+  const ordenados = () => [...momentos].sort((a, b) => (a.dia < b.dia ? 1 : a.dia > b.dia ? -1 : 0));
+
+  return {
+    // --- sessão: sempre aberta, como a Rita ---
+    sessao: async () => ({ userId: DEMO_EU }),
+    aoMudarSessao: () => () => {},
+    enviarCodigoEmail: async () => {},
+    confirmarCodigoEmail: async () => {},
+    entrarComApple: async () => {},
+    entrarComGoogle: async () => {},
+    terminarSessao: async () => indisponivel(),
+
+    // --- perfil ---
+    meuPerfil: async () => ({ ...eu }),
+    async guardarPerfil(nome, tratamento, fuso) {
+      eu = { ...eu, nome: nome.trim(), tratamento, fuso };
+      return { ...eu };
+    },
+    async atualizarLembrete(ativo, hora) {
+      eu = { ...eu, lembreteAtivo: ativo, lembreteHora: hora };
+      return { ...eu };
+    },
+
+    // --- espaço ---
+    meuEspaco: async () => ({ espaco: { ...espaco }, par: { ...par }, eu: { ...eu } }),
+    espacosAnteriores: async () => [],
+    criarEspaco: async () => ({ ...espaco }),
+    entrarEspaco: async () => ({ ...espaco }),
+    async definirInicioRelacao(dia) {
+      espaco = { ...espaco, inicioRelacao: dia };
+    },
+    async atualizarEspaco(campos) {
+      espaco = { ...espaco, ...campos };
+      return { ...espaco };
+    },
+
+    // --- diário ---
+    async diasDiario({ antes, procura }) {
+      const q = procura?.trim().toLocaleLowerCase('pt-PT');
+      return diario
+        .map(paraFora)
+        .filter((d) => !antes || d.dia < antes)
+        .filter((d) => !q || [d.meuTexto, d.parTexto].some((x) => x?.toLocaleLowerCase('pt-PT').includes(q)))
+        .sort((a, b) => (a.dia < b.dia ? 1 : -1))
+        .slice(0, POR_PAGINA);
+    },
+    async escreverDiario(dia, texto) {
+      const limpo = texto.trim();
+      if (limpo.length === 0) throw new ErroApp('texto_vazio');
+      if (limpo.length > MAX_TEXTO) throw new ErroApp('texto_longo');
+      if (!podeEscrever(dia, hoje())) throw new ErroApp('dia_fora_do_limite');
+      const linha = diario.find((l) => l.dia === dia);
+      if (linha) linha.eu = limpo;
+      else diario.push({ dia, eu: limpo, par: null });
+    },
+    diasJuntos: async () => diario.filter((l) => l.eu !== null && l.par !== null).length,
+
+    // --- momentos ---
+    momentos: async () => copia(ordenados()),
+    async guardarMomento({ id, ...campos }) {
+      if (id) {
+        const atual = momentos.find((m) => m.id === id);
+        if (!atual || atual.autorId !== DEMO_EU) throw new ErroApp('nao_autorizado');
+        const novo = { ...atual, ...campos };
+        momentos = momentos.map((m) => (m.id === id ? novo : m));
+        return copia(novo);
+      }
+      const novo: Momento = { ...campos, id: `demo-novo-${seguinte++}`, autorId: DEMO_EU };
+      // À frente dos do mesmo dia, como o mais recente no servidor.
+      momentos = [novo, ...momentos];
+      return copia(novo);
+    },
+    async apagarMomento(id) {
+      const atual = momentos.find((m) => m.id === id);
+      if (!atual || atual.autorId !== DEMO_EU) throw new ErroApp('nao_autorizado');
+      momentos = momentos.filter((m) => m.id !== id);
+    },
+    // Nada é enviado: a foto escolhida fica onde está e o "caminho" é o próprio endereço local.
+    enviarFoto: async (uriLocal) => uriLocal,
+    enviarIconeEspaco: async (uriLocal) => uriLocal,
+    apagarFotos: async () => {},
+    async urlsFotos(caminhos) {
+      const res: Record<string, string> = {};
+      for (const c of caminhos) res[c] = c in FOTOS ? uriDe(FOTOS[c]) : c;
+      return res;
+    },
+
+    // --- conta ---
+    registarDispositivo: async () => {},
+    exportarMeusDados: async () => ({
+      perfil: { ...eu },
+      espaco: { ...espaco },
+      diario: diario.filter((l) => l.eu !== null).map((l) => ({ dia: l.dia, texto: l.eu })),
+      momentos: copia(momentos.filter((m) => m.autorId === DEMO_EU)),
+    }),
+    sairDoEspaco: async () => indisponivel(),
+    apagarConta: async () => indisponivel(),
+  };
+}
+
+export const apiDemo: Api = criarApiDemo();

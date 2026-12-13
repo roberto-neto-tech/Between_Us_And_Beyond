@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Alternativa B: o mesmo desenho a duas cores (um caminho coral, o outro a tinta escura). -->
+  <rect id="fundo" width="1024" height="1024" fill="#FBF8F4"/>
+  <g id="palco">
+    <g id="marca" transform="translate(512 524) scale(22.64) translate(-12 -12.115)" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 21.23 L19.78 13.45 L20.84 12.39 A5.5 5.5 0 0 0 14.368 3.644" stroke="#1D1B19"/>
+      <path d="M12 21.23 L4.22 13.45 L3.16 12.39 A5.5 5.5 0 0 1 9.632 3.644" stroke="#E8634F"/>
+    </g>
+  </g>
+</svg>

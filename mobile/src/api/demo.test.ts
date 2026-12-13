@@ -1,0 +1,115 @@
+import { criarApiDemo, DEMO_EU, DEMO_PAR } from './demo';
+import { ErroApp } from './erros';
+
+const HOJE = '2026-12-13';
+const nova = () => criarApiDemo(() => HOJE);
+const codigo = (p: Promise<unknown>) =>
+  p.then(
+    () => 'sem erro',
+    (e: unknown) => (e instanceof ErroApp ? e.codigo : 'outro erro'),
+  );
+
+describe('api de demonstração', () => {
+  it('abre com sessão, perfil e espaço a dois (Rita e Tiago)', async () => {
+    const api = nova();
+    expect(await api.sessao()).toEqual({ userId: DEMO_EU });
+    const r = await api.meuEspaco();
+    expect(r?.eu.nome).toBe('Rita');
+    expect(r?.par).toMatchObject({ userId: DEMO_PAR, nome: 'Tiago' });
+    expect(r?.espaco.fechado).toBe(false);
+    expect(r?.espaco.codigo).toMatch(/^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{6}$/);
+  });
+
+  it('tem 20 dias de diário, do mais recente para o mais antigo, a começar hoje', async () => {
+    const dias = await nova().diasDiario({});
+    expect(dias).toHaveLength(20);
+    expect(dias[0].dia).toBe(HOJE);
+    const ordenados = [...dias].sort((a, b) => (a.dia < b.dia ? 1 : -1));
+    expect(dias.map((d) => d.dia)).toEqual(ordenados.map((d) => d.dia));
+  });
+
+  it('cumpre a regra às cegas: 2 dias com o par por revelar, sem o texto dele', async () => {
+    const dias = await nova().diasDiario({});
+    const cegas = dias.filter((d) => d.parEscreveu && d.meuTexto === null);
+    expect(cegas).toHaveLength(2);
+    for (const d of cegas) {
+      expect(d.parTexto).toBeNull();
+      expect(d.parEscreveu).toBe(true);
+    }
+    expect(cegas[0].dia).toBe(HOJE);
+    // Fora desses dias, o texto do par só vem com o meu escrito.
+    for (const d of dias) if (d.parTexto !== null) expect(d.meuTexto).not.toBeNull();
+  });
+
+  it('a procura não encontra o que ainda está às cegas', async () => {
+    const api = nova();
+    const [hoje] = await api.diasDiario({});
+    await api.escreverDiario(hoje.dia, 'Já escrevi.');
+    const revelado = (await api.diasDiario({}))[0].parTexto ?? '';
+    const palavra = revelado.split(/\s+/).sort((a, b) => b.length - a.length)[0];
+    expect(palavra.length).toBeGreaterThan(3);
+
+    const outra = nova();
+    expect((await outra.diasDiario({ procura: palavra })).some((d) => d.dia === HOJE)).toBe(false);
+    expect((await api.diasDiario({ procura: palavra.toUpperCase() })).some((d) => d.dia === HOJE)).toBe(true);
+  });
+
+  it('escrever revela o texto do par e conta mais um dia a dois', async () => {
+    const api = nova();
+    const antes = await api.diasJuntos();
+    await api.escreverDiario(HOJE, '  O cheiro a café pela manhã.  ');
+    const [hoje] = await api.diasDiario({});
+    expect(hoje.meuTexto).toBe('O cheiro a café pela manhã.');
+    expect(hoje.parTexto).toEqual(expect.any(String));
+    expect(await api.diasJuntos()).toBe(antes + 1);
+  });
+
+  it('recusa texto vazio, texto longo e dias fora do limite', async () => {
+    const api = nova();
+    expect(await codigo(api.escreverDiario(HOJE, '   '))).toBe('texto_vazio');
+    expect(await codigo(api.escreverDiario(HOJE, 'a'.repeat(2001)))).toBe('texto_longo');
+    expect(await codigo(api.escreverDiario('2026-12-14', 'amanhã'))).toBe('dia_fora_do_limite');
+    expect(await codigo(api.escreverDiario('2026-12-05', 'há 8 dias'))).toBe('dia_fora_do_limite');
+    expect(await codigo(api.escreverDiario('2026-12-06', 'há 7 dias'))).toBe('sem erro');
+  });
+
+  it('pagina com `antes`', async () => {
+    const api = nova();
+    const dias = await api.diasDiario({});
+    const resto = await api.diasDiario({ antes: dias[4].dia });
+    expect(resto.map((d) => d.dia)).toEqual(dias.slice(5).map((d) => d.dia));
+  });
+
+  it('tem 5 momentos com fotos, dos dois, e um URL para cada foto', async () => {
+    const api = nova();
+    const ms = await api.momentos();
+    expect(ms).toHaveLength(5);
+    expect(new Set(ms.map((m) => m.autorId))).toEqual(new Set([DEMO_EU, DEMO_PAR]));
+    const caminhos = ms.flatMap((m) => m.fotos);
+    for (const m of ms) {
+      expect(m.fotos.length).toBeGreaterThan(0);
+      expect(m.fotos.length).toBeLessThanOrEqual(10);
+      expect(m.dia <= HOJE).toBe(true);
+    }
+    const urls = await api.urlsFotos(caminhos);
+    for (const c of caminhos) expect(urls[c]).toEqual(expect.any(String));
+  });
+
+  it('guarda e apaga momentos em memória', async () => {
+    const api = nova();
+    const m = await api.guardarMomento({ titulo: 'Novo', dia: HOJE, categoria: null, local: null, texto: null, fotos: [], extra: {} });
+    expect(m.autorId).toBe(DEMO_EU);
+    expect((await api.momentos())[0].id).toBe(m.id);
+    await api.apagarMomento(m.id);
+    expect(await api.momentos()).toHaveLength(5);
+    const doPar = (await api.momentos()).find((x) => x.autorId === DEMO_PAR);
+    expect(await codigo(api.apagarMomento(doPar?.id ?? ''))).toBe('nao_autorizado');
+  });
+
+  it('não deixa sair nem apagar a conta', async () => {
+    const api = nova();
+    expect(await codigo(api.sairDoEspaco())).toBe('demo_indisponivel');
+    expect(await codigo(api.apagarConta())).toBe('demo_indisponivel');
+    expect(await codigo(api.terminarSessao())).toBe('demo_indisponivel');
+  });
+});

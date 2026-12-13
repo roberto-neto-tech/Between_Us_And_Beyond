@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Proposta: dois caminhos que se encontram em baixo e desenham um coração (Linho & Coral). -->
+  <!-- "fundo", "palco" e "marca" são usados por store/icones.mjs: não mudar os ids. -->
+  <rect id="fundo" width="1024" height="1024" fill="#FBF8F4"/>
+  <g id="palco">
+    <!-- Coordenadas da marca numa grelha de 24; centrada na caixa e 12 px abaixo do meio (centro ótico do coração). -->
+    <g id="marca" transform="translate(512 524) scale(22.64) translate(-12 -12.115)" fill="none" stroke="#E8634F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 21.23 L4.22 13.45 L3.16 12.39 A5.5 5.5 0 0 1 9.632 3.644"/>
+      <path d="M12 21.23 L19.78 13.45 L20.84 12.39 A5.5 5.5 0 0 0 14.368 3.644"/>
+    </g>
+  </g>
+</svg>

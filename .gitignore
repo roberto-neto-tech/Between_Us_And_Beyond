@@ -10,3 +10,4 @@ mobile/.expo
 mobile/dist
 supabase/.temp
 mobile/test-out
+store/out/
