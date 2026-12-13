@@ -1,4 +1,4 @@
-// Limpeza das fotos órfãs (usada por limpar-fotos). Sem dependências, para se testar com um cliente falso.
+// Limpeza diária: fotos órfãs e, depois, o que já não é de ninguém na base de dados (usada por limpar-fotos). Sem dependências, para se testar com um cliente falso.
 
 /** O mínimo do cliente Supabase (service_role) de que a limpeza precisa. */
 export type ClienteLimpeza = {
@@ -32,4 +32,23 @@ export async function limparFotosOrfas(sb: ClienteLimpeza): Promise<number> {
     }
   }
   return apagadas;
+}
+
+/** O mínimo do cliente de que a limpeza da base de dados precisa. */
+export type ClienteLimpezaBd = {
+  rpc(nome: string): PromiseLike<{ data: unknown; error: unknown }>;
+};
+
+/**
+ * Limpeza completa, por esta ordem: primeiro as fotos órfãs, só depois `limpeza_diaria` na base de dados
+ * (espaços sem ninguém, com as marcas "Apagado" do diário, e avisos enviados há mais de 30 dias).
+ * Se as fotos falharem, lança e a base de dados fica para a corrida seguinte.
+ */
+export async function limparTudo(sb: ClienteLimpeza & ClienteLimpezaBd): Promise<{ apagadas: number; espacos: number; avisos: number }> {
+  const apagadas = await limparFotosOrfas(sb);
+  const { data, error } = await (sb as ClienteLimpezaBd).rpc("limpeza_diaria");
+  if (error) throw error;
+  const d = (data && typeof data === "object" ? data : {}) as Record<string, unknown>;
+  const n = (v: unknown) => (typeof v === "number" ? v : 0);
+  return { apagadas, espacos: n(d.espacos), avisos: n(d.avisos) };
 }

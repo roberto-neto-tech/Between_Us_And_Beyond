@@ -42,7 +42,7 @@ Um diário a dois em que cada um escreve às cegas, e os vossos momentos com fot
 
 ## Descrição longa (App Store e Google Play, máx. 4000)
 
-**1343 caracteres**
+**1376 caracteres**
 
 ```longa max=4000
 Entre Nós e Mais Além é um sítio só vosso para guardarem o que vivem a dois.
@@ -69,7 +69,7 @@ Um de vocês cria o espaço e partilha um código de 6 caracteres. O outro entra
 
 OS VOSSOS DADOS SÃO VOSSOS
 • Sem anúncios e sem rastreio
-• Dados guardados na União Europeia
+• O que escrevem e as vossas fotos ficam guardados na União Europeia
 • O servidor só mostra o texto do teu par depois de escreveres o teu
 • Podes descarregar uma cópia do que escreveste e das tuas fotos
 • Podes sair do espaço ou apagar a conta dentro da app, quando quiseres
@@ -110,8 +110,9 @@ A primeira versão: o diário a dois e os vossos momentos.
 A app entra com um código enviado por email (sem palavra-passe) e precisa de duas pessoas. Por
 isso a revisão não recebe uma palavra-passe: entra com a conta dela e junta-se, com um código de
 convite, a um espaço de teste onde o par de teste (uma conta nossa) já escreveu.
-Em "Sign-in required" pôr como utilizador o email da conta do par de teste e como palavra-passe
-"ver notas" (o campo não pode ficar vazio), e colar as notas em inglês no campo "Notes".
+Em "Sign-in required", os dois campos não podem ficar vazios. Utilizador: `Use Sign in with Apple
+(see Notes)`. Palavra-passe: `see Notes`. Não pôr aí um email nosso: o código de entrada iria para
+a nossa caixa de correio e a revisão ficava à porta. Colar as notas em inglês no campo "Notes".
 A revisão lê em inglês: fica a versão em inglês para colar e a portuguesa para nós.
 
 ```notas-en max=4000
@@ -140,7 +141,6 @@ The app does not use the camera, microphone, location, contacts or tracking. The
 The app's interface is in Portuguese (Portugal).
 
 Contact: [nome do responsável], [email de contacto], [telefone de contacto]
-Test partner account (ours, for reference): [email da conta do par de teste]
 ```
 
 ```notas-pt max=4000
@@ -169,8 +169,9 @@ Fotos (só o seletor do sistema) e avisos (lembrete e aviso de que o par escreve
 
 1. No projeto de produção, criar três contas de par de teste com emails nossos (um espaço só tem um par, por isso é uma conta por espaço; o email pode ser o mesmo com `+1`, `+2`, `+3` se o serviço de email aceitar).
 2. Com cada uma, criar um espaço e guardar o código de convite. Escrever alguns dias do diário e dois ou três momentos com fotos. Usar os textos e as fotos inventados da demonstração (`mobile/src/api/demo.ts`, `mobile/assets/demo/`), nunca dados reais.
-3. No dia da submissão (e todos os dias enquanto a revisão durar), escrever o dia de hoje com cada conta de par, para a revisão ver a revelação.
-4. Pôr os três códigos nas notas. Depois de cada revisão, ver que códigos foram usados e preparar espaços novos antes de submeter outra vez.
-5. No Google Play (Conteúdo da app → Acesso à app → "Todo ou parte do acesso é restrito"), dar as mesmas instruções e códigos.
+3. Pôr o fuso das contas de par em `America/Los_Angeles` (a revisão da Apple é feita na Califórnia e o "hoje" do diário é a data local de quem escreve): entrar com cada conta num telemóvel com esse fuso, ou `update perfis set fuso = 'America/Los_Angeles'` para essas contas no projeto.
+4. No dia da submissão e todos os dias enquanto a revisão durar, escrever o dia de hoje com cada conta de par, para a revisão ver a revelação. Com esse fuso, o dia muda por volta das 08:00 de Lisboa. Se o fuso não tiver sido mudado, escrever os dois dias: o de hoje e, logo depois da meia-noite, o seguinte.
+5. Pôr os três códigos nas notas. Depois de cada revisão, ver que códigos foram usados e preparar espaços novos antes de submeter outra vez.
+6. No Google Play (Conteúdo da app → Acesso à app → "Todo ou parte do acesso é restrito"), dar as mesmas instruções e códigos.
 
-Se a Apple pedir uma conta já pronta com utilizador e palavra-passe, a app não tem essa forma de entrar: ver "Conta de teste para a revisão" em `docs/lancamento.md`.
+Se a Apple pedir uma conta já pronta com utilizador e palavra-passe, a app não tem essa forma de entrar. A alternativa prepara-se antes de submeter: ver "Conta de teste para a revisão" em `docs/lancamento.md`.

@@ -16,7 +16,7 @@ mudam aqui também. A política completa está em `store/privacidade.md`.
 | Momentos (título, data, categoria, local escrito, texto) | tabela `momentos` |
 | Fotos | Storage, bucket privado `fotos` (`{espaco}/{autor}/{uuid}.jpg`) |
 | Identificador do aparelho para avisos | tabela `dispositivos` (token do Expo + `ios`/`android`), enviado ao serviço de avisos do Expo |
-| Registo dos avisos | tabela `avisos` (tipo, dia, nome a mostrar; nunca o texto) |
+| Registo dos avisos | tabela `avisos` (tipo, dia, nome a mostrar; nunca o texto); apagado 30 dias depois do envio |
 
 O que **não** existe: SDK de estatísticas, de relatórios de falhas ou de anúncios (ver
 `mobile/package.json`); localização (o "local" de um momento é texto escrito à mão); contactos;
@@ -72,8 +72,19 @@ Outros campos do App Store Connect:
 **Os utilizadores podem pedir que os dados sejam apagados?** Sim. Dentro da app (Apagar a minha
 conta) e pelo URL para apagar a conta (a secção "Apagar a conta" da página da política).
 
-**Dados partilhados com terceiros:** nenhum. O Supabase, o Expo, a Apple e a Google tratam dados
-por nossa conta, como prestadores de serviço, o que a Google não conta como partilha.
+O que responder sobre o que é apagado e o que fica (igual a `store/privacidade.md`):
+
+| Pergunta | Resposta |
+|---|---|
+| Dados apagados ao apagar a conta | Email e conta, perfil (nome), identificadores dos aparelhos, textos do diário, momentos, fotos, avisos recebidos, o nome da pessoa nos avisos que outros receberam |
+| Dados que ficam | Enquanto o par continuar no espaço: as marcas "Apagado" do diário (sem texto e sem ligação à conta) e o registo do espaço (nome, ícone, data de início, código), que é também do par. São apagados na noite em que o espaço fica sem ninguém |
+| Prazos | Apagado no momento; fotos que falhem e espaços sem ninguém, na limpeza dessa noite (03:17 UTC); registo dos avisos, 30 dias depois de enviados; cópias de segurança do alojamento, até 7 dias (confirmar o plano) |
+| Apagar dados sem apagar a conta | Sim: "Sair do espaço" apaga os textos, os momentos e as fotos da pessoa nesse espaço e mantém a conta |
+
+**Dados partilhados com terceiros:** nenhum. O Supabase (UE), o Expo, a Apple (APNs) e a Google
+(FCM) tratam dados por nossa conta, como prestadores de serviço, o que a Google não conta como
+partilha. Os três últimos entregam os avisos e tratam o identificador do aparelho e o texto do
+aviso fora da UE.
 
 Dados **recolhidos**. Em todos: tratamento não efémero, recolha **obrigatória** (menos as fotos e
 o identificador do aparelho, que são **opcionais**), finalidade **Funcionalidade da app**; no
@@ -102,13 +113,15 @@ Outros campos do Google Play Console (Conteúdo da app):
   pelo par. Resultado esperado: Teen (ou o equivalente PEGI).
 - **Público-alvo:** 13 anos ou mais; não é dirigida a crianças.
 - **ID de publicidade:** a app não o usa (declarar "Não").
-- **Permissões no manifesto:** `INTERNET`, `VIBRATE` e, pela biblioteca de avisos,
-  `POST_NOTIFICATIONS`. Câmara, microfone e armazenamento estão bloqueados em `mobile/app.json`.
+- **Permissões no manifesto:** as que o `.aab` final listar. Esperadas: `INTERNET`, `VIBRATE` (da
+  app) e, trazidas pelas bibliotecas de avisos e de rede, `POST_NOTIFICATIONS`,
+  `RECEIVE_BOOT_COMPLETED`, `WAKE_LOCK` e `ACCESS_NETWORK_STATE`. Câmara, microfone e armazenamento
+  estão bloqueados em `mobile/app.json`. Se aparecer outra, perceber de onde vem antes de publicar.
 
 ## Antes de responder nas lojas, confirmar
 
 - [ ] `mobile/package.json` continua sem SDK de estatísticas, falhas ou anúncios.
-- [ ] O Supabase está em `eu-central-1`.
+- [ ] O Supabase está em `eu-central-1` e as funções Edge correm nessa região (ver `docs/lancamento.md`).
 - [ ] As fotos enviadas não levam a localização do EXIF (ver "Antes de submeter" em
       `docs/lancamento.md`). Se levarem, corrigir antes de publicar em vez de declarar localização.
-- [ ] No `.aab` final, a lista de permissões é a de cima (Play Console → versão → Permissões).
+- [ ] No `.aab` final, a lista de permissões é a de cima, sem mais nenhuma (Play Console → versão → Permissões).

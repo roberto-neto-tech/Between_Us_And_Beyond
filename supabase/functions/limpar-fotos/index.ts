@@ -1,6 +1,6 @@
-// Limpeza diária das fotos órfãs (chamada pelo pg_cron, só com a chave de serviço).
+// Limpeza diária: fotos órfãs, espaços sem ninguém e avisos antigos (chamada pelo pg_cron, só com a chave de serviço).
 import { clienteServico, json, token } from "../_shared/cliente.ts";
-import { limparFotosOrfas } from "../_shared/limpeza.ts";
+import { limparTudo } from "../_shared/limpeza.ts";
 
 function igual(a: string, b: string): boolean {
   if (a.length !== b.length) return false;
@@ -15,7 +15,7 @@ Deno.serve(async (req) => {
   const t = token(req);
   if (!t || !igual(t, chave)) return json({ erro: "sem_permissao" }, 401);
   try {
-    return json({ ok: true, apagadas: await limparFotosOrfas(clienteServico()) });
+    return json({ ok: true, ...(await limparTudo(clienteServico())) });
   } catch (e) {
     console.error("limpar-fotos", e);
     return json({ erro: "falhou" }, 500);

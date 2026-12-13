@@ -10,6 +10,7 @@ POR PREENCHER ANTES DE PUBLICAR. Apagar este bloco depois.
 - [serviço de email]: o serviço que envia os códigos de entrada (SMTP configurado no Supabase)
 - Confirmar os 7 dias das cópias de segurança (depende do plano do Supabase)
 - Confirmar a idade mínima (13 anos)
+- Confirmar a frase sobre quem gere a app ter acesso técnico aos dados ("Quem vê")
 Ver docs/lancamento.md.
 -->
 
@@ -20,7 +21,8 @@ ficam, quem os vê e como os podes levar contigo ou apagar.
 Em resumo:
 
 - Só tu e o teu par veem o que escrevem.
-- Os dados ficam em servidores na União Europeia.
+- O que escrevem e as vossas fotos ficam guardados em servidores na União Europeia. Os avisos no
+  telemóvel passam por serviços fora dela (ver "Onde ficam").
 - Não há anúncios, não há rastreio e não vendemos dados.
 - Podes descarregar uma cópia do que é teu e apagar a tua conta dentro da app, quando quiseres.
 
@@ -39,13 +41,15 @@ Para qualquer pergunta ou pedido sobre os teus dados: [email de contacto].
 | Diário | O que cada um escreve em cada dia. | É o diário a dois. |
 | Momentos | Título, data, categoria, local (o texto que escreveres, não a tua localização), texto e fotos. | Guardarem os vossos momentos. |
 | Fotos | As fotos que escolheres para um momento ou para o ícone do espaço. São reduzidas no telemóvel antes de serem enviadas. | Aparecerem nos momentos. |
-| Avisos | Um identificador do teu aparelho para avisos (o "token" de notificações) e se é iOS ou Android. Um registo dos avisos enviados: o tipo, o dia e o nome a mostrar de quem escreveu. | Enviar o lembrete diário e avisar quando o teu par escreve. Os avisos nunca levam o texto do diário. |
+| Avisos | Um identificador do teu aparelho para avisos (o "token" de notificações) e se é iOS ou Android. Um registo dos avisos enviados nos últimos 30 dias: o tipo, o dia e o nome a mostrar de quem escreveu. | Enviar o lembrete diário e avisar quando o teu par escreve. Os avisos nunca levam o texto do diário. |
 
 A app só acede às fotos que tu escolheres. Não pede a câmara, o microfone, os contactos nem a
 localização.
 
 No teu telemóvel ficam ainda a sessão iniciada, os temas que escolheste ou criaste e o rascunho
-do que estavas a escrever. Ficam só no aparelho e saem quando desinstalas a app.
+do que estavas a escrever. Não são enviados para os nossos servidores e saem quando desinstalas a
+app. No iPhone, podem entrar nas cópias de segurança do próprio telemóvel (iCloud ou computador),
+se as tiveres ligadas; no Android, a app fica fora da cópia de segurança da Google.
 
 **O que a app não tem:** anúncios, rastreio entre apps, ferramentas de estatísticas de utilização
 ou de relatórios de falhas de terceiros. Como qualquer serviço na internet, o alojamento guarda
@@ -60,22 +64,24 @@ retirá-la quando quiseres nas definições do telemóvel ou desligar o lembrete
 
 ## Onde ficam
 
-Os dados ficam guardados na União Europeia, em Frankfurt, na Alemanha (região `eu-central-1`),
-no serviço de alojamento Supabase. A ligação entre a app e o servidor é cifrada.
+Os dados guardados (a conta, o perfil, o espaço, o diário, os momentos e as fotos) ficam na União
+Europeia, em Frankfurt, na Alemanha (região `eu-central-1`), no serviço de alojamento Supabase. A
+ligação entre a app e o servidor é cifrada.
 
-Para a app funcionar, alguns dados passam por outros serviços:
+Para a app funcionar, alguns dados passam por outros serviços, que trabalham por nossa conta
+(subcontratantes) e só para estes fins:
 
 - **Supabase** (alojamento da base de dados, das fotos e das contas): tudo o que está na tabela
-  acima, na União Europeia.
-- **Expo, Apple e Google** (entrega dos avisos): o identificador do aparelho para avisos e o texto
-  do aviso, que pode incluir o nome a mostrar do teu par (por exemplo, "A Rita já escreveu a
-  dela"). Nunca o que foi escrito no diário. Estes serviços podem tratar esses dados fora da União
-  Europeia, incluindo nos Estados Unidos.
+  acima, guardado na União Europeia.
+- **Expo (serviço de avisos), Apple (APNs) e Google (Firebase Cloud Messaging)**, para entregar os
+  avisos no telemóvel: o identificador do aparelho para avisos e o texto do aviso, que pode
+  incluir o nome a mostrar do teu par (por exemplo, "A Rita já escreveu a dela"). Nunca o que foi
+  escrito no diário. Estes três serviços tratam esses dados **fora da União Europeia**, incluindo
+  nos Estados Unidos.
 - **Apple e Google** (entrar na app): só se escolheres entrar com uma dessas contas.
 - **[serviço de email]** (envio do código de entrada): o teu email.
 
-Estes serviços trabalham por nossa conta e só para estes fins. Não vendemos nem cedemos os
-teus dados a mais ninguém.
+Não vendemos nem cedemos os teus dados a mais ninguém.
 
 ## Quem vê
 
@@ -87,8 +93,15 @@ teus dados a mais ninguém.
 
 ## Durante quanto tempo
 
-Guardamos os teus dados enquanto tiveres conta. Ficam apagados quando sais de um espaço ou apagas
-a conta, como se explica a seguir.
+- **A conta, o perfil, o diário, os momentos e as fotos:** enquanto tiveres conta e estiveres no
+  espaço. São apagados quando sais do espaço ou apagas a conta, como se explica mais abaixo.
+- **O registo dos avisos:** cada aviso é apagado 30 dias depois de ter sido enviado.
+- **Um espaço onde já não está ninguém:** é apagado por inteiro pela limpeza automática que corre
+  todas as noites.
+- **Cópias de segurança do alojamento:** podem guardar o que foi apagado durante mais alguns dias
+  (até 7), e depois desaparece também.
+- **Registos técnicos do alojamento** (endereço IP, hora do pedido): o tempo que o alojamento os
+  guarda, para segurança.
 
 ## Levar uma cópia
 
@@ -98,28 +111,41 @@ Podes descarregá-la sem saíres nem apagares nada.
 
 ## Sair do espaço
 
-Quando sais do espaço do casal:
+Quando sais do espaço do casal, é apagado logo:
 
-- Os teus textos do diário são apagados. Nesses dias, o teu par passa a ver a tua parte como
-  "Apagado".
-- Os teus momentos e as tuas fotos são apagados.
-- O que o teu par escreveu continua a ser dele. O espaço fica fechado: o diário desse espaço deixa
-  de aceitar textos novos.
-- A tua conta e o teu perfil continuam, para poderes criar ou entrar noutro espaço.
+- Os teus textos do diário. Nesses dias, o teu par passa a ver a tua parte como "Apagado", sem
+  texto.
+- Os teus momentos e as tuas fotos. Se alguma foto falhar nesse momento, deixa de poder ser vista
+  pelo teu par de imediato e é apagada pela limpeza dessa noite.
+- O teu nome nos avisos que o teu par recebeu, e o acesso do teu par ao teu perfil.
 
-As fotos são apagadas logo a seguir. Se alguma falhar nesse momento, deixa de poder ser vista pelo
-teu par de imediato e é apagada pela limpeza automática que corre todas as noites.
+O que fica:
+
+- A tua conta e o teu perfil, para poderes criar ou entrar noutro espaço.
+- O que o teu par escreveu, que continua a ser dele. O espaço fica fechado: o diário desse espaço
+  deixa de aceitar textos novos.
+- Enquanto o teu par continuar nesse espaço: o registo do espaço (nome, ícone, data de início e
+  código), as marcas "Apagado" nos dias em que tinhas escrito e o registo de que fizeste parte
+  dele. Quando o teu par também sair ou apagar a conta, tudo isto é apagado pela limpeza dessa
+  noite.
+- Os avisos que tu recebeste (com o nome do teu par), até fazerem 30 dias.
 
 ## Apagar a conta
 
 Em **Nós → Definições → Apagar a minha conta**. Acontece tudo o que acontece ao sair, em todos
-os espaços onde estiveste, e ainda:
+os espaços onde estiveste, e ainda é apagado logo:
 
-- A conta é apagada: o email, o perfil, os identificadores dos teus aparelhos e o registo dos
-  avisos.
-- Nos dias do diário em que tinhas escrito fica só a marca "Apagado", sem texto e sem ligação a ti.
-- Do espaço fica o registo (nome, ícone, data de início e código), sem os teus textos nem as tuas
-  fotos.
+- A conta: o email, o perfil, os identificadores dos teus aparelhos, os avisos que recebeste e o
+  registo de que fizeste parte de cada espaço.
+- O teu nome em todos os avisos que outras pessoas receberam.
+
+O que fica, e só enquanto o teu par continuar no espaço:
+
+- As marcas "Apagado" nos dias em que tinhas escrito, sem texto e sem ligação a ti.
+- O registo do espaço (nome, ícone, data de início e código), que também é do teu par.
+
+Quando o teu par sair ou apagar a conta, o espaço e essas marcas são apagados pela limpeza dessa
+noite. Se já estavas sem par, é na noite a seguir a apagares a conta.
 
 Não se pode desfazer. As cópias de segurança do alojamento podem guardar os dados apagados durante
 mais alguns dias (até 7), e depois desaparecem também.

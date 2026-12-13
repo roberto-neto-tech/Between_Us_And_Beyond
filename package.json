@@ -15,7 +15,8 @@
     "test:migracao": "node --test test/migracao/*.test.mjs",
     "store:shots": "node store/screenshots.mjs",
     "store:icones": "node store/icones.mjs",
-    "store:fotos": "node store/fotos-demo.mjs"
+    "store:fotos": "node store/fotos-demo.mjs",
+    "store:verificar": "node store/verificar.mjs"
   },
   "devDependencies": {
     "playwright": "^1.48.0"

@@ -30,9 +30,12 @@ Ficheiros de apoio: `mobile/app.json`, `mobile/eas.json`, `store/textos-pt.md`,
 - [ ] **Roberto (com Claude):** aplicar as migrações de `supabase/migrations/` (`npx supabase db push` ou a ferramenta MCP), pela ordem dos nomes.
 - [ ] **Roberto (com Claude):** ativar `pg_cron` e `pg_net` (Database → Extensions). As migrações criam-nas se estiverem disponíveis; confirmar que ficaram as duas ligadas, `pg_net` incluída.
 - [ ] **Roberto (com Claude):** criar no vault os segredos `url_funcoes` (`https://<ref>.supabase.co/functions/v1`, sem barra no fim) e `chave_servico`. A `chave_servico` tem de ser a chave **JWT `service_role` antiga** (legacy), igual ao `SUPABASE_SERVICE_ROLE_KEY` que as funções recebem. Uma chave nova `sb_secret_…` não serve: as funções comparam-na com esse valor.
+- [ ] **Roberto (com Claude):** a migração `20261213000800_privacidade_saida.sql` tem de estar aplicada antes de publicar `limpar-fotos` (a função chama `limpeza_diaria`).
 - [ ] **Roberto (com Claude):** publicar as **4** funções Edge: `apagar-conta`, `enviar-avisos`, `limpar-fotos` e `sair-do-espaco` (`npx supabase functions deploy <nome>`).
 - [ ] **Claude:** confirmar as tarefas do `pg_cron`: `select jobname, schedule, active from cron.job` tem de mostrar `enviar-avisos` (`* * * * *`, a cada minuto) e `limpar-fotos` (`17 3 * * *`, todos os dias às 03:17 UTC), as duas ativas.
 - [ ] **Claude:** confirmar que as tarefas chegam às funções: em `cron.job_run_details` as corridas dão `succeeded` e em `net._http_response` as respostas vêm com `200` (um `401` quer dizer `chave_servico` errada; um erro de URL, `url_funcoes` errado).
+- [ ] **Claude:** fixar as funções Edge na região `eu-central-1` e confirmar. Por defeito correm na região mais perto de quem chama: as do `pg_cron` saem da base de dados (Frankfurt), mas `apagar-conta` e `sair-do-espaco` são chamadas do telemóvel. Passar a região na chamada da app (`region` em `functions.invoke`) e o cabeçalho `x-region: eu-central-1` nas chamadas do `pg_cron`, e ver nos registos de cada função (campo da região) que correu em `eu-central-1`. Até estar confirmado, a política só promete a UE para os dados guardados.
+- [ ] **Claude:** chamar `limpar-fotos` uma vez à mão (com a chave de serviço) e ver a resposta `{ok, apagadas, espacos, avisos}`; depois da prova final, `select count(*) from espacos e where not exists (select 1 from membros m where m.espaco_id = e.id and m.estado in ('ativo','arquivado'))` tem de dar `0` na manhã seguinte.
 - [ ] **Claude:** depois de publicar, em staging: `select count(*) from fotos_orfas(1000)` tem de dar `0`. Repetir depois da prova final (sair do espaço e apagar conta) e da corrida das 03:17 UTC.
 - [ ] **Roberto (com Claude):** Auth → email: entrada por código (OTP) de **6 dígitos**; o modelo do email tem de mostrar o código (`{{ .Token }}`), não só a ligação.
 - [ ] **Roberto (com Claude):** Auth → SMTP próprio para os emails dos códigos (o envio incluído no Supabase é só para testes e tem um limite muito baixo). O serviço escolhido entra em `[serviço de email]` na política.
@@ -60,10 +63,13 @@ Ficheiros de apoio: `mobile/app.json`, `mobile/eas.json`, `store/textos-pt.md`,
 
 ## 5. Builds e testes
 
-- [ ] **Claude:** `eas build -p android --profile preview` e enviar ao teste fechado do Google Play **o mais cedo possível** (são 14 dias de espera).
+- [ ] **Claude:** `eas build -p android --profile production` (gera o `.aab`) **o mais cedo possível**: é este que vai para o teste fechado do Google Play. O relógio dos 14 dias e dos 12 testadores só conta em teste fechado; o teste interno não conta.
+- [ ] **Roberto:** carregar o primeiro AAB à mão em Teste fechado no Play Console (o `eas submit` não consegue fazer o primeiro envio de uma app nova).
+- [ ] **Claude:** nos envios seguintes, `eas submit -p android --profile production`, que vai para a faixa `alpha` (teste fechado), como está em `mobile/eas.json`.
+- [ ] **Claude:** `eas build -p android --profile preview` (APK) só para instalar à mão nos nossos telemóveis; não vai para o Google Play.
 - [ ] **Roberto:** convidar 12 ou mais testadores para o teste fechado e pedir-lhes que fiquem inscritos os 14 dias.
 - [ ] **Claude:** `eas build -p ios --profile production` + `eas submit` → TestFlight para o Roberto e a Marina.
-- [ ] **Claude:** `eas build -p android --profile production` (gera o `.aab`) quando o teste fechado estiver a acabar.
+- [ ] **Claude:** quando os 14 dias acabarem, pedir o acesso à produção no Play Console e promover o AAB já testado (ou um build `production` novo, se houve correções).
 - [ ] **Roberto e Marina:** testar em aparelhos reais a lista "Prova final" (abaixo).
 
 ## 6. Antes de submeter
@@ -77,18 +83,20 @@ Ficheiros de apoio: `mobile/app.json`, `mobile/eas.json`, `store/textos-pt.md`,
 - [ ] **Roberto e Marina:** em aparelho real, a folha **"Sair sem guardar?"** (`usePreventRemove`) aparece ao voltar atrás a meio de um texto: gesto de deslizar no iPhone, botão e gesto de voltar no Android.
 - [ ] **Roberto e Marina:** em aparelho real Android, a **orientação EXIF**: uma foto tirada ao alto fica ao alto depois de enviada.
 - [ ] **Claude:** numa foto enviada de um aparelho real, confirmar que o ficheiro guardado não leva a localização no EXIF (descarregar do Storage e ler os metadados).
-- [ ] **Claude:** `node store/contar-textos.mjs` (limites de caracteres dos textos das lojas).
+- [ ] **Claude:** `npm run store:verificar` tem de passar antes de qualquer build `production` que vá para revisão. Falha enquanto `extra.privacidadeUrl` for o endereço provisório `example.com`, faltar `extra.eas.projectId`, houver campos `[por preencher]` na política ou nos textos, ou algum texto passar do limite (`node store/contar-textos.mjs`).
 - [ ] **Claude:** conferir `store/etiquetas-privacidade.md` com o código desse dia (lista "Antes de responder nas lojas, confirmar").
 - [ ] **Roberto (com Claude):** conta de teste para a revisão (ver abaixo).
 
 ### Conta de teste para a revisão
 
 A app precisa de duas pessoas e entra por código enviado por email, por isso não há uma
-palavra-passe para dar à Apple. O que está preparado em `store/textos-pt.md`:
+palavra-passe para dar à Apple. O que está preparado em `store/textos-pt.md`, tudo para fazer
+**antes de submeter**:
 
 - [ ] **Roberto (com Claude):** criar três espaços de teste em produção, cada um com uma conta de par nossa que já escreveu (textos e fotos inventados), e pôr os três códigos de convite nas notas da revisão.
-- [ ] **Claude:** escrever o dia de hoje com cada conta de par no dia da submissão e enquanto a revisão durar.
-- [ ] **Roberto:** decidir o que fazer se a Apple pedir uma conta pronta com utilizador e palavra-passe. A app não tem essa entrada; seria preciso acrescentar um código fixo para um email de teste (trabalho novo, no servidor) ou responder à revisão com um código pedido na hora.
+- [ ] **Claude:** pôr o fuso das contas de par em `America/Los_Angeles` e escrever o dia de hoje com cada uma no dia da submissão e enquanto a revisão durar (ou escrever os dois dias).
+- [ ] **Claude:** nos campos de início de sessão do App Store Connect, escrever no próprio campo do utilizador `Use Sign in with Apple (see Notes)`; não pôr um email nosso.
+- [ ] **Roberto (com Claude):** preparar a alternativa para o caso de a Apple pedir uma conta pronta com utilizador e palavra-passe, e tê-la a funcionar antes de submeter. A app não tem essa entrada. Escolher uma: (a) acrescentar no servidor um código fixo para um único email de teste (trabalho novo, com testes), ou (b) uma conta de teste com caixa de correio nossa e alguém disponível para responder à revisão com o código na hora. A (b) não custa código, mas a revisão pode não esperar.
 
 ## 7. Migração
 
@@ -126,4 +134,5 @@ Manual, em **iPhone e Android**, com dois aparelhos (ou duas contas). Dono: **Ro
 - [ ] **Roberto e Marina:** sair do espaço com a cópia ZIP.
 - [ ] **Roberto e Marina:** apagar a conta.
 - [ ] **Roberto e Marina:** pôr a app sem rede ao gravar o diário (o texto não se perde e a app diz o que fazer).
-- [ ] **Roberto e Marina:** o nome por baixo do ícone é "Entre Nós" com o telemóvel em português e "Between Us" em inglês.
+- [ ] **Roberto e Marina:** o nome por baixo do ícone é "Entre Nós" com o telemóvel em português (de Portugal) e "Between Us" em inglês.
+- [ ] **Roberto e Marina:** com o iPhone em inglês, a app continua em português, mas os ecrãs do sistema saem em inglês (o seletor de fotos, o pedido de permissão das fotos e dos avisos, a folha "Sign in with Apple"). É o esperado: a app declara as duas línguas para o nome por baixo do ícone. Ver só que nada fica partido.
