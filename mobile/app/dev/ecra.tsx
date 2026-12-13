@@ -9,7 +9,7 @@
 // · nos par|sem-par|sem-data|data · nome sugestoes|outro-longo|emoji|foto · definicoes inicial|hora
 //   · aparencia prontos|cinco|apagar · tema vazio|preenchido|hex-invalido|escurecido · sobre inicial
 //   · anterior diario|momentos (Nós e as páginas de dentro, com a barra).
-// · sair inicial|palavra|copia|copia-erro|erro · apagar inicial|palavra (sair do espaço e apagar a conta).
+// · sair inicial|palavra|copia|copia-erro|erro · apagar inicial|palavra|apple (sair do espaço e apagar a conta).
 // Os dados daqui são fictícios e só servem para ver os ecrãs.
 import { Redirect, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
@@ -449,6 +449,7 @@ function NosExemplo({ ecra, estado }: { ecra: string; estado: string }) {
         key={`${ecra}-${estado}`}
         modo={sair ? 'sair' : 'apagar'}
         par="A Marina"
+        avisoApple={estado === 'apple'}
         aoCopia={async () => {}}
         aoConfirmar={async () => {}}
         aoVoltar={nada}

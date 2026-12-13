@@ -275,6 +275,7 @@ export function criarApiDemo(hoje: () => string = hojeLocal): Api {
     }),
     sairDoEspaco: async () => indisponivel(),
     apagarConta: async () => indisponivel(),
+    apagarPedeApple: async () => false,
   };
 }
 

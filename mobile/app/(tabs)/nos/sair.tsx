@@ -1,5 +1,6 @@
 // Sair do espaço (?modo=sair) ou apagar a conta (?modo=apagar): a cópia, a confirmação e o passo final.
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { api, ErroApp, traduzirErro } from '../../../src/api';
 import { Sair } from '../../../src/ecras/Sair';
 import { useEspaco } from '../../../src/estado/espaco';
@@ -14,12 +15,26 @@ export default function SairRota() {
   const router = useRouter();
   const { espaco, eu, par, recarregar } = useEspaco();
   const apagar = modo === 'apagar';
+  // Quem entrou com a Apple, no iPhone, vê a folha da Apple ao apagar a conta: o ecrã avisa antes.
+  const [avisoApple, setAvisoApple] = useState(false);
+  useEffect(() => {
+    if (!apagar) return;
+    let vivo = true;
+    void api
+      .apagarPedeApple()
+      .then((sim) => vivo && setAvisoApple(sim))
+      .catch(() => {});
+    return () => {
+      vivo = false;
+    };
+  }, [apagar]);
   // A foto do ícone do espaço só vai na cópia se fui eu que a pus (caminho {espaco}/{autor}/…).
   const icone = espaco?.iconeFoto && eu && espaco.iconeFoto.split('/')[1] === eu.userId ? [espaco.iconeFoto] : [];
 
   return (
     <Sair
       modo={apagar ? 'apagar' : 'sair'}
+      avisoApple={avisoApple}
       par={par ? maiuscula(oA(par.nome, par.tratamento)) : null}
       aoCopia={async () => {
         const zip = await prepararCopia({

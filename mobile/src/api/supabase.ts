@@ -118,6 +118,15 @@ async function entrarComOAuth(provider: 'google' | 'apple'): Promise<void> {
   if (r.error) falhar(r.error);
 }
 
+/** Conta com a Apple ligada, num iPhone: só aí é que apagar a conta abre a folha da Apple. */
+async function contaAppleNoIphone(): Promise<boolean> {
+  if (Platform.OS !== 'ios') return false;
+  const { data } = await supabase.auth.getSession();
+  const meta = data.session?.user.app_metadata as { provider?: unknown; providers?: unknown } | undefined;
+  const fornecedores = [meta?.provider, ...(Array.isArray(meta?.providers) ? meta.providers : [])];
+  return fornecedores.includes('apple');
+}
+
 /**
  * Para apagar a conta de quem entrou com a Apple: pede à Apple um código de autorização novo (a folha
  * "Sign in with Apple" aparece outra vez), que o servidor usa para revogar a ligação da app à conta
@@ -125,12 +134,8 @@ async function entrarComOAuth(provider: 'google' | 'apple'): Promise<void> {
  * conta é apagada na mesma.
  */
 async function codigoAppleParaRevogar(): Promise<string | null> {
-  if (Platform.OS !== 'ios') return null;
   try {
-    const { data } = await supabase.auth.getSession();
-    const meta = data.session?.user.app_metadata as { provider?: unknown; providers?: unknown } | undefined;
-    const fornecedores = [meta?.provider, ...(Array.isArray(meta?.providers) ? meta.providers : [])];
-    if (!fornecedores.includes('apple')) return null;
+    if (!(await contaAppleNoIphone())) return null;
     const credencial = await AppleAuthentication.signInAsync();
     return credencial.authorizationCode ?? null;
   } catch {
@@ -391,5 +396,9 @@ export const apiSupabase: Api = {
     await lembrarToken(null); // os aparelhos da conta foram apagados com ela
     await supabase.auth.signOut({ scope: 'local' }).catch(() => undefined);
     cacheUrls.limpar();
+  },
+  async apagarPedeApple() {
+    // Só serve para mostrar um aviso: se não der para saber, não se mostra.
+    return contaAppleNoIphone().catch(() => false);
   },
 };

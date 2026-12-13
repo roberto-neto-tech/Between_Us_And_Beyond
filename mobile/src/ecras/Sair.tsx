@@ -22,6 +22,8 @@ export type PropsSair = {
   aoVoltar: () => void;
   /** Texto do erro do passo final (diz o que fazer). */
   erroDe: (e: unknown) => string;
+  /** Conta Apple no iPhone: avisa que a folha da Apple vai aparecer ao apagar a conta. */
+  avisoApple?: boolean;
   /** Só para os estados de exemplo (/dev/ecra). */
   inicial?: { palavra?: string; copia?: 'a-preparar' | 'erro'; erroFinal?: string };
 };
@@ -139,6 +141,11 @@ export function Sair(p: PropsSair) {
               </Text>
             ) : null}
           </View>
+          {!sair && p.avisoApple ? (
+            <Text testID="aviso-apple" style={{ ...d.tipo.ajuda, color: c.suave }}>
+              {t('apagar_aviso_apple')}
+            </Text>
+          ) : null}
           <View style={{ gap: esp.s }}>
             <Botao
               titulo={aConfirmar ? t(sair ? 'sair_a_sair' : 'apagar_a_apagar') : acao}

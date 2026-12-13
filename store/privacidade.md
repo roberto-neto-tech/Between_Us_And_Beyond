@@ -97,7 +97,7 @@ Não vendemos nem cedemos os teus dados a mais ninguém.
   espaço. São apagados quando sais do espaço ou apagas a conta, como se explica mais abaixo.
 - **O registo dos avisos:** cada aviso é apagado 30 dias depois de ter sido enviado.
 - **Códigos de convite errados:** para ninguém adivinhar códigos à sorte, o servidor guarda a hora
-  de cada tentativa falhada da tua conta (sem o código que escreveste). É apagada no dia seguinte.
+  de cada tentativa falhada da tua conta (sem o código que escreveste). É apagada ao fim de um ou dois dias.
 - **Um espaço onde já não está ninguém:** é apagado por inteiro pela limpeza automática que corre
   todas as noites.
 - **Cópias de segurança do alojamento:** podem guardar o que foi apagado durante mais alguns dias

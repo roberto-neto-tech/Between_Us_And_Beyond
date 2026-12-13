@@ -172,6 +172,18 @@ describe('apagarConta', () => {
     expect(mockInvocar).toHaveBeenCalledWith('apagar-conta', { method: 'POST' });
   });
 
+  it('apagarPedeApple: só é verdade para uma conta com a Apple ligada, no iPhone', async () => {
+    expect(await abrirApp().apagarPedeApple()).toBe(false);
+    mockSessao.mockResolvedValue(sessaoCom({ provider: 'email', providers: ['email', 'apple'] }));
+    expect(await abrirApp().apagarPedeApple()).toBe(true);
+    Platform.OS = 'android';
+    expect(await abrirApp().apagarPedeApple()).toBe(false);
+    Platform.OS = 'ios';
+    mockSessao.mockRejectedValue(new Error('sem sessão'));
+    expect(await abrirApp().apagarPedeApple()).toBe(false);
+    expect(mockApple).not.toHaveBeenCalled();
+  });
+
   it('esquece o token do aparelho; se o servidor falhar, não sai nem esquece', async () => {
     const api = abrirApp();
     await api.registarDispositivo(TOKEN, 'ios');

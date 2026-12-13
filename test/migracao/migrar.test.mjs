@@ -5,7 +5,7 @@ import { cpSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { lerBackup, encontrarEspaco, migrar } from "../../scripts/migracao/migrar.mjs";
+import { lerBackup, encontrarEspaco, migrar, MAX_BYTES_FOTO } from "../../scripts/migracao/migrar.mjs";
 import { criarFalso, ROBERTO, MARINA, ESPACO } from "./supabase-falso.mjs";
 
 const exemplo = join(dirname(fileURLToPath(import.meta.url)), "backup-exemplo");
@@ -185,6 +185,27 @@ test("imagem em falta ou que não é JPEG: para antes de escrever o que quer que
   // no ensaio os problemas aparecem no resultado, sem rebentar
   const r = await migrar({ supabase: falso, backup: pasta, emails, log: calado });
   assert.equal(r.problemas.length, 2);
+});
+
+test("foto acima dos 5 MB do bucket: para antes de escrever e diz o nome e o tamanho, nunca o conteúdo", async (t) => {
+  const pasta = copiaDoExemplo(t);
+  const jpeg = (bytes) => { const b = Buffer.alloc(bytes, 0x41); b.set([0xff, 0xd8, 0xff]); return b; };
+  writeFileSync(join(pasta, "imagens", "a".repeat(32) + ".jpg"), jpeg(MAX_BYTES_FOTO + 1));
+  writeFileSync(join(pasta, "imagens", "b".repeat(32) + ".jpg"), jpeg(MAX_BYTES_FOTO)); // no limite ainda passa
+  const falso = criarFalso();
+  await assert.rejects(migrar({ supabase: falso, backup: pasta, emails, aplicar: true, log: calado }), (e) => {
+    assert.match(e.message, /m1/);
+    assert.ok(e.message.includes(`${"a".repeat(32)}.jpg tem 5,1 MB e o limite é 5 MB`), e.message);
+    assert.ok(!e.message.includes("b".repeat(32)), "a foto no limite não é problema");
+    assert.ok(!e.message.includes("AAAA"), "o conteúdo da foto não pode aparecer");
+    assert.ok(e.message.length < 1000);
+    return true;
+  });
+  assert.equal(falso.chamadas.upsert.length, 0);
+  assert.equal(falso.chamadas.upload.length, 0);
+
+  const r = await migrar({ supabase: falso, backup: pasta, emails, log: calado });
+  assert.equal(r.problemas.length, 1);
 });
 
 test("texto do diário acima do limite: para antes de escrever", async (t) => {

@@ -13,6 +13,7 @@ jest.mock('../api', () => {
       urlsFotos: jest.fn(),
       sairDoEspaco: jest.fn(),
       apagarConta: jest.fn(),
+      apagarPedeApple: jest.fn(),
       terminarSessao: jest.fn(),
     },
   };
@@ -44,6 +45,7 @@ beforeEach(() => {
   mockModo = 'sair';
   api.sairDoEspaco.mockResolvedValue(undefined);
   api.apagarConta.mockResolvedValue(undefined);
+  api.apagarPedeApple.mockResolvedValue(false);
   api.terminarSessao.mockResolvedValue(undefined);
   api.exportarMeusDados.mockResolvedValue({ diario: [], momentos: [{ id: 'm1', fotos: ['e1/u1/a.jpg'] }] });
   api.urlsFotos.mockImplementation(async (c: string[]) => Object.fromEntries(c.map((x) => [x, `https://exemplo.test/${x}`])));
@@ -160,6 +162,32 @@ describe('Apagar a minha conta', () => {
     await waitFor(() => expect(api.terminarSessao).toHaveBeenCalledTimes(1));
     expect(api.apagarConta).toHaveBeenCalledTimes(1);
     expect(api.sairDoEspaco).not.toHaveBeenCalled();
+  });
+
+  it('conta Apple no iPhone: avisa antes que a folha da Apple vai aparecer e que fechá-la não trava', async () => {
+    api.apagarPedeApple.mockResolvedValue(true);
+    await montar(<SairRota />);
+    const aviso = await screen.findByTestId('aviso-apple');
+    expect(aviso).toHaveTextContent(/aparece a folha da Apple/);
+    expect(aviso).toHaveTextContent(/Se a fechares, a conta é apagada na mesma\./);
+  });
+
+  it('as outras contas não veem o aviso da Apple, nem se não der para saber', async () => {
+    await montar(<SairRota />);
+    await waitFor(() => expect(api.apagarPedeApple).toHaveBeenCalledTimes(1));
+    expect(screen.queryByTestId('aviso-apple')).toBeNull();
+    api.apagarPedeApple.mockRejectedValue(new ErroApp('rede'));
+    await montar(<SairRota />);
+    await waitFor(() => expect(api.apagarPedeApple).toHaveBeenCalledTimes(2));
+    expect(screen.queryByTestId('aviso-apple')).toBeNull();
+  });
+
+  it('a sair do espaço não se pergunta nem se mostra o aviso da Apple', async () => {
+    mockModo = 'sair';
+    api.apagarPedeApple.mockResolvedValue(true);
+    await montar(<SairRota />);
+    expect(api.apagarPedeApple).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('aviso-apple')).toBeNull();
   });
 
   it('se terminar a sessão falhar depois de a conta ser apagada, ignora e não mostra erro', async () => {

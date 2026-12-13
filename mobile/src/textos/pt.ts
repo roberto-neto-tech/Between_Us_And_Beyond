@@ -192,6 +192,8 @@ export const pt = {
   apagar_palavra: 'APAGAR',
   sair_a_sair: 'A sair do espaço',
   apagar_a_apagar: 'A apagar a conta',
+  apagar_aviso_apple:
+    'Entraste com a Apple, por isso a seguir aparece a folha da Apple, para desligar a app da tua conta Apple. Se a fechares, a conta é apagada na mesma.',
   sair_ficar: 'Afinal fico',
 
   ap_titulo: 'Aparência',

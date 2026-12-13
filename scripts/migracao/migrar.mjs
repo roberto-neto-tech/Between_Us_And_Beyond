@@ -104,6 +104,10 @@ async function lerTudo(consulta, oQue) {
 }
 
 const ehJpeg = (bytes) => bytes.length > 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+/** O limite do bucket `fotos` (`file_size_limit`): 5 MB. */
+export const MAX_BYTES_FOTO = 5 * 1024 * 1024;
+/** Tamanho em MB com uma casa, arredondado para cima (5 MB e 1 byte aparece como 5,1). */
+const megas = (n) => (Math.ceil((n / (1024 * 1024)) * 10) / 10).toFixed(1).replace(".", ",");
 const CAMPOS_MOMENTO = ["autor_id", "titulo", "dia", "categoria", "local", "texto", "fotos", "extra"];
 
 /**
@@ -141,6 +145,10 @@ export async function migrar({ supabase, backup, emails, aplicar = false, substi
       if (!existsSync(ficheiro)) { problemas.push(`Momento "${linha.legado_id}": falta a imagem ${id}.jpg em ${copia.imagens}.`); continue; }
       const conteudo = readFileSync(ficheiro);
       if (!ehJpeg(conteudo)) { problemas.push(`Momento "${linha.legado_id}": a imagem ${id}.jpg não é um JPEG.`); continue; }
+      if (conteudo.length > MAX_BYTES_FOTO) {
+        problemas.push(`Momento "${linha.legado_id}": a imagem ${id}.jpg tem ${megas(conteudo.length)} MB e o limite é 5 MB. Reduz a foto e corre outra vez.`);
+        continue;
+      }
       bytes.set(id, conteudo);
     }
   }

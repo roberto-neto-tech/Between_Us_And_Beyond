@@ -58,6 +58,7 @@
   "/dev/ecra?nome=sair&estado=erro",
   "/dev/ecra?nome=apagar&estado=inicial",
   "/dev/ecra?nome=apagar&estado=palavra",
+  "/dev/ecra?nome=apagar&estado=apple",
   "/dev/ecra?nome=aparencia&estado=prontos",
   "/dev/ecra?nome=aparencia&estado=cinco",
   "/dev/ecra?nome=aparencia&estado=apagar",

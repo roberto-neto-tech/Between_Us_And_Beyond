@@ -46,4 +46,6 @@ export interface Api {
   exportarMeusDados(): Promise<unknown>;
   sairDoEspaco(): Promise<void>;
   apagarConta(): Promise<void>;
+  /** Se apagar a conta vai abrir a folha da Apple (conta Apple, no iPhone), para o ecrã avisar antes. */
+  apagarPedeApple(): Promise<boolean>;
 }
