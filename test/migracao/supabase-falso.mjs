@@ -40,14 +40,14 @@ export function criarFalso({
         if (intervalo) linhas = linhas.slice(intervalo[0], intervalo[1] + 1);
         return Promise.resolve({ data: unico ? linhas[0] ?? null : linhas, error: null }).then(ok, ko);
       },
-      upsert(linhas, { onConflict }) {
-        chamadas.upsert.push({ tabela: nome, linhas: structuredClone(linhas), onConflict });
+      upsert(linhas, { onConflict, ignoreDuplicates = false }) {
+        chamadas.upsert.push({ tabela: nome, linhas: structuredClone(linhas), onConflict, ignoreDuplicates });
         const erro = falhas.upsert?.(nome, linhas);
         if (erro) return Promise.resolve({ data: null, error: { message: erro } });
         const chaves = onConflict.split(",");
         for (const l of linhas) {
           const antiga = tabelas[nome].find((r) => chaves.every((c) => r[c] === l[c]));
-          if (antiga) Object.assign(antiga, structuredClone(l));
+          if (antiga) { if (!ignoreDuplicates) Object.assign(antiga, structuredClone(l)); }
           else tabelas[nome].push({ apagado: false, ...structuredClone(l) });
         }
         return Promise.resolve({ data: null, error: null });

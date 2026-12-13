@@ -17,7 +17,8 @@ Opções:
   --roberto <email>   Email com que o Roberto entrou na app nova
   --marina <email>    Email com que a Marina entrou na app nova
   --aplicar           Grava. Sem isto é só um ensaio: mostra o resumo e não escreve nada
-  --substituir        Com --aplicar: repõe também o que foi mudado ou apagado na app nova
+  --substituir        Com --aplicar: repõe também o que foi mudado ou apagado na app nova e cria
+                      os momentos em falta lá (apagados na app nova, ou que falharam antes)
   --help              Mostra esta ajuda
 
 Ambiente (do projeto Supabase da app nova; nunca os guardes no repositório):
@@ -25,7 +26,9 @@ Ambiente (do projeto Supabase da app nova; nunca os guardes no repositório):
   SUPABASE_SERVICE_ROLE_KEY    a chave "service_role" (Project Settings → API)
 
 Antes: os dois já entraram na app nova e estão no mesmo espaço.
-Pode correr várias vezes: o que já entrou não se duplica.
+Pode correr várias vezes: o que já entrou não se duplica, e o que foi mudado ou apagado na app
+nova fica como está (só --substituir o repõe; num momento, isso tira as fotos juntas na app nova).
+As fotos vão como estão na cópia, mesmo as que têm mais de 1600 px de largura.
 Migra o diário (com as metades já reveladas) e os momentos com as suas fotos.
 Cartas, notas, caminhos, álbuns, músicas, mochila, objetivos e perguntas ficam na cópia de segurança.
 Mais em scripts/README.md.`;
@@ -43,7 +46,8 @@ async function carregarSupabase() {
     const caminho = createRequire(join(raiz, "mobile", "package.json")).resolve("@supabase/supabase-js");
     return await import(pathToFileURL(caminho).href);
   } catch {}
-  sair('Falta o pacote "@supabase/supabase-js". Corre "npm install" na raiz do projeto (ou em mobile/) e tenta outra vez.');
+  sair('Não encontrei o pacote "@supabase/supabase-js" (nem na raiz, nem em mobile/node_modules). '
+    + 'Corre "cd mobile && npm install" e tenta outra vez.');
 }
 
 let args;

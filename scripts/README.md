@@ -32,7 +32,8 @@ tocada: o programa só lê a pasta da cópia de segurança.
    entrou com o código).
 2. Cópia de segurança atualizada: `/backup` numa sessão do Claude Code no claude.ai. A última
    corrida faz-se depois de um dia sem escrever na app antiga.
-3. `npm install` na raiz (ou em `mobile/`), para haver o pacote `@supabase/supabase-js`.
+3. `cd mobile && npm install`, para haver o pacote `@supabase/supabase-js` (o programa usa o de
+   `mobile/node_modules`; a raiz não ganha dependências).
 4. Variáveis de ambiente do projeto Supabase da app nova (Project Settings → API). A chave
    `service_role` dá acesso a tudo: só no terminal, nunca num ficheiro do repositório.
 
@@ -48,7 +49,7 @@ node scripts/migrar-para-supabase.mjs --backup backup --roberto <email> --marina
 ```
 
 Mostra o resumo (ex.: `91 dias → 178 metades; 4 momentos; 14 imagens`), o que está por entrar, o
-que já lá está igual e o que está diferente na app nova. Se houver problemas na cópia (imagem em
+que já lá está igual, o que está diferente na app nova e os momentos em falta lá. Se houver problemas na cópia (imagem em
 falta, texto acima do limite…), diz quais e para aí.
 
 ### Gravar
@@ -62,11 +63,23 @@ node scripts/migrar-para-supabase.mjs --backup backup --roberto <email> --marina
 - Momentos: primeiro sobem as fotos (`fotos/{espaco}/{autor}/{id}.jpg`), só depois se grava o
   momento. País, companhia e mapa ficam guardados em `extra`. Momento sem autor conhecido fica do
   Roberto.
-- **Pode correr várias vezes sem duplicar.** O que já lá está igual não é tocado. Se algo falhar a
-  meio, diz o quê; basta correr outra vez com os mesmos argumentos.
-- O que foi **mudado ou apagado na app nova** fica como está e aparece numa lista. Só com
-  `--aplicar --substituir` é que volta a ficar como na cópia de segurança (num momento, isso inclui
-  a lista de fotos).
+- As fotos vão **como estão na cópia**, sem redimensionar — também as que têm mais de 1600 px de
+  largura (a app nova limita a 1600 px só as fotos que ela própria envia). Aceite para a v1.
+- **Pode correr várias vezes sem duplicar.** O que já lá está igual não é tocado, e o que é novo
+  entra com "se já existir, não mexe".
+- **Diário mudado ou apagado na app nova:** fica como está e aparece numa lista (dia e nome, nunca
+  o texto). Só com `--aplicar --substituir` volta a ficar como na cópia de segurança.
+- **Momento mudado na app nova:** fica como está e aparece na lista. Com `--aplicar --substituir`
+  volta inteiro ao que está na cópia, incluindo a lista de fotos: as fotos juntas na app nova
+  deixam de aparecer no momento (a lista diz quantas: `+N fotos na app nova`) e os ficheiros delas
+  ficam no armazenamento sem estarem ligados a nada.
+- **Momento em falta na app nova:** na app nova, apagar um momento apaga-o de vez. Na primeira
+  corrida (quando o espaço ainda não tem nenhum momento migrado) entram todos. A partir daí, um
+  momento da cópia que não esteja na app nova conta como "em falta" — foi apagado lá, ou falhou
+  numa corrida anterior — e **não** é criado outra vez; aparece numa lista (só o id). Para o criar,
+  `--aplicar --substituir` (que também repõe tudo o resto que estiver diferente).
+- Se algo falhar a meio, diz o quê. Diário: basta correr outra vez com os mesmos argumentos.
+  Momento que falhou: se outros momentos já entraram, passa a "em falta" e precisa de `--substituir`.
 
 ### O que não é migrado nesta versão
 
@@ -84,7 +97,7 @@ acessível no claude.ai. As imagens que só pertencem a essas secções também 
 3. No Supabase (SQL Editor), os números batem com o resumo:
 
    ```sql
-   select count(*) from diario where sempre_visivel;            -- metades
+   select count(*) from diario where sempre_visivel and not apagado;   -- metades
    select count(*), sum(cardinality(fotos)) from momentos where legado_id is not null;
    ```
 

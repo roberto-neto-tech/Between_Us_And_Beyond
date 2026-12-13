@@ -113,7 +113,7 @@ test("correr duas vezes não duplica nem volta a escrever", async () => {
   assert.equal(falso.chamadas.upload.length, uploads);
   assert.deepEqual(r.gravado, { metades: 0, momentos: 0, imagens: 0 });
   assert.deepEqual(r.diario, { novos: 0, iguais: 3, diferentes: 0 });
-  assert.deepEqual(r.momentos, { novos: 0, iguais: 1, diferentes: 0 });
+  assert.deepEqual(r.momentos, { novos: 0, iguais: 1, diferentes: 0, emFalta: 0 });
 });
 
 test("o que foi mudado na app nova não é substituído (só com substituir)", async () => {
@@ -126,7 +126,7 @@ test("o que foi mudado na app nova não é substituído (só com substituir)", a
   const linhas = [];
   const r = await correr(falso, { aplicar: true, log: (s) => linhas.push(s) });
   assert.deepEqual(r.diario, { novos: 0, iguais: 1, diferentes: 2 });
-  assert.deepEqual(r.momentos, { novos: 0, iguais: 0, diferentes: 1 });
+  assert.deepEqual(r.momentos, { novos: 0, iguais: 0, diferentes: 1, emFalta: 0 });
   assert.equal(falso.tabelas.diario.find((l) => l.autor_id === MARINA).texto, "Editado na app nova.");
   assert.equal(falso.tabelas.momentos[0].titulo, "Título novo");
   assert.ok(linhas.some((l) => l.includes("--substituir")));
@@ -193,4 +193,93 @@ test("texto do diário acima do limite: para antes de escrever", async (t) => {
   const falso = criarFalso();
   await assert.rejects(migrar({ supabase: falso, backup: pasta, emails, aplicar: true, log: calado }), /2026-08-20.*2000/s);
   assert.equal(falso.chamadas.upsert.length, 0);
+});
+
+function copiaComDoisMomentos(t) {
+  const pasta = copiaDoExemplo(t);
+  writeFileSync(join(pasta, "db", "momentos", "m2.json"), JSON.stringify({ titulo: "Segundo", data: "2026-07-05", autor: "roberto", fotos: ["a".repeat(32)] }));
+  return pasta;
+}
+
+test("momento apagado na app nova não volta sozinho; só com substituir", async (t) => {
+  const pasta = copiaComDoisMomentos(t);
+  const falso = criarFalso();
+  const args = { supabase: falso, backup: pasta, emails, log: calado };
+  await migrar({ ...args, aplicar: true });
+  assert.equal(falso.tabelas.momentos.length, 2);
+
+  falso.tabelas.momentos.splice(falso.tabelas.momentos.findIndex((m) => m.legado_id === "m1"), 1);
+  const [upserts, uploads] = [falso.chamadas.upsert.length, falso.chamadas.upload.length];
+  const linhas = [];
+  const r = await migrar({ ...args, aplicar: true, log: (s) => linhas.push(s) });
+  assert.deepEqual(r.momentos, { novos: 0, iguais: 1, diferentes: 0, emFalta: 1 });
+  assert.deepEqual(r.gravado, { metades: 0, momentos: 0, imagens: 0 });
+  assert.equal(falso.chamadas.upsert.length, upserts);
+  assert.equal(falso.chamadas.upload.length, uploads);
+  assert.equal(falso.tabelas.momentos.length, 1);
+  assert.ok(linhas.some((l) => l.includes("em falta") && l.includes("--substituir")));
+  assert.ok(linhas.some((l) => l.includes('momento "m1"')));
+
+  const r2 = await migrar({ ...args, aplicar: true, substituir: true });
+  assert.deepEqual(r2.erros, []);
+  assert.deepEqual(falso.tabelas.momentos.map((m) => m.legado_id).sort(), ["m1", "m2"]);
+});
+
+test("o que é novo entra sem escrever por cima (ignoreDuplicates); só o substituir faz merge", async () => {
+  const falso = criarFalso();
+  await correr(falso, { aplicar: true });
+  assert.ok(falso.chamadas.upsert.length >= 2);
+  assert.ok(falso.chamadas.upsert.every((c) => c.ignoreDuplicates === true));
+
+  falso.tabelas.diario[0].texto = "Mudado.";
+  falso.tabelas.momentos[0].titulo = "Mudado";
+  falso.chamadas.upsert.length = 0;
+  await correr(falso, { aplicar: true, substituir: true });
+  assert.equal(falso.chamadas.upsert.length, 2);
+  assert.ok(falso.chamadas.upsert.every((c) => c.ignoreDuplicates === false));
+});
+
+test("linha que apareceu entre a leitura e a escrita não é pisada", async () => {
+  const falso = criarFalso();
+  const selectOriginal = falso.from;
+  // depois de a migração ler o diário, alguém escreve esse dia na app nova
+  let lido = false;
+  falso.from = (nome) => {
+    const q = selectOriginal(nome);
+    // os momentos leem-se depois do diário: nesta altura o diário já foi lido (vazio)
+    if (nome === "momentos" && !lido) { lido = true; falso.tabelas.diario.push(
+      { espaco_id: ESPACO, autor_id: ROBERTO, dia: "2026-08-16", texto: "Escrito agora.", apagado: false, sempre_visivel: false }); }
+    return q;
+  };
+  await correr(falso, { aplicar: true });
+  assert.equal(falso.tabelas.diario.find((l) => l.dia === "2026-08-16").texto, "Escrito agora.");
+  assert.equal(falso.tabelas.diario.length, 3);
+});
+
+test("fotos juntas na app nova aparecem na linha do que está diferente", async () => {
+  const falso = criarFalso();
+  await correr(falso, { aplicar: true });
+  falso.tabelas.momentos[0].fotos.push(`${ESPACO}/${MARINA}/nova.jpg`);
+  const linhas = [];
+  await correr(falso, { log: (s) => linhas.push(s) });
+  assert.ok(linhas.some((l) => l.includes('momento "m1"') && l.includes("+1 foto na app nova")), linhas.join("\n"));
+});
+
+test("valores que não são texto são problemas, não desaparecem em silêncio", async (t) => {
+  const pasta = copiaDoExemplo(t);
+  writeFileSync(join(pasta, "db", "momentos", "m1.json"), JSON.stringify({
+    titulo: "Com tipos errados", data: "2026-07-04", autor: "marina", mapa: { url: "x" }, pais: 351,
+    fotos: ["a".repeat(32), 7],
+  }));
+  writeFileSync(join(pasta, "db", "diario", "2026-08-16.json"), JSON.stringify({ date: "2026-08-16", roberto: ["a"], marina: "" }));
+  const falso = criarFalso();
+  const r = await migrar({ supabase: falso, backup: pasta, emails, log: calado });
+  const tudo = r.problemas.join("\n");
+  assert.match(tudo, /"mapa" devia ser texto/);
+  assert.match(tudo, /"pais" devia ser texto e é number/);
+  assert.match(tudo, /"fotos" tem uma entrada/);
+  assert.match(tudo, /Diário 2026-08-16: "roberto" devia ser texto e é lista/);
+  await assert.rejects(migrar({ supabase: falso, backup: pasta, emails, aplicar: true, log: calado }), /Nada foi escrito/);
+  assert.equal(falso.chamadas.upsert.length, 0);
+  assert.equal(falso.chamadas.upload.length, 0);
 });

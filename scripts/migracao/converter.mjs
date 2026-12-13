@@ -68,6 +68,34 @@ export function converterMomentos(docs, ids, espacoId) {
   });
 }
 
+const tipo = (v) => (Array.isArray(v) ? "lista" : typeof v);
+const temValor = (v) => v !== undefined && v !== null;
+
+/**
+ * Valores que não são texto onde se espera texto (o conversor ignorá-los-ia sem avisar).
+ * Só diz o campo e o tipo, nunca o valor.
+ * @param {(Record<string, any> & {id: string})[]} diario
+ * @param {(Record<string, any> & {id: string})[]} momentos
+ * @returns {string[]}
+ */
+export function problemasDocumentos(diario, momentos) {
+  const problemas = [];
+  for (const d of diario)
+    for (const campo of ["date", ...PESSOAS])
+      if (temValor(d[campo]) && typeof d[campo] !== "string")
+        problemas.push(`Diário ${d.id}: "${campo}" devia ser texto e é ${tipo(d[campo])}.`);
+  for (const m of momentos) {
+    for (const campo of ["titulo", "categoria", "data", "local", "texto", "autor", ...EXTRAS])
+      if (temValor(m[campo]) && typeof m[campo] !== "string")
+        problemas.push(`Momento "${m.id}": "${campo}" devia ser texto e é ${tipo(m[campo])}.`);
+    if (temValor(m.fotos) && !Array.isArray(m.fotos))
+      problemas.push(`Momento "${m.id}": "fotos" devia ser uma lista e é ${tipo(m.fotos)}.`);
+    else if ((m.fotos ?? []).some((f) => typeof f !== "string" || !f))
+      problemas.push(`Momento "${m.id}": "fotos" tem uma entrada que não é o id de uma imagem.`);
+  }
+  return problemas;
+}
+
 const DIA = /^\d{4}-\d{2}-\d{2}$/;
 const diaValido = (d) => typeof d === "string" && DIA.test(d) && !Number.isNaN(Date.parse(d + "T00:00:00Z"))
   && new Date(d + "T00:00:00Z").toISOString().slice(0, 10) === d;

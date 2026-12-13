@@ -4,7 +4,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { converterDiario, converterMomentos, problemasDiario, problemasMomentos } from "./converter.mjs";
+import { converterDiario, converterMomentos, problemasDiario, problemasMomentos, problemasDocumentos } from "./converter.mjs";
 
 export const MIGRADAS = ["diario", "momentos"];
 const BUCKET = "fotos";
@@ -110,6 +110,9 @@ const CAMPOS_MOMENTO = ["autor_id", "titulo", "dia", "categoria", "local", "text
  * Migra o diário e os momentos de `backup` para o espaço do Roberto e da Marina.
  * Sem `aplicar` é um ensaio: lê e compara, não escreve. Pode correr as vezes que for preciso:
  * o que já lá está igual não é tocado; o que foi mudado na app nova só é reposto com `substituir`.
+ * Momentos: na app nova apagar é a sério (a linha desaparece). Por isso, quando o espaço já tem
+ * momentos migrados, um momento antigo que lá não esteja conta como "em falta" (apagado na app
+ * nova, ou falhou numa corrida anterior) e só volta a ser criado com `substituir`.
  *
  * @param {object} o
  * @param {object} o.supabase   cliente com a chave de serviço (ou o falso dos testes)
@@ -127,7 +130,7 @@ export async function migrar({ supabase, backup, emails, aplicar = false, substi
   // 1. Converter e verificar tudo antes de escrever o que quer que seja.
   const linhasDiario = converterDiario(copia.diario.map((d) => ({ ...d, date: d.date ?? d.id })), ids, espacoId);
   const itens = converterMomentos(copia.momentos, ids, espacoId);
-  const problemas = [...problemasDiario(linhasDiario), ...problemasMomentos(itens)];
+  const problemas = [...problemasDocumentos(copia.diario, copia.momentos), ...problemasDiario(linhasDiario), ...problemasMomentos(itens)];
   for (const d of copia.diario)
     if (d.date !== undefined && d.date !== d.id) problemas.push(`Diário: o ficheiro ${d.id}.json tem lá dentro outra data (${d.date}).`);
 
@@ -170,24 +173,35 @@ export async function migrar({ supabase, backup, emails, aplicar = false, substi
     else diario.diferentes.push(l);
   }
   const porLegado = new Map(haMomentos.map((m) => [m.legado_id, m]));
-  const momentos = { novos: [], iguais: [], diferentes: [] };
+  const momentos = { novos: [], iguais: [], diferentes: [], emFalta: [] };
+  const jaHouveMigracao = haMomentos.length > 0;
   for (const item of itens) {
     const ha = porLegado.get(item.linha.legado_id);
-    if (!ha) momentos.novos.push(item);
+    if (!ha) (jaHouveMigracao ? momentos.emFalta : momentos.novos).push(item);
     else if (CAMPOS_MOMENTO.every((c) => isDeepStrictEqual(ha[c], item.linha[c]))) momentos.iguais.push(item);
     else momentos.diferentes.push(item);
   }
 
-  const conta = (g) => ({ novos: g.novos.length, iguais: g.iguais.length, diferentes: g.diferentes.length });
+  const conta = (g) => Object.fromEntries(Object.entries(g).map(([k, v]) => [k, v.length]));
   log(`Diário: ${diario.novos.length} por entrar, ${diario.iguais.length} já lá estão iguais, ${diario.diferentes.length} diferentes na app nova.`);
-  log(`Momentos: ${momentos.novos.length} por entrar, ${momentos.iguais.length} já lá estão iguais, ${momentos.diferentes.length} diferentes na app nova.`);
+  log(`Momentos: ${momentos.novos.length} por entrar, ${momentos.iguais.length} já lá estão iguais, ${momentos.diferentes.length} diferentes na app nova, ${momentos.emFalta.length} em falta na app nova.`);
   const nomeDe = (autorId) => (autorId === ids.marina ? "Marina" : "Roberto");
   if (diario.diferentes.length || momentos.diferentes.length) {
     log(substituir
       ? "Com --substituir, o que está diferente na app nova volta a ficar como na cópia de segurança:"
       : "O que foi mudado (ou apagado) na app nova fica como está. Para repor o da cópia de segurança, junta --substituir:");
     for (const l of diario.diferentes) log(`  · diário de ${l.dia} (${nomeDe(l.autor_id)})`);
-    for (const { linha } of momentos.diferentes) log(`  · momento "${linha.legado_id}"`);
+    for (const { linha } of momentos.diferentes) {
+      const fotosNovas = porLegado.get(linha.legado_id).fotos?.filter((f) => !linha.fotos.includes(f)).length ?? 0;
+      log(`  · momento "${linha.legado_id}"` + (fotosNovas
+        ? ` (+${plural(fotosNovas, "foto", "fotos")} na app nova: com --substituir ${fotosNovas === 1 ? "deixa" : "deixam"} de aparecer no momento)` : ""));
+    }
+  }
+  if (momentos.emFalta.length) {
+    log(substituir
+      ? "Com --substituir, os momentos em falta na app nova (apagados lá, ou que falharam antes) voltam a ser criados:"
+      : "Momentos em falta na app nova (apagados lá, ou que falharam numa corrida anterior). Ficam de fora; para os criar outra vez, junta --substituir:");
+    for (const { linha } of momentos.emFalta) log(`  · momento "${linha.legado_id}"`);
   }
 
   const resultado = {
@@ -209,11 +223,13 @@ export async function migrar({ supabase, backup, emails, aplicar = false, substi
   }
 
   // 3. Diário, em lotes. Um lote que falhe não impede os outros.
-  const gravarDiario = async (linhas, extra) => {
+  // O que é novo entra com "se já existir, não mexe" (alguém pode ter escrito entretanto);
+  // só o caminho do --substituir escreve por cima.
+  const gravarDiario = async (linhas, extra, ignoreDuplicates) => {
     for (let i = 0; i < linhas.length; i += LOTE) {
       const lote = linhas.slice(i, i + LOTE);
       const { error } = await supabase.from("diario")
-        .upsert(lote.map((l) => ({ ...l, ...extra })), { onConflict: "espaco_id,autor_id,dia" });
+        .upsert(lote.map((l) => ({ ...l, ...extra })), { onConflict: "espaco_id,autor_id,dia", ignoreDuplicates });
       if (error) {
         resultado.erros.push(`Diário, dias ${lote[0].dia} a ${lote.at(-1).dia} (${lote.length} metades): ${error.message}`);
         continue;
@@ -222,14 +238,16 @@ export async function migrar({ supabase, backup, emails, aplicar = false, substi
       log(`Diário: ${resultado.gravado.metades} metades gravadas…`);
     }
   };
-  await gravarDiario(diario.novos, {});
-  if (substituir) await gravarDiario(diario.diferentes, { apagado: false, atualizado_em: new Date().toISOString() });
+  await gravarDiario(diario.novos, {}, true);
+  if (substituir) await gravarDiario(diario.diferentes, { apagado: false, atualizado_em: new Date().toISOString() }, false);
 
   // 4. Momentos, um a um: primeiro as fotos, só depois a linha (nunca um momento sem as suas fotos).
-  const porGravar = [...momentos.novos, ...(substituir ? momentos.diferentes : [])];
+  const soSeNaoExistir = new Set(momentos.novos);
+  const porGravar = [...momentos.novos, ...(substituir ? [...momentos.emFalta, ...momentos.diferentes] : [])];
   const enviadas = new Set();
   let n = 0;
-  for (const { linha, imagens } of porGravar) {
+  for (const item of porGravar) {
+    const { linha, imagens } = item;
     n++;
     try {
       for (const [i, id] of imagens.entries()) {
@@ -241,7 +259,7 @@ export async function migrar({ supabase, backup, emails, aplicar = false, substi
         enviadas.add(caminho);
         resultado.gravado.imagens++;
       }
-      const { error } = await supabase.from("momentos").upsert([linha], { onConflict: "espaco_id,legado_id" });
+      const { error } = await supabase.from("momentos").upsert([linha], { onConflict: "espaco_id,legado_id", ignoreDuplicates: soSeNaoExistir.has(item) });
       if (error) throw falhou("as fotos foram enviadas mas o momento não ficou gravado", error);
       resultado.gravado.momentos++;
       log(`Momento ${n}/${porGravar.length} ("${linha.legado_id}"): ${plural(imagens.length, "foto", "fotos")}, gravado.`);
@@ -257,7 +275,8 @@ export async function migrar({ supabase, backup, emails, aplicar = false, substi
   if (resultado.erros.length) {
     log(`${plural(resultado.erros.length, "coisa falhou", "coisas falharam")}:`);
     for (const e of resultado.erros) log(`  · ${e}`);
-    log("Corre outra vez com os mesmos argumentos: o que já entrou não se duplica.");
+    log("Corre outra vez com os mesmos argumentos: o que já entrou não se duplica. "
+      + "Um momento que falhou aparece depois como \"em falta\": para o criar, junta --substituir.");
   }
   return resultado;
 }

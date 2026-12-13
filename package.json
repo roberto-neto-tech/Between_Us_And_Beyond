@@ -15,7 +15,6 @@
     "test:migracao": "node --test test/migracao/*.test.mjs"
   },
   "devDependencies": {
-    "playwright": "^1.48.0",
-    "@supabase/supabase-js": "^2.120.0"
+    "playwright": "^1.48.0"
   }
 }
