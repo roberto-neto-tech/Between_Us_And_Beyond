@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { FunctionsHttpError } from '@supabase/supabase-js';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import * as Crypto from 'expo-crypto';
@@ -32,8 +33,29 @@ const VALIDADE_URL_S = 3600;
 
 const cacheUrls = criarCacheUrls();
 
-// Último token de avisos registado neste aparelho (para o apagar ao terminar a sessão).
+// Último token de avisos registado neste aparelho (para o apagar ao terminar a sessão). Fica também
+// guardado no aparelho: sem isso, depois de fechar e abrir a app já não se sabia que token apagar.
 let ultimoToken: string | null = null;
+const CHAVE_TOKEN_AVISOS = 'avisos.token';
+
+async function lembrarToken(token: string | null): Promise<void> {
+  ultimoToken = token;
+  try {
+    if (token) await AsyncStorage.setItem(CHAVE_TOKEN_AVISOS, token);
+    else await AsyncStorage.removeItem(CHAVE_TOKEN_AVISOS);
+  } catch {
+    // sem armazenamento fica só em memória
+  }
+}
+
+async function tokenLembrado(): Promise<string | null> {
+  if (ultimoToken) return ultimoToken;
+  try {
+    return await AsyncStorage.getItem(CHAVE_TOKEN_AVISOS);
+  } catch {
+    return null;
+  }
+}
 
 /** Converte o erro do PostgREST/Auth/Storage (código em `message`) num `ErroApp`. */
 function falhar(error: unknown): never {
@@ -63,15 +85,15 @@ async function espacoAtivoId(): Promise<string> {
   return d.espaco_id as string;
 }
 
-async function chamarFuncao(nome: string): Promise<void> {
-  const { error } = await supabase.functions.invoke(nome, { method: 'POST' });
+async function chamarFuncao(nome: string, corpo?: Record<string, unknown>): Promise<void> {
+  const { error } = await supabase.functions.invoke(nome, corpo ? { method: 'POST', body: corpo } : { method: 'POST' });
   if (!error) return;
   // Erros HTTP das funções trazem `{erro: codigo}` no corpo.
   const resp = (error as FunctionsHttpError).context;
   if (resp && typeof resp.json === 'function') {
     try {
-      const corpo = (await resp.json()) as { erro?: string };
-      if (corpo?.erro) throw new ErroApp(corpo.erro);
+      const resposta = (await resp.json()) as { erro?: string };
+      if (resposta?.erro) throw new ErroApp(resposta.erro);
     } catch (e) {
       if (e instanceof ErroApp) throw e;
     }
@@ -94,6 +116,26 @@ async function entrarComOAuth(provider: 'google' | 'apple'): Promise<void> {
   if (typeof code !== 'string') throw new ErroApp('oauth_falhou');
   const r = await supabase.auth.exchangeCodeForSession(code);
   if (r.error) falhar(r.error);
+}
+
+/**
+ * Para apagar a conta de quem entrou com a Apple: pede à Apple um código de autorização novo (a folha
+ * "Sign in with Apple" aparece outra vez), que o servidor usa para revogar a ligação da app à conta
+ * Apple. Só no iPhone. Melhor esforço: se a pessoa fechar a folha ou algo falhar, devolve null e a
+ * conta é apagada na mesma.
+ */
+async function codigoAppleParaRevogar(): Promise<string | null> {
+  if (Platform.OS !== 'ios') return null;
+  try {
+    const { data } = await supabase.auth.getSession();
+    const meta = data.session?.user.app_metadata as { provider?: unknown; providers?: unknown } | undefined;
+    const fornecedores = [meta?.provider, ...(Array.isArray(meta?.providers) ? meta.providers : [])];
+    if (!fornecedores.includes('apple')) return null;
+    const credencial = await AppleAuthentication.signInAsync();
+    return credencial.authorizationCode ?? null;
+  } catch {
+    return null;
+  }
 }
 
 /** Prepara a foto (até `max` px, JPEG 0,8) antes de enviar. Sem a largura, lê-a da própria imagem. */
@@ -166,14 +208,17 @@ export const apiSupabase: Api = {
   },
   entrarComGoogle: () => entrarComOAuth('google'),
   async terminarSessao() {
-    // Melhor esforço: o token é chave primária, por isso tem de sair antes de outra conta o registar.
-    if (ultimoToken) {
+    // Melhor esforço: este aparelho deixa de receber os avisos desta conta. Se falhar (sem rede), o
+    // token fica lembrado para a próxima tentativa, e passa para a conta seguinte que aqui entrar
+    // (`registar_dispositivo`).
+    const token = await tokenLembrado();
+    if (token) {
       try {
-        await supabase.from('dispositivos').delete().eq('token', ultimoToken);
+        const { error: e } = await supabase.from('dispositivos').delete().eq('token', token);
+        if (!e) await lembrarToken(null);
       } catch {
         // não bloqueia a saída
       }
-      ultimoToken = null;
     }
     const { error } = await supabase.auth.signOut();
     if (error) falhar(error);
@@ -230,7 +275,10 @@ export const apiSupabase: Api = {
     return espacoDe(ok(await supabase.rpc('criar_espaco')) as LinhaEspaco);
   },
   async entrarEspaco(codigo) {
-    return espacoDe(ok(await supabase.rpc('entrar_espaco', { p_codigo: codigo })) as LinhaEspaco);
+    // Devolve `{espaco}` ou `{erro}` (sem levantar, para o servidor poder contar as tentativas falhadas).
+    const r = ok(await supabase.rpc('entrar_com_codigo', { p_codigo: codigo })) as { espaco?: LinhaEspaco; erro?: string } | null;
+    if (!r?.espaco) throw new ErroApp(r?.erro || 'desconhecido');
+    return espacoDe(r.espaco);
   },
   async definirInicioRelacao(dia) {
     const id = await espacoAtivoId();
@@ -326,12 +374,10 @@ export const apiSupabase: Api = {
 
   // --- conta ---
   async registarDispositivo(token, plataforma) {
-    const uid = await userId();
-    const { error } = await supabase
-      .from('dispositivos')
-      .upsert({ token, user_id: uid, plataforma, atualizado_em: new Date().toISOString() }, { onConflict: 'token' });
+    // Pela função (e não por upsert): se o token era de outra conta neste aparelho, passa para esta.
+    const { error } = await supabase.rpc('registar_dispositivo', { p_token: token, p_plataforma: plataforma });
     if (error) falhar(error);
-    ultimoToken = token;
+    await lembrarToken(token);
   },
   async exportarMeusDados() {
     return ok(await supabase.rpc('exportar_meus_dados'));
@@ -340,7 +386,9 @@ export const apiSupabase: Api = {
     await chamarFuncao('sair-do-espaco');
   },
   async apagarConta() {
-    await chamarFuncao('apagar-conta');
+    const codigoApple = await codigoAppleParaRevogar();
+    await chamarFuncao('apagar-conta', codigoApple ? { apple_codigo: codigoApple } : undefined);
+    await lembrarToken(null); // os aparelhos da conta foram apagados com ela
     await supabase.auth.signOut({ scope: 'local' }).catch(() => undefined);
     cacheUrls.limpar();
   },

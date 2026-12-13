@@ -8,7 +8,7 @@ declare r uuid := tests.utilizador('r30@t', 'R'); m uuid := tests.utilizador('m3
   x uuid := tests.utilizador('x30@t', 'X'); e espacos; ex espacos; mid uuid;
 begin
   perform tests.como(r); e := criar_espaco();
-  perform tests.como(m); perform entrar_espaco(e.codigo);
+  perform tests.como(m); perform tests.entrar(e.codigo);
   perform tests.como(x); ex := criar_espaco();
   perform tests.como(r);
   insert into momentos (espaco_id, autor_id, titulo, dia, fotos)

@@ -132,7 +132,7 @@ describe('pedirPermissaoERegistar', () => {
   it('no Android cria o canal antes de pedir', async () => {
     Platform.OS = 'android';
     await expect(pedirPermissaoERegistar()).resolves.toBe('ok');
-    expect(mockN.setNotificationChannelAsync).toHaveBeenCalledWith('default', expect.objectContaining({ importance: 3 }));
+    expect(mockN.setNotificationChannelAsync).toHaveBeenCalledWith('default', expect.objectContaining({ name: 'Avisos', importance: 3 }));
     expect(mockN.setNotificationChannelAsync.mock.invocationCallOrder[0]).toBeLessThan(mockN.requestPermissionsAsync.mock.invocationCallOrder[0]);
     expect(mockRegistar).toHaveBeenCalledWith('ExponentPushToken[abc]', 'android');
   });

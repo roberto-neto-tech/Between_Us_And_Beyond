@@ -1,8 +1,8 @@
 import { assertEquals, assertRejects } from "jsr:@std/assert@1";
-import { limparFotosOrfas, limparTudo, type ClienteLimpeza } from "./limpeza.ts";
+import { limparFotosOrfas, limparFotosOrfasComErro, limparTudo, type ClienteLimpeza } from "./limpeza.ts";
 
 /** Cliente falso: `orfas` é o que ainda está no bucket; remover tira de lá (a não ser que `preso`). */
-function falso(orfas: string[], o: { erroRpc?: unknown; erroRemover?: unknown; preso?: boolean } = {}) {
+function falso(orfas: string[], o: { erroRpc?: unknown; erroRemover?: unknown; preso?: boolean; recusados?: string[] } = {}) {
   const lotes: string[][] = [];
   let pedidos = 0;
   const sb: ClienteLimpeza = {
@@ -17,6 +17,8 @@ function falso(orfas: string[], o: { erroRpc?: unknown; erroRemover?: unknown; p
           if (balde !== "fotos") throw new Error(balde);
           lotes.push(caminhos);
           if (o.erroRemover) return Promise.resolve({ error: o.erroRemover });
+          // o Storage recusa o lote inteiro se lá estiver um ficheiro recusado
+          if (o.recusados && caminhos.some((c) => o.recusados!.includes(c))) return Promise.resolve({ error: new Error("recusado") });
           if (!o.preso) orfas = orfas.filter((n) => !caminhos.includes(n));
           return Promise.resolve({ error: null });
         },
@@ -54,6 +56,22 @@ Deno.test("limpar: se os ficheiros não saírem da lista, pára ao fim de 20 vol
   assertEquals(f.pedidos(), 20);
 });
 
+Deno.test("limpar: um ficheiro que o Storage recusa sempre não segura os outros", async () => {
+  const todos = nomes(250);
+  const f = falso(todos, { recusados: [todos[3]] });
+  const r = await limparFotosOrfasComErro(f.sb);
+  assertEquals(r.apagadas, 249);
+  assertEquals((r.erro as Error).message, "recusado");
+  // o recusado foi tentado no lote e sozinho, e não volta a ser pedido nas voltas seguintes
+  assertEquals(f.lotes.filter((l) => l.includes(todos[3])).length, 2);
+  assertEquals(f.pedidos(), 2);
+  await assertRejects(() => limparFotosOrfas(falso(nomes(5), { recusados: [nomes(5)[0]] }).sb), Error, "recusado");
+});
+
+Deno.test("limpar: erro ao listar a meio devolve o que já apagou e o erro, sem lançar", async () => {
+  assertEquals(await limparFotosOrfasComErro(falso(nomes(3), { erroRpc: "bd" }).sb), { apagadas: 0, erro: "bd" });
+});
+
 /** Cliente falso para a limpeza completa: regista a ordem das chamadas. */
 function falsoTudo(orfas: string[], o: { erroRemover?: unknown; erroBd?: unknown; resposta?: unknown } = {}) {
   const ordem: string[] = [];
@@ -80,17 +98,19 @@ function falsoTudo(orfas: string[], o: { erroRemover?: unknown; erroBd?: unknown
 
 Deno.test("limpar tudo: primeiro as fotos, só depois a base de dados", async () => {
   const f = falsoTudo(["e/u/a.jpg"]);
-  assertEquals(await limparTudo(f.sb), { apagadas: 1, espacos: 2, avisos: 5 });
+  assertEquals(await limparTudo(f.sb), { apagadas: 1, espacos: 2, avisos: 5, erroFotos: null });
   assertEquals(f.ordem, ["fotos_orfas", "remove", "fotos_orfas", "limpeza_diaria"]);
 });
 
-Deno.test("limpar tudo: se as fotos falham, a base de dados não é limpa nessa corrida", async () => {
-  const f = falsoTudo(["e/u/a.jpg"], { erroRemover: new Error("storage") });
-  await assertRejects(() => limparTudo(f.sb));
-  assertEquals(f.ordem.includes("limpeza_diaria"), false);
+Deno.test("limpar tudo: se as fotos falham, a base de dados é limpa na mesma e o erro vem à parte", async () => {
+  const erro = new Error("storage");
+  const f = falsoTudo(["e/u/a.jpg"], { erroRemover: erro });
+  assertEquals(await limparTudo(f.sb), { apagadas: 0, espacos: 2, avisos: 5, erroFotos: erro });
+  assertEquals(f.ordem.at(-1), "limpeza_diaria");
+  assertEquals(f.ordem.filter((o) => o === "limpeza_diaria").length, 1);
 });
 
 Deno.test("limpar tudo: erro da base de dados lança; resposta estranha conta como zero", async () => {
   await assertRejects(() => limparTudo(falsoTudo([], { erroBd: new Error("bd") }).sb));
-  assertEquals(await limparTudo(falsoTudo([], { resposta: "ok" }).sb), { apagadas: 0, espacos: 0, avisos: 0 });
+  assertEquals(await limparTudo(falsoTudo([], { resposta: "ok" }).sb), { apagadas: 0, espacos: 0, avisos: 0, erroFotos: null });
 });

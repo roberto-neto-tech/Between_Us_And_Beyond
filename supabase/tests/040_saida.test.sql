@@ -4,7 +4,7 @@ create function tests.casal4(p_r uuid, p_m uuid) returns uuid language plpgsql a
 declare e espacos;
 begin
   perform tests.como(p_r); e := criar_espaco();
-  perform tests.como(p_m); perform entrar_espaco(e.codigo);
+  perform tests.como(p_m); perform tests.entrar(e.codigo);
   perform tests.como_admin();
   return e.id;
 end $$;
@@ -102,11 +102,11 @@ begin
   select codigo into cod from espacos where id = e;
   perform tests.como_servico(); perform sair_do_espaco_bd(r, e);
   perform tests.como(x);
-  perform tests.erro(format('select entrar_espaco(%L)', cod), 'codigo_invalido');
+  perform tests.erro(format('select tests.entrar(%L)', cod), 'codigo_invalido');
   perform tests.como_admin();
   delete from auth.users where id = r;
   perform tests.como(x);
-  perform tests.erro(format('select entrar_espaco(%L)', cod), 'codigo_invalido');
+  perform tests.erro(format('select tests.entrar(%L)', cod), 'codigo_invalido');
   perform tests.como_admin();
 end $$;
 
@@ -146,7 +146,7 @@ begin
   perform tests.como_servico(); perform sair_do_espaco_bd(m, e);
   perform tests.como(m); e2 := (criar_espaco()).id;
   perform tests.como_admin(); select codigo into cod from espacos where id = e2;
-  perform tests.como(n); perform entrar_espaco(cod);
+  perform tests.como(n); perform tests.entrar(cod);
   perform tests.como_admin();
   delete from avisos;
   insert into avisos (para, tipo) values (m, 'par_escreveu');  -- vem de N, no espaço novo

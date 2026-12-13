@@ -48,3 +48,11 @@ begin
   insert into public.perfis (user_id, nome, tratamento) values (uid, p_nome, p_tratamento);
   return uid;
 end $$;
+
+-- Entra num espaço pelo caminho da app (`entrar_com_codigo`); se vier `{erro}`, levanta-o como exceção.
+create or replace function tests.entrar(p_codigo text) returns public.espacos language plpgsql as $$
+declare j jsonb := public.entrar_com_codigo(p_codigo);
+begin
+  if j ? 'erro' then raise exception '%', j ->> 'erro'; end if;
+  return jsonb_populate_record(null::public.espacos, j -> 'espaco');
+end $$;

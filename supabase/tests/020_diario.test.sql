@@ -5,7 +5,7 @@ create function tests.casal(p_r uuid, p_m uuid) returns uuid language plpgsql as
 declare e espacos;
 begin
   perform tests.como(p_r); e := criar_espaco();
-  if p_m is not null then perform tests.como(p_m); perform entrar_espaco(e.codigo); end if;
+  if p_m is not null then perform tests.como(p_m); perform tests.entrar(e.codigo); end if;
   perform tests.como_admin();
   return e.id;
 end $$;

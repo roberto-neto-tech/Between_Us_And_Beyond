@@ -4,7 +4,7 @@ create function tests.casal7(p_r uuid, p_m uuid) returns uuid language plpgsql a
 declare e espacos;
 begin
   perform tests.como(p_r); e := criar_espaco();
-  perform tests.como(p_m); perform entrar_espaco(e.codigo);
+  perform tests.como(p_m); perform tests.entrar(e.codigo);
   perform tests.como_admin();
   return e.id;
 end $$;

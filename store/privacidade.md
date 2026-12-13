@@ -96,6 +96,8 @@ Não vendemos nem cedemos os teus dados a mais ninguém.
 - **A conta, o perfil, o diário, os momentos e as fotos:** enquanto tiveres conta e estiveres no
   espaço. São apagados quando sais do espaço ou apagas a conta, como se explica mais abaixo.
 - **O registo dos avisos:** cada aviso é apagado 30 dias depois de ter sido enviado.
+- **Códigos de convite errados:** para ninguém adivinhar códigos à sorte, o servidor guarda a hora
+  de cada tentativa falhada da tua conta (sem o código que escreveste). É apagada no dia seguinte.
 - **Um espaço onde já não está ninguém:** é apagado por inteiro pela limpeza automática que corre
   todas as noites.
 - **Cópias de segurança do alojamento:** podem guardar o que foi apagado durante mais alguns dias
@@ -115,8 +117,9 @@ Quando sais do espaço do casal, é apagado logo:
 
 - Os teus textos do diário. Nesses dias, o teu par passa a ver a tua parte como "Apagado", sem
   texto.
-- Os teus momentos e as tuas fotos. Se alguma foto falhar nesse momento, deixa de poder ser vista
-  pelo teu par de imediato e é apagada pela limpeza dessa noite.
+- Os teus momentos e as tuas fotos. Se alguma foto falhar nesse momento, o teu par deixa de a
+  poder abrir (no máximo dentro de uma hora, se a tinha aberta na app pouco antes) e é apagada pela
+  limpeza dessa noite.
 - O teu nome nos avisos que o teu par recebeu, e o acesso do teu par ao teu perfil.
 
 O que fica:
@@ -138,6 +141,10 @@ os espaços onde estiveste, e ainda é apagado logo:
 - A conta: o email, o perfil, os identificadores dos teus aparelhos, os avisos que recebeste e o
   registo de que fizeste parte de cada espaço.
 - O teu nome em todos os avisos que outras pessoas receberam.
+
+Se entraste com a Apple e apagas a conta num iPhone, a app pede-te para confirmares mais uma vez
+com a Apple e nós pedimos à Apple que desligue a app da tua conta Apple. Se esse pedido falhar, a
+conta é apagada na mesma e podes desligar a app nas definições da tua conta Apple.
 
 O que fica, e só enquanto o teu par continuar no espaço:
 

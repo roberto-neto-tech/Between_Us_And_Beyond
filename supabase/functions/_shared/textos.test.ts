@@ -13,6 +13,9 @@ const casos: Array<[string, "par_escreveu" | "revelado" | "lembrete", Record<str
   ["lembrete ela", "lembrete", { par_nome: "Marina", par_tratamento: "ela" }, "O que amaste hoje na Marina?"],
   ["lembrete neutro", "lembrete", { par_nome: "Alex", par_tratamento: "neutro" }, "O que amaste hoje em Alex?"],
   ["lembrete sem par", "lembrete", {}, "Escreve a particularidade de hoje ✍️"],
+  ["par_escreveu sem nome", "par_escreveu", {}, "O teu par já escreveu a de hoje 💛"],
+  ["par_escreveu nome em branco", "par_escreveu", { autor_nome: "  ", autor_tratamento: "ela" }, "O teu par já escreveu a de hoje 💛"],
+  ["revelado sem nome", "revelado", { autor_tratamento: "ele" }, "Já podes ver o que o teu par escreveu ❤"],
 ];
 for (const [nome, tipo, dados, body] of casos) {
   Deno.test(nome, () => assertEquals(textoAviso(tipo, dados), { title: T, body }));

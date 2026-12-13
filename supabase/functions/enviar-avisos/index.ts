@@ -1,21 +1,14 @@
+// Envia os avisos por enviar (chamada pelo pg_cron a cada minuto, com o segredo do cron; ver _shared/cron.ts).
 import { mensagemPush, type TipoAviso } from "../_shared/textos.ts";
 import { decidir, type Resultado } from "../_shared/decisao.ts";
-import { clienteServico, json, token } from "../_shared/cliente.ts";
+import { clienteServico, json } from "../_shared/cliente.ts";
+import { autorizadoCron } from "../_shared/cron.ts";
 
 const EXPO = "https://exp.host/--/api/v2/push/send";
 
-function igual(a: string, b: string): boolean {
-  if (a.length !== b.length) return false;
-  let r = 0;
-  for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return r === 0;
-}
-
 Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ erro: "metodo" }, 405);
-  const chave = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-  const t = token(req);
-  if (!t || !igual(t, chave)) return json({ erro: "sem_permissao" }, 401);
+  if (!(await autorizadoCron(req))) return json({ erro: "sem_permissao" }, 401);
 
   const sb = clienteServico();
   try {

@@ -277,6 +277,7 @@ export const pt = {
   avisos_explicacao: 'Avisamos-te quando houver uma particularidade nova e quando já a puderes ler. O que escrevem um ao outro nunca aparece no aviso.',
   avisos_sim: 'Sim, avisa-me',
   avisos_agora_nao: 'Agora não',
+  avisos_canal: 'Avisos',
 
   entrar_subtitulo: 'O vosso espaço a dois.',
   entrar_apple: 'Continuar com a Apple',
@@ -331,6 +332,7 @@ export const pt = {
   erro_codigo_errado: 'Esse código não está certo ou já expirou. Pede um novo.',
   erro_muitos_pedidos: 'Já pediste vários códigos. Espera um minuto e tenta outra vez.',
   erro_espaco_cheio: 'Esse espaço já tem duas pessoas.',
+  erro_demasiadas_tentativas: 'Foram muitas tentativas seguidas. Confirma o código com o teu par e tenta daqui a uma hora.',
   erro_proprio_espaco: 'Esse é o teu próprio código. Envia-o ao teu par.',
   erro_ja_tem_par: 'Já estás num espaço com o teu par.',
   erro_dia_fora_do_limite: 'Só dá para escrever até 7 dias para trás.',

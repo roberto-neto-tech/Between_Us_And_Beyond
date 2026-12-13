@@ -7,6 +7,7 @@ import * as Notifications from 'expo-notifications';
 import { AndroidImportance } from 'expo-notifications';
 import { AppState, Platform } from 'react-native';
 import { api, type Plataforma } from '../api';
+import { t } from '../textos';
 
 export type DadosAviso = { tipo: string; dia?: string };
 export type ResultadoPermissao = 'ok' | 'recusado' | 'indisponivel';
@@ -58,7 +59,7 @@ export async function pedirPermissaoERegistar({ continuar = () => true }: { cont
     // No Android 13+ o pedido de permissão só aparece depois de existir um canal.
     if (Platform.OS === 'android') {
       await Notifications.setNotificationChannelAsync(CANAL_AVISOS, {
-        name: 'Avisos',
+        name: t('avisos_canal'),
         importance: AndroidImportance.DEFAULT,
       });
     }

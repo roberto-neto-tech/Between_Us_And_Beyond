@@ -40,6 +40,7 @@ const TEXTOS_ERRO: Record<string, true> = {
   erro_codigo_errado: true,
   erro_muitos_pedidos: true,
   erro_espaco_cheio: true,
+  erro_demasiadas_tentativas: true,
   erro_proprio_espaco: true,
   erro_ja_tem_par: true,
   erro_dia_fora_do_limite: true,

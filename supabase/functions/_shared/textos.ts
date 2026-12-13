@@ -17,6 +17,8 @@ export function textoAviso(
 ): { title: string; body: string } {
   if (tipo === "par_escreveu") {
     const n = nomeDe(dados.autor_nome);
+    // sem nome (a conta foi apagada entretanto): texto genérico, como no lembrete
+    if (!n) return { title: TITULO, body: "O teu par já escreveu a de hoje 💛" };
     const t = tratamento(dados.autor_tratamento);
     const body = t === "ele" ? `O ${n} já escreveu a dele 💛`
       : t === "ela" ? `A ${n} já escreveu a dela 💛`
@@ -25,6 +27,7 @@ export function textoAviso(
   }
   if (tipo === "revelado") {
     const n = nomeDe(dados.autor_nome);
+    if (!n) return { title: TITULO, body: "Já podes ver o que o teu par escreveu ❤" };
     const t = tratamento(dados.autor_tratamento);
     const body = t === "ele" ? `Já podes ver o que o ${n} escreveu ❤`
       : t === "ela" ? `Já podes ver o que a ${n} escreveu ❤`
