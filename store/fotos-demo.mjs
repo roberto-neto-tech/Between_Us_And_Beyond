@@ -102,10 +102,11 @@ const CENAS = {
       estrelas += `<circle cx="${r() * L}" cy="${r() * 820}" r="${1.2 + r() * 2.6}" fill="#FFFFFF" opacity="${0.35 + r() * 0.65}"/>`;
     }
     return `<defs>${ceu('c', ['#0E1233', '#27245A', '#5B3F86', '#C06C84'])}
-      <radialGradient id="l"><stop offset="0" stop-color="#FFF8E1" stop-opacity="0.5"/><stop offset="1" stop-color="#FFF8E1" stop-opacity="0"/></radialGradient></defs>
+      <radialGradient id="l"><stop offset="0" stop-color="#FFF8E1" stop-opacity="0.5"/><stop offset="1" stop-color="#FFF8E1" stop-opacity="0"/></radialGradient>
+      <mask id="q"><rect width="${L}" height="${A}" fill="#FFFFFF"/><circle cx="1244" cy="268" r="70" fill="#000000"/></mask></defs>
       <rect width="${L}" height="${A}" fill="url(#c)"/>
       ${estrelas}
-      <circle cx="1210" cy="290" r="230" fill="url(#l)"/><circle cx="1210" cy="290" r="78" fill="#FFF8E1"/><circle cx="1244" cy="268" r="70" fill="#211F52"/>
+      <circle cx="1210" cy="290" r="230" fill="url(#l)"/><circle cx="1210" cy="290" r="78" fill="#FFF8E1" mask="url(#q)"/>
       ${montes([[0, 930], [300, 840], [640, 940], [1000, 830], [1320, 920], [1600, 860]], '#1B1B45')}
       ${montes([[0, 1040], [420, 980], [860, 1060], [1260, 990], [1600, 1050]], '#0E1030')}`;
   },

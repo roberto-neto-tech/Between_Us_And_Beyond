@@ -1,5 +1,6 @@
 import { criarApiDemo, DEMO_EU, DEMO_PAR } from './demo';
-import { ErroApp } from './erros';
+import { ErroApp, traduzirErro } from './erros';
+import { t } from '../textos';
 
 const HOJE = '2026-12-13';
 const nova = () => criarApiDemo(() => HOJE);
@@ -36,7 +37,9 @@ describe('api de demonstração', () => {
       expect(d.parTexto).toBeNull();
       expect(d.parEscreveu).toBe(true);
     }
-    expect(cegas[0].dia).toBe(HOJE);
+    // Hoje e há 5 dias: no topo do diário vê-se hoje às cegas e, a seguir, dias já revelados.
+    expect(cegas.map((d) => d.dia)).toEqual([HOJE, '2026-12-08']);
+    for (const d of dias.slice(1, 5)) expect(d.parTexto).toEqual(expect.any(String));
     // Fora desses dias, o texto do par só vem com o meu escrito.
     for (const d of dias) if (d.parTexto !== null) expect(d.meuTexto).not.toBeNull();
   });
@@ -104,6 +107,31 @@ describe('api de demonstração', () => {
     expect(await api.momentos()).toHaveLength(5);
     const doPar = (await api.momentos()).find((x) => x.autorId === DEMO_PAR);
     expect(await codigo(api.apagarMomento(doPar?.id ?? ''))).toBe('nao_autorizado');
+  });
+
+  it('editar um momento do par dá o erro geral, como a api a sério', async () => {
+    const api = nova();
+    const doPar = (await api.momentos()).find((x) => x.autorId === DEMO_PAR);
+    if (!doPar) throw new Error('falta um momento do par');
+    const erro = await api.guardarMomento({ ...doPar, titulo: 'Outro' }).then(
+      () => null,
+      (e: unknown) => e,
+    );
+    expect(erro).not.toBeNull();
+    expect(traduzirErro(erro)).toBe(t('erro_generico'));
+    expect((await api.momentos()).find((x) => x.id === doPar.id)?.titulo).toBe(doPar.titulo);
+  });
+
+  it('a relação começou 3 anos de calendário antes do momento do aniversário', async () => {
+    const api = nova();
+    const aniversario = (await api.momentos()).find((m) => m.texto?.startsWith('Três anos de nós'));
+    const inicio = (await api.meuEspaco())?.espaco.inicioRelacao;
+    expect(aniversario?.dia).toBe('2026-10-16');
+    expect(inicio).toBe('2023-10-16');
+  });
+
+  it('o primeiro momento da lista é do par (o detalhe dos screenshots não mostra "Apagar")', async () => {
+    expect((await nova().momentos())[0]).toMatchObject({ id: 'demo-1', autorId: DEMO_PAR });
   });
 
   it('não deixa sair nem apagar a conta', async () => {

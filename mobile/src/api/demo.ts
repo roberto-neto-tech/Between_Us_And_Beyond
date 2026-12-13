@@ -41,17 +41,23 @@ function haDias(hoje: string, n: number): string {
   return new Date(Date.UTC(a, m - 1, d - n)).toISOString().slice(0, 10);
 }
 
+/** O mesmo dia, `n` anos antes (29 de fevereiro passa a 1 de março). */
+function anosAntes(dia: string, n: number): string {
+  const [a, m, d] = dia.split('-').map(Number);
+  return new Date(Date.UTC(a - n, m - 1, d)).toISOString().slice(0, 10);
+}
+
 type Linha = { dia: string; eu: string | null; par: string | null };
 
-// [há quantos dias, a Rita, o Tiago]. Hoje e há 2 dias, o Tiago já escreveu e a Rita ainda não:
+// [há quantos dias, a Rita, o Tiago]. Hoje e há 5 dias, o Tiago já escreveu e a Rita ainda não:
 // são os 2 dias às cegas.
 const DIARIO: [number, string | null, string | null][] = [
   [0, null, 'Deixaste um bilhete no meu casaco e só o encontrei no comboio. Fui o caminho todo a sorrir.'],
   [1, 'Fizeste o jantar sem eu pedir, e ainda guardaste a última fatia de bolo para mim.', 'Adormeceste a meio do filme, com os pés em cima de mim. Não me mexi até ao fim.'],
-  [2, null, 'Hoje ri-me sozinho no trabalho por tua causa. Depois conto-te.'],
+  [2, 'Mandaste-me uma fotografia do céu a meio da tarde, só porque te lembraste de mim.', 'Hoje ri-me sozinho no trabalho por tua causa. Depois conto-te.'],
   [3, 'A tua mão à procura da minha no meio da rua, sem olhares.', 'Cantaste no carro a música toda, com a letra errada. Não te corrigi.'],
   [4, 'Ligaste só para ouvir a minha voz. Dois minutos que me valeram o dia.', 'O teu "já cheguei" à porta. Continua a ser o som de que mais gosto.'],
-  [5, 'O café já estava feito quando acordei. Com a caneca certa.', 'Vi-te a dançar na cozinha quando pensavas que eu não estava a ver.'],
+  [5, null, 'Vi-te a dançar na cozinha quando pensavas que eu não estava a ver.'],
   [6, 'Ouviste a minha história do trabalho até ao fim, mesmo cansado.', 'Emprestaste-me o cachecol e ficaste tu com frio. Reparei.'],
   [8, 'O passeio à beira-rio sem destino. Não precisámos de dizer quase nada.', 'Paraste para fazer festas a todos os cães do caminho. A todos.'],
   [9, 'Disseste "nós" a falar das férias do ano que vem.', 'A maneira como explicas as coisas à tua avó, com toda a paciência.'],
@@ -68,11 +74,15 @@ const DIARIO: [number, string | null, string | null][] = [
   [23, 'Primeiro dia aqui. Quero lembrar-me destas coisas pequenas.', 'Vamos escrever isto todos os dias? Eu começo: gosto de chegar a casa e estares cá.'],
 ];
 
+/** Há quantos dias foi o aniversário ("Três anos de nós"): a relação começou 3 anos antes desse dia. */
+const DIAS_ANIVERSARIO = 58;
+const ANOS_ANIVERSARIO = 3;
+
 // [id, quem guardou, há quantos dias, título, categoria, local, texto, fotos].
 const MOMENTOS: [string, string, number, string, string, string, string, string[]][] = [
   [
     'demo-1',
-    DEMO_EU,
+    DEMO_PAR,
     6,
     'Pôr do sol na Costa Nova',
     'Passeio',
@@ -82,18 +92,18 @@ const MOMENTOS: [string, string, number, string, string, string, string, string[
   ],
   [
     'demo-2',
-    DEMO_PAR,
+    DEMO_EU,
     27,
     'Fim de semana na Serra da Estrela',
     'Viagem',
     'Manteigas',
-    'Dois dias de frio, lareira e queijo. Subimos até à Torre e a Rita fez o primeiro boneco de neve do ano.',
+    'Dois dias de frio, lareira e queijo. Subimos até à Torre e o Tiago fez o primeiro boneco de neve do ano.',
     ['demo/serra.jpg', 'demo/lago.jpg'],
   ],
   [
     'demo-3',
     DEMO_EU,
-    58,
+    DIAS_ANIVERSARIO,
     'Noite de estrelas no Alentejo',
     'Data especial',
     'Monsaraz',
@@ -135,8 +145,8 @@ export function criarApiDemo(hoje: () => string = hojeLocal): Api {
   let espaco: Espaco = {
     id: ESPACO_ID,
     codigo: 'RT7K2M',
-    // Três anos e uns dias: "juntos há …" em Nós.
-    inicioRelacao: haDias(criadoEm, 3 * 365 + 58),
+    // Por anos de calendário: o momento "Três anos de nós" calha no dia do aniversário.
+    inicioRelacao: anosAntes(haDias(criadoEm, DIAS_ANIVERSARIO), ANOS_ANIVERSARIO),
     fechado: false,
     plano: 'gratis',
     nome: 'Entre Nós',
@@ -229,7 +239,8 @@ export function criarApiDemo(hoje: () => string = hojeLocal): Api {
     async guardarMomento({ id, ...campos }) {
       if (id) {
         const atual = momentos.find((m) => m.id === id);
-        if (!atual || atual.autorId !== DEMO_EU) throw new ErroApp('nao_autorizado');
+        // Como a api a sério hoje: editar um momento do par (ou que já não existe) dá o erro geral.
+        if (!atual || atual.autorId !== DEMO_EU) throw new ErroApp('desconhecido');
         const novo = { ...atual, ...campos };
         momentos = momentos.map((m) => (m.id === id ? novo : m));
         return copia(novo);

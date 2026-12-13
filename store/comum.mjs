@@ -1,8 +1,8 @@
 // Comum aos programas de store/: caminhos e o Chromium (playwright-core da raiz ou de mobile/).
-import { existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { caminhoChromium } from '../mobile/scripts/visual.mjs';
 
 export const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const MOBILE = path.join(RAIZ, 'mobile');
@@ -20,13 +20,7 @@ function playwright() {
   throw new Error('Falta o playwright-core. Corre "npm install" em mobile/ e tenta outra vez.');
 }
 
-/** O mesmo Chromium de mobile/scripts/visual.mjs: PW_CHROMIUM, /opt/pw-browsers/chromium ou o do Playwright. */
-export function caminhoChromium() {
-  if (process.env.PW_CHROMIUM) return process.env.PW_CHROMIUM;
-  if (existsSync('/opt/pw-browsers/chromium')) return '/opt/pw-browsers/chromium';
-  return undefined;
-}
-
+/** O mesmo Chromium de `npm run visual` (PW_CHROMIUM, /opt/pw-browsers/chromium ou o do Playwright). */
 export function abrirChromium() {
   return playwright().chromium.launch({ executablePath: caminhoChromium() });
 }

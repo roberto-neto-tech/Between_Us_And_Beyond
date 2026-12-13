@@ -1,4 +1,6 @@
-import { useEffect } from 'react';
+import { Fragment, useEffect } from 'react';
+import { Platform } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
@@ -18,6 +20,11 @@ import { DEV_ATIVO } from '../src/lib/dev';
 import { TemaProvider, useTema } from '../src/tema';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
+
+// Na web, o expo-router dá sempre área segura zero. Na demonstração (screenshots das lojas,
+// store/screenshots.mjs) lê-se a do navegador (env(safe-area-inset-*)), para os ecrãs ficarem como
+// num telemóvel com barra de estado. Fora da demonstração não muda nada.
+const AreaSegura = process.env.EXPO_PUBLIC_DEMO === '1' && Platform.OS === 'web' ? SafeAreaProvider : Fragment;
 
 function Raiz({ fontesProntas }: { fontesProntas: boolean }) {
   const { escuro, c } = useTema();
@@ -68,12 +75,14 @@ export default function RootLayout() {
 
   if (!pronto) return null;
   return (
-    <TemaProvider>
-      <SessaoProvider>
-        <EspacoProvider>
-          <Raiz fontesProntas={pronto} />
-        </EspacoProvider>
-      </SessaoProvider>
-    </TemaProvider>
+    <AreaSegura>
+      <TemaProvider>
+        <SessaoProvider>
+          <EspacoProvider>
+            <Raiz fontesProntas={pronto} />
+          </EspacoProvider>
+        </SessaoProvider>
+      </TemaProvider>
+    </AreaSegura>
   );
 }
