@@ -11,9 +11,11 @@
     "shots": "node test/shots.mjs",
     "test": "npm run check && npm run build:test && npm run shots",
     "db:test": "node supabase/tests/run.mjs",
-    "fn:test": "npx -y deno test supabase/functions"
+    "fn:test": "npx -y deno test supabase/functions",
+    "test:migracao": "node --test test/migracao/*.test.mjs"
   },
   "devDependencies": {
-    "playwright": "^1.48.0"
+    "playwright": "^1.48.0",
+    "@supabase/supabase-js": "^2.120.0"
   }
 }
