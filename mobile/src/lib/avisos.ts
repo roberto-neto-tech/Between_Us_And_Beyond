@@ -23,6 +23,9 @@ export function dadosDoAviso(data: unknown): DadosAviso {
   return typeof d.dia === 'string' ? { tipo, dia: d.dia } : { tipo };
 }
 
+/** Canal de avisos no Android. O mesmo nome vai em `channelId` nas mensagens de `enviar-avisos` e em app.json (`defaultChannel`). */
+export const CANAL_AVISOS = 'default';
+
 function projectId(): string | undefined {
   const id = (Constants.expoConfig?.extra as { eas?: { projectId?: unknown } } | undefined)?.eas?.projectId;
   return typeof id === 'string' && id ? id : undefined;
@@ -54,7 +57,7 @@ export async function pedirPermissaoERegistar({ continuar = () => true }: { cont
   try {
     // No Android 13+ o pedido de permissão só aparece depois de existir um canal.
     if (Platform.OS === 'android') {
-      await Notifications.setNotificationChannelAsync('default', {
+      await Notifications.setNotificationChannelAsync(CANAL_AVISOS, {
         name: 'Avisos',
         importance: AndroidImportance.DEFAULT,
       });

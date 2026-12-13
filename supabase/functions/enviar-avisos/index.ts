@@ -1,4 +1,4 @@
-import { textoAviso, type TipoAviso } from "../_shared/textos.ts";
+import { mensagemPush, type TipoAviso } from "../_shared/textos.ts";
 import { decidir, type Resultado } from "../_shared/decisao.ts";
 import { clienteServico, json, token } from "../_shared/cliente.ts";
 
@@ -41,12 +41,8 @@ Deno.serve(async (req) => {
       const tokens = (disp ?? []).filter((d) => d.user_id === a.para).map((d) => d.token);
       if (!tokens.length) { semDispositivo.push(a.id); continue; }
       const dados = (a.dados ?? {}) as Record<string, unknown>;
-      const { title, body } = textoAviso(a.tipo as TipoAviso, dados);
       for (const to of tokens) {
-        mensagens.push({
-          aviso: a.id, token: to,
-          corpo: { to, title, body, sound: "default", data: { tipo: a.tipo, dia: dados.dia ?? null } },
-        });
+        mensagens.push({ aviso: a.id, token: to, corpo: mensagemPush(to, a.tipo as TipoAviso, dados) });
       }
     }
 

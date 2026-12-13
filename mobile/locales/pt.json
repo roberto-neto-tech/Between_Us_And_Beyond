@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Entre Nós",
+    "NSPhotoLibraryUsageDescription": "Para juntares fotos aos vossos momentos."
+  },
+  "android": {
+    "app_name": "Entre Nós"
+  }
+}

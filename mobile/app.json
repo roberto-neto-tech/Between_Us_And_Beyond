@@ -1,20 +1,25 @@
 {
   "expo": {
-    "name": "Between Us and Beyond",
+    "name": "Between Us",
     "slug": "between-us-and-beyond",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "supportsTablet": true,
+      "supportsTablet": false,
       "bundleIdentifier": "com.betweenusandbeyond.app",
       "usesAppleSignIn": true,
       "infoPlist": {
         "CFBundleDevelopmentRegion": "pt-PT",
         "CFBundleLocalizations": [
-          "pt-PT"
-        ]
+          "pt-PT",
+          "en"
+        ],
+        "NSPhotoLibraryUsageDescription": "Para juntares fotos aos vossos momentos."
+      },
+      "config": {
+        "usesNonExemptEncryption": false
       }
     },
     "android": {
@@ -25,7 +30,16 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.betweenusandbeyond.app"
+      "package": "com.betweenusandbeyond.app",
+      "permissions": [],
+      "blockedPermissions": [
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ],
+      "allowBackup": false
     },
     "web": {
       "favicon": "./assets/favicon.png",
@@ -50,11 +64,18 @@
           }
         }
       ],
-      "expo-notifications",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#E8634F",
+          "defaultChannel": "default"
+        }
+      ],
       [
         "expo-image-picker",
         {
-          "photosPermission": "A app usa as fotos que escolheres para as juntar aos vossos momentos.",
+          "photosPermission": "Para juntares fotos aos vossos momentos.",
           "cameraPermission": false,
           "microphonePermission": false
         }
@@ -62,7 +83,11 @@
     ],
     "scheme": "betweenus",
     "extra": {
-      "privacidadeUrl": ""
+      "privacidadeUrl": "https://example.com/privacidade"
+    },
+    "locales": {
+      "pt": "./locales/pt.json",
+      "en": "./locales/en.json"
     }
   }
 }

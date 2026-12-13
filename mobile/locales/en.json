@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Between Us",
+    "NSPhotoLibraryUsageDescription": "To add photos to your moments."
+  },
+  "android": {
+    "app_name": "Between Us"
+  }
+}

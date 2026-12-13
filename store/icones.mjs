@@ -8,6 +8,7 @@
 //   android-icon-background.png  1024×1024, só o fundo
 //   android-icon-monochrome.png  1024×1024, a marca numa só cor (ícones temáticos do Android)
 //   splash-icon.png              1024×1024, só a marca (ecrã de arranque)
+//   notification-icon.png        96×96, a marca a branco em fundo transparente (avisos no Android)
 //   favicon.png                  48×48
 // Para mudar o ícone: editar icone.svg (ou copiar uma alternativa para cima dele) e correr outra vez.
 import { mkdirSync, readFileSync } from 'node:fs';
@@ -25,12 +26,12 @@ const browser = await abrirChromium();
 try {
   const page = await browser.newPage({ viewport: { width: 1024, height: 1024 }, deviceScaleFactor: 1 });
 
-  /** Desenha o SVG a `lado` px. modo: inteiro | fundo | marca (sem fundo) | mono (marca numa cor só). */
-  async function desenhar(svg, ficheiro, { lado = 1024, modo = 'inteiro', escala = 1 } = {}) {
+  /** Desenha o SVG a `lado` px. modo: inteiro | fundo | marca (sem fundo) | mono (marca numa cor só, `cor`). */
+  async function desenhar(svg, ficheiro, { lado = 1024, modo = 'inteiro', escala = 1, cor = '#000000' } = {}) {
     await page.setViewportSize({ width: lado, height: lado });
     await page.setContent(`<body style="margin:0;background:transparent">${svg}</body>`);
     await page.evaluate(
-      ({ lado, modo, escala }) => {
+      ({ lado, modo, escala, cor }) => {
         const el = document.querySelector('svg');
         el.setAttribute('width', lado);
         el.setAttribute('height', lado);
@@ -39,12 +40,12 @@ try {
         if (modo === 'marca' || modo === 'mono') el.querySelector('#fundo').remove();
         if (modo === 'mono') {
           for (const x of el.querySelectorAll('#marca, #marca *')) {
-            for (const a of ['stroke', 'fill']) if (x.hasAttribute(a) && x.getAttribute(a) !== 'none') x.setAttribute(a, '#000000');
+            for (const a of ['stroke', 'fill']) if (x.hasAttribute(a) && x.getAttribute(a) !== 'none') x.setAttribute(a, cor);
           }
         }
         el.querySelector('#palco')?.setAttribute('transform', `translate(512 512) scale(${escala}) translate(-512 -512)`);
       },
-      { lado, modo, escala },
+      { lado, modo, escala, cor },
     );
     await page.screenshot({ path: ficheiro, omitBackground: true });
     console.log(path.relative(RAIZ, ficheiro));
@@ -56,6 +57,7 @@ try {
   await desenhar(icone, path.join(ASSETS, 'android-icon-background.png'), { modo: 'fundo' });
   await desenhar(icone, path.join(ASSETS, 'android-icon-monochrome.png'), { modo: 'mono', escala: ESCALA_ANDROID });
   await desenhar(icone, path.join(ASSETS, 'splash-icon.png'), { modo: 'marca' });
+  await desenhar(icone, path.join(ASSETS, 'notification-icon.png'), { lado: 96, modo: 'mono', cor: '#FFFFFF', escala: 1.6 });
   await desenhar(icone, path.join(ASSETS, 'favicon.png'), { lado: 48 });
 
   // --- Folha para o Roberto e a Marina escolherem ---

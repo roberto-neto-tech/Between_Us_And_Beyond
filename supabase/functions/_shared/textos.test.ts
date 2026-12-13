@@ -1,5 +1,5 @@
 import { assertEquals, assertStringIncludes } from "jsr:@std/assert@1";
-import { textoAviso } from "./textos.ts";
+import { mensagemPush, textoAviso } from "./textos.ts";
 
 const T = "Diário a dois";
 const casos: Array<[string, "par_escreveu" | "revelado" | "lembrete", Record<string, unknown>, string]> = [
@@ -22,4 +22,22 @@ Deno.test("nunca_tem_texto", () => {
   const { body, title } = textoAviso("par_escreveu", { autor_nome: "Marina", autor_tratamento: "ela", texto: "segredo" });
   assertEquals(body.includes("segredo") || title.includes("segredo"), false);
   assertStringIncludes(body, "Marina");
+});
+
+Deno.test("mensagem_push_com_canal_e_sem_texto", () => {
+  const m = mensagemPush("ExponentPushToken[abc]", "revelado", { autor_nome: "Marina", autor_tratamento: "ela", dia: "2026-12-13", texto: "segredo" });
+  assertEquals(m, {
+    to: "ExponentPushToken[abc]",
+    title: T,
+    body: "Já podes ver o que a Marina escreveu ❤",
+    sound: "default",
+    // o canal que a app cria no Android (mobile/src/lib/avisos.ts → CANAL_AVISOS)
+    channelId: "default",
+    data: { tipo: "revelado", dia: "2026-12-13" },
+  });
+  assertEquals(JSON.stringify(m).includes("segredo"), false);
+});
+
+Deno.test("mensagem_push_sem_dia", () => {
+  assertEquals(mensagemPush("ExponentPushToken[abc]", "lembrete", {}).data, { tipo: "lembrete", dia: null });
 });

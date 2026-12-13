@@ -4,10 +4,11 @@ import { useRouter } from 'expo-router';
 import { Linking } from 'react-native';
 import { Sobre } from '../../../src/ecras/Sobre';
 
-// TODO(Task 17): pôr o endereço real da política em app.json → expo.extra.privacidadeUrl.
+// O endereço vem de app.json → expo.extra.privacidadeUrl. Enquanto lá estiver o endereço provisório
+// (example.com, ver docs/lancamento.md), a ligação não aparece.
 function urlPrivacidade(): string | null {
   const u = (Constants.expoConfig?.extra as { privacidadeUrl?: unknown } | undefined)?.privacidadeUrl;
-  return typeof u === 'string' && /^https:\/\//.test(u) ? u : null;
+  return typeof u === 'string' && /^https:\/\//.test(u) && !/^https:\/\/([^/]+\.)?example\.com(\/|$)/.test(u) ? u : null;
 }
 
 export default function SobreRota() {
