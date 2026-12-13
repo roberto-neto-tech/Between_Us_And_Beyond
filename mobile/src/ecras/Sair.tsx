@@ -2,7 +2,7 @@
 // Explica o que acontece, oferece a cópia e só ativa o botão final depois de se escrever a palavra.
 import { useRef, useState } from 'react';
 import { Text, View } from 'react-native';
-import { ErroApp } from '../api';
+import { ErroApp } from '../api/erros';
 import { t } from '../textos';
 import { useTema } from '../tema';
 import { BarraVoltar, Botao, Campo, Cartao, Ecra, IconeCaixa, Titulo, type NomeIcone } from '../ui';

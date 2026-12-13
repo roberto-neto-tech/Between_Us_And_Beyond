@@ -30,8 +30,9 @@ export async function apagarFotos(sb: ClienteSaida, espaco: string, user: string
 
 /**
  * Sai de um espaço. Primeiro a base de dados (tudo ou nada): se falhar, nada mudou e pode repetir-se.
- * Só depois as fotos, em melhor esforço: se falhar fica registado e a saída conta como feita
- * (os ficheiros ficam órfãos: os momentos que os mostravam já não existem e quem saiu já não lhes chega).
+ * Só depois as fotos, em melhor esforço: se falhar fica registado e a saída conta como feita.
+ * Os ficheiros que ficarem deixam de ser legíveis pelo par (regra `fotos_ler`: o dono já não é membro)
+ * e a limpeza diária (`limpar-fotos`) apaga-os.
  */
 export async function sairDe(sb: ClienteSaida, espaco: string, user: string, registo: Pick<Console, "error"> = console): Promise<void> {
   const { error } = await sb.rpc("sair_do_espaco_bd", { p_user: user, p_espaco: espaco });
