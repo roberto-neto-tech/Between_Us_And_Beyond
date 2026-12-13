@@ -9,6 +9,7 @@
 // · nos par|sem-par|sem-data|data · nome sugestoes|outro-longo|emoji|foto · definicoes inicial|hora
 //   · aparencia prontos|cinco|apagar · tema vazio|preenchido|hex-invalido|escurecido · sobre inicial
 //   · anterior diario|momentos (Nós e as páginas de dentro, com a barra).
+// · sair inicial|palavra|copia|copia-erro|erro · apagar inicial|palavra (sair do espaço e apagar a conta).
 // Os dados daqui são fictícios e só servem para ver os ecrãs.
 import { Redirect, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
@@ -22,6 +23,7 @@ import { Diario } from '../../src/ecras/Diario';
 import { EditorTema } from '../../src/ecras/EditorTema';
 import { NomeEspaco } from '../../src/ecras/NomeEspaco';
 import { Nos } from '../../src/ecras/Nos';
+import { Sair } from '../../src/ecras/Sair';
 import { Sobre } from '../../src/ecras/Sobre';
 import { IconeEspaco } from '../../src/nos/IconeEspaco';
 import { RASCUNHO_NOVO } from '../../src/temas/paleta';
@@ -440,6 +442,24 @@ function NosExemplo({ ecra, estado }: { ecra: string; estado: string }) {
             ? { nome: 'Framboesa', base: 'quente' as const, destaque: '#D9507A', eu: '#7C4DEB', par: '#F2A93B' }
             : { nome: 'Mar do Norte', base: 'fria' as const, destaque: '#13707A', eu: '#3B6FD9', par: '#EC4899' };
     corpo = <EditorTema editar={estado !== 'vazio'} inicial={inicial} aoGuardar={async () => {}} erroDe={traduzirErro} aoFechar={nada} />;
+  } else if (ecra === 'sair' || ecra === 'apagar') {
+    const sair = ecra === 'sair';
+    corpo = (
+      <Sair
+        key={`${ecra}-${estado}`}
+        modo={sair ? 'sair' : 'apagar'}
+        par="A Marina"
+        aoCopia={async () => {}}
+        aoConfirmar={async () => {}}
+        aoVoltar={nada}
+        erroDe={traduzirErro}
+        inicial={{
+          palavra: estado === 'inicial' ? '' : estado === 'palavra' && sair ? 'sair' : t(sair ? 'sair_palavra' : 'apagar_palavra'),
+          copia: estado === 'copia' ? 'a-preparar' : estado === 'copia-erro' ? 'erro' : undefined,
+          erroFinal: estado === 'erro' ? `${traduzirErro(new ErroApp('rede'))} ${t('sair_nada_apagado')}` : undefined,
+        }}
+      />
+    );
   } else if (ecra === 'sobre') {
     corpo = <Sobre versao="1.0.0" aoPrivacidade={null} aoVoltar={nada} />;
   } else {
@@ -484,7 +504,7 @@ export default function EcraExemplo() {
       <DiarioExemplo estado={estado} />
     ) : p.nome === 'momentos' ? (
       <MomentosExemplo estado={estado} />
-    ) : ['nos', 'nome', 'definicoes', 'aparencia', 'tema', 'sobre', 'anterior'].includes(p.nome ?? '') ? (
+    ) : ['nos', 'nome', 'definicoes', 'aparencia', 'tema', 'sobre', 'anterior', 'sair', 'apagar'].includes(p.nome ?? '') ? (
       <NosExemplo ecra={p.nome ?? ''} estado={estado} />
     ) : p.nome === 'avisos' ? (
       <SeparadoresExemplo estado="diario" folha />

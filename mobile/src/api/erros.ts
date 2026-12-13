@@ -56,4 +56,5 @@ const TEXTOS_ERRO: Record<string, true> = {
   erro_sem_espaco: true,
   erro_foto_invalida: true,
   erro_demo_indisponivel: true,
+  erro_copia_indisponivel: true,
 };

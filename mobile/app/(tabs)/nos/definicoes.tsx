@@ -29,9 +29,8 @@ export default function DefinicoesRota() {
       }}
       aoAparencia={() => router.push('/nos/aparencia')}
       aoTerminarSessao={() => api.terminarSessao()}
-      // Os passos de sair e apagar chegam na Task 14.
-      aoSairEspaco={() => router.push('/nos/sair')}
-      aoApagarConta={() => router.push('/nos/apagar-conta')}
+      aoSairEspaco={() => router.push({ pathname: '/nos/sair', params: { modo: 'sair' } })}
+      aoApagarConta={() => router.push({ pathname: '/nos/sair', params: { modo: 'apagar' } })}
       aoVoltar={voltar}
       erroDe={traduzirErro}
     />

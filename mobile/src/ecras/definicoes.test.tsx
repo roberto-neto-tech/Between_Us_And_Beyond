@@ -122,9 +122,9 @@ describe('Definições', () => {
   it('"Sair do espaço" e "Apagar a minha conta" levam aos passos seguintes; "Terminar sessão" termina', async () => {
     await montar(<DefinicoesRota />);
     await fireEvent.press(screen.getByRole('button', { name: 'Sair do espaço' }));
-    expect(mockRouter.push).toHaveBeenCalledWith('/nos/sair');
+    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/nos/sair', params: { modo: 'sair' } });
     await fireEvent.press(screen.getByRole('button', { name: 'Apagar a minha conta' }));
-    expect(mockRouter.push).toHaveBeenCalledWith('/nos/apagar-conta');
+    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/nos/sair', params: { modo: 'apagar' } });
     await fireEvent.press(screen.getByRole('button', { name: 'Terminar sessão' }));
     await waitFor(() => expect(api.terminarSessao).toHaveBeenCalled());
   });

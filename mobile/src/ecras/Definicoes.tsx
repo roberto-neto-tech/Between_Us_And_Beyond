@@ -1,13 +1,13 @@
 // Definições (só apresentação): a rota app/(tabs)/nos/definicoes.tsx liga-a ao perfil, ao tema e à api.
-import { useRef, useState, type ReactNode } from 'react';
-import { Text, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { View } from 'react-native';
 import type { Tratamento } from '../api';
 import { NOME_MAX } from '../estado/validar';
 import { lerHora } from '../lib/datas';
 import { t } from '../textos';
 import { useTema } from '../tema';
 import { BarraVoltar, Botao, Campo, CampoHora, Cartao, Ecra, Folha, Interruptor, Linha, Opcoes, Titulo } from '../ui';
-import { ErroGeral } from './comum';
+import { ErroGeral, Secao } from './comum';
 
 const TRATAMENTOS = [
   { valor: 'ele', texto: t('perfil_ele') },
@@ -126,19 +126,6 @@ export function Definicoes(p: PropsDefinicoes) {
         aoGuardar={(h) => p.aoMudarLembrete(true, h)}
         erroDe={p.erroDe}
       />
-    </View>
-  );
-}
-
-/** Título pequeno (maiúsculas) por cima de um grupo de linhas. */
-function Secao({ titulo, children }: { titulo: string; children: ReactNode }) {
-  const { c, d } = useTema();
-  return (
-    <View style={{ gap: d.esp.s }}>
-      <Text accessibilityRole="header" style={{ ...d.tipo.rotulo, color: c.suave }}>
-        {titulo}
-      </Text>
-      {children}
     </View>
   );
 }

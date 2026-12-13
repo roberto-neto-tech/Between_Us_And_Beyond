@@ -50,3 +50,16 @@ export function Acoes({ children }: { children: ReactNode }) {
   const { d } = useTema();
   return <View style={{ gap: d.esp.m }}>{children}</View>;
 }
+
+/** Título pequeno (maiúsculas) por cima de um grupo de linhas ou de um cartão. */
+export function Secao({ titulo, children }: { titulo: string; children: ReactNode }) {
+  const { c, d } = useTema();
+  return (
+    <View style={{ gap: d.esp.s }}>
+      <Text accessibilityRole="header" style={{ ...d.tipo.rotulo, color: c.suave }}>
+        {titulo}
+      </Text>
+      {children}
+    </View>
+  );
+}
