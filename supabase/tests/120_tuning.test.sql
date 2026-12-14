@@ -273,7 +273,8 @@ begin
   assert to_regclass('public.notifications_recipient_idx') is not null, 'falta notifications_recipient_idx';
 end $$;
 
--- sem pg_net (testes locais) a migração não o instala; onde existe, fica em `extensions`
+-- pg_net (migração à parte, `20261214000300_pg_net_schema.sql`): sem pg_net (testes locais) não o
+-- instala; onde já existe, fica em `extensions`
 do $$
 begin
   assert not exists (

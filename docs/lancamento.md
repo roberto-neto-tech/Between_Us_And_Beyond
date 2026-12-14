@@ -30,7 +30,8 @@ Ficheiros de apoio: `mobile/app.json`, `mobile/eas.json`, `store/textos-pt.md`,
 > pelo Roberto; as 4 funções publicadas (`verify_jwt` como no `config.toml`); `send-notifications`
 > e `cleanup-photos` respondem `200` com o segredo e `401` sem ele; bucket `photos` com 5 MB e só
 > JPEG; RLS ligada em todas as tabelas; `orphan_photos` dá `0`. Falta: a migração de afinação
-> (`20261214000200`), a região das funções na app, Auth (OTP, SMTP, Apple, Google, redirecionamento)
+> (`20261214000200`) e, à parte e só depois de essa estar confirmada, a do `pg_net`
+> (`20261214000300`, com as verificações escritas no fim do próprio ficheiro), a região das funções na app, Auth (OTP, SMTP, Apple, Google, redirecionamento)
 > e o plano Pro. Restos da versão em português por apagar no painel: bucket `fotos` e funções
 > `sair-do-espaco` e `limpar-fotos`.
 >

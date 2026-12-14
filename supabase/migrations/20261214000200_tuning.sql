@@ -3,10 +3,12 @@
 --
 --   1. As funções auxiliares das regras (RLS) saem de `public` para um esquema `private`, que a API
 --      (PostgREST) não expõe: deixam de poder ser chamadas em /rest/v1/rpc/*.
---   2. `pg_net` passa do esquema `public` para `extensions`.
---   3. Seis políticas passam a usar `(select auth.uid())`, que o Postgres avalia uma vez por
+--   2. Seis políticas passam a usar `(select auth.uid())`, que o Postgres avalia uma vez por
 --      consulta em vez de uma vez por linha.
---   4. Índices nas chaves estrangeiras que não tinham nenhum.
+--   3. Índices nas chaves estrangeiras que não tinham nenhum.
+--
+-- O aviso do `pg_net` em `public` trata-se à parte, em `20261214000300_pg_net_schema.sql`, para que
+-- uma falha aí não desfaça estas correções.
 
 -- 1. Esquema `private` -------------------------------------------------------------------------
 --
@@ -217,33 +219,7 @@ $$;
 revoke execute on function orphan_photos(int) from public, anon, authenticated;
 grant execute on function orphan_photos(int) to service_role;
 
--- 2. pg_net em `extensions` ------------------------------------------------------------------------
---
--- `pg_net` não aceita `alter extension ... set schema`, por isso apaga-se e volta a criar-se. As
--- funções continuam no esquema `net` (é a própria extensão que o cria), por isso as tarefas do
--- pg_cron, que chamam `net.http_post`, continuam a funcionar sem serem tocadas.
---
--- Ao apagar a extensão perdem-se os pedidos que estivessem na fila (`net.http_request_queue`) e as
--- respostas guardadas (`net._http_response`). Aqui não faz mal: os pedidos são só as chamadas das
--- duas tarefas agendadas, que se repetem sozinhas (`send-notifications` a cada minuto,
--- `cleanup-photos` todos os dias), e ninguém lê as respostas.
---
--- Sem pg_net (testes locais) não faz nada; se já estiver em `extensions`, também não.
-do $$ begin
-  if exists (select 1 from pg_extension where extname = 'pg_net')
-     or exists (select 1 from pg_available_extensions where name = 'pg_net') then
-    if exists (
-      select 1 from pg_extension x join pg_namespace n on n.oid = x.extnamespace
-      where x.extname = 'pg_net' and n.nspname <> 'extensions'
-    ) then
-      drop extension pg_net;
-    end if;
-    create schema if not exists extensions;
-    create extension if not exists pg_net with schema extensions;
-  end if;
-end $$;
-
--- 3. Políticas com `(select auth.uid())` -----------------------------------------------------------
+-- 2. Políticas com `(select auth.uid())` -----------------------------------------------------------
 --
 -- Com `auth.uid()` solto, o Postgres chama a função para cada linha; dentro de um `select` avalia-a
 -- uma vez por consulta. O resultado é o mesmo. Cada política é apagada e recriada com a definição
@@ -282,7 +258,7 @@ drop policy moments_delete on moments;
 create policy moments_delete on moments for delete to authenticated
   using (author_id = (select auth.uid()) and space_id = my_space());
 
--- 4. Índices nas chaves estrangeiras ---------------------------------------------------------------
+-- 3. Índices nas chaves estrangeiras ---------------------------------------------------------------
 --
 -- Nenhum índice existente começava por estas colunas (diary_entries: (space_id, author_id, day) e
 -- (space_id, day); moments: (space_id, day) e (space_id, legacy_id); notifications: (created_at)
