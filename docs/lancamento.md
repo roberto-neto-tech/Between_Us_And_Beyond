@@ -25,6 +25,20 @@ Ficheiros de apoio: `mobile/app.json`, `mobile/eas.json`, `store/textos-pt.md`,
 
 ## 2. Supabase
 
+> **Estado a 14/12/2026 (projeto `hbolsyoibrzszpcizzkm`, `eu-central-1`):** migrações até
+> `20261214000100` aplicadas; vault `functions_url` e `cron_secret` criados; `CRON_SECRET` posto
+> pelo Roberto; as 4 funções publicadas (`verify_jwt` como no `config.toml`); `send-notifications`
+> e `cleanup-photos` respondem `200` com o segredo e `401` sem ele; bucket `photos` com 5 MB e só
+> JPEG; RLS ligada em todas as tabelas; `orphan_photos` dá `0`. Falta: a migração de afinação
+> (`20261214000200`), a região das funções na app, Auth (OTP, SMTP, Apple, Google, redirecionamento)
+> e o plano Pro. Restos da versão em português por apagar no painel: bucket `fotos` e funções
+> `sair-do-espaco` e `limpar-fotos`.
+>
+> **Lição:** nos projetos Supabase novos, as tabelas, sequências e funções criadas em `public` não
+> ficam com permissões automáticas para `anon`, `authenticated` nem `service_role`. Cada migração tem
+> de dar, ela própria, as permissões de que precisa (incluindo à `service_role`, que as funções Edge
+> usam). O `supabase/tests/shim.sql` imita isto, para os testes locais o apanharem.
+
 - [ ] **Roberto (com Claude):** criar o projeto Supabase na região `eu-central-1` (Frankfurt). Plano Pro antes do lançamento público (cópias de segurança diárias, o projeto não pausa).
 - [ ] **Roberto (com Claude):** na primeira ligação (`npx supabase link`), reconciliar `supabase/config.toml` com o que a CLI mostra do projeto remoto: `project_id`, a versão do Postgres (`[db] major_version`, hoje 16 no ficheiro) e as definições de Auth. Não fazer `config push` sem ler as diferenças.
 - [ ] **Roberto (com Claude):** aplicar as migrações de `supabase/migrations/` (`npx supabase db push` ou a ferramenta MCP), pela ordem dos nomes.
