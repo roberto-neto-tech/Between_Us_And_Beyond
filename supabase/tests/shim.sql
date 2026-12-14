@@ -34,6 +34,11 @@ $$ select (string_to_array(name, '/'))[1:greatest(cardinality(string_to_array(na
 
 grant all on all tables in schema auth, storage to service_role;
 grant select, insert, update, delete on storage.objects to authenticated;
-alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
-alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
-alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;
+
+-- Privilégios por omissão como nos projetos Supabase novos: as tabelas, sequências e funções que
+-- as migrações criam em `public` NÃO ficam abertas a anon, authenticated nem service_role. Cada
+-- permissão tem de estar escrita numa migração (como na base de dados real). As funções também
+-- não ficam com execute para PUBLIC: no projeto real, pg_default_acl do dono postgres é
+-- {postgres=X/postgres}. Não alargar isto para fazer passar um teste: o que falhar aqui falha
+-- em produção.
+alter default privileges revoke execute on functions from public;

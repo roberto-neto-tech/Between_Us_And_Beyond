@@ -56,3 +56,8 @@ begin
   if j ? 'error' then raise exception '%', j ->> 'error'; end if;
   return jsonb_populate_record(null::public.spaces, j -> 'space');
 end $$;
+
+-- O shim tira o execute por omissão a PUBLIC; os auxiliares são chamados já como authenticated/service_role.
+grant execute on all functions in schema tests to public;
+-- Idem para os auxiliares que cada teste cria no esquema `tests` (só neste esquema, nunca em `public`).
+alter default privileges in schema tests grant execute on functions to public;
