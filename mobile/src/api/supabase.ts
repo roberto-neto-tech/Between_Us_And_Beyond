@@ -12,7 +12,7 @@ import { supabase } from '../lib/supabase';
 import { LARGURA_ICONE, LARGURA_MAX, prepararFoto } from '../momentos/fotos';
 import type { Api } from './api';
 import { criarCacheUrls } from './cacheUrls';
-import { ErroApp, codigoDe, eErroDeRede } from './erros';
+import { ErroApp, codigoDaBd, codigoDe, eErroDeRede } from './erros';
 import { erroAoConfirmarCodigo, erroAoEnviarCodigo } from './errosAuth';
 import {
   colunasDeEspaco,
@@ -21,6 +21,7 @@ import {
   linhaDeMomento,
   momentoDe,
   perfilDe,
+  tratamentoParaBd,
   type LinhaDia,
   type LinhaEspaco,
   type LinhaMomento,
@@ -79,21 +80,21 @@ async function userId(): Promise<string> {
 
 async function espacoAtivoId(): Promise<string> {
   const uid = await userId();
-  const r = await supabase.from('membros').select('espaco_id').eq('user_id', uid).eq('estado', 'ativo').maybeSingle();
+  const r = await supabase.from('members').select('space_id').eq('user_id', uid).eq('status', 'active').maybeSingle();
   const d = ok(r);
   if (!d) throw new ErroApp('sem_espaco');
-  return d.espaco_id as string;
+  return d.space_id as string;
 }
 
 async function chamarFuncao(nome: string, corpo?: Record<string, unknown>): Promise<void> {
   const { error } = await supabase.functions.invoke(nome, corpo ? { method: 'POST', body: corpo } : { method: 'POST' });
   if (!error) return;
-  // Erros HTTP das funções trazem `{erro: codigo}` no corpo.
+  // Erros HTTP das funções trazem `{error: codigo}` no corpo.
   const resp = (error as FunctionsHttpError).context;
   if (resp && typeof resp.json === 'function') {
     try {
-      const resposta = (await resp.json()) as { erro?: string };
-      if (resposta?.erro) throw new ErroApp(resposta.erro);
+      const resposta = (await resp.json()) as { error?: string };
+      if (resposta?.error) throw new ErroApp(codigoDaBd(resposta.error));
     } catch (e) {
       if (e instanceof ErroApp) throw e;
     }
@@ -149,12 +150,12 @@ async function redimensionar(uri: string, largura?: number, max = LARGURA_MAX): 
   return prepararFoto(uri, l, max);
 }
 
-/** Envia uma foto já preparada para o bucket `fotos`, em `{espaco}/{eu}/{prefixo}{uuid}.jpg`. */
+/** Envia uma foto já preparada para o bucket `photos`, em `{espaco}/{eu}/{prefixo}{uuid}.jpg`. */
 async function enviarParaFotos(uri: string, prefixo: string): Promise<string> {
   const [uid, espacoId] = await Promise.all([userId(), espacoAtivoId()]);
   const bytes = await new File(uri).arrayBuffer();
   const caminho = `${espacoId}/${uid}/${prefixo}${Crypto.randomUUID()}.jpg`;
-  const { error } = await supabase.storage.from('fotos').upload(caminho, bytes, {
+  const { error } = await supabase.storage.from('photos').upload(caminho, bytes, {
     contentType: 'image/jpeg',
     upsert: false,
   });
@@ -163,7 +164,7 @@ async function enviarParaFotos(uri: string, prefixo: string): Promise<string> {
 }
 
 async function perfilDoUtilizador(uid: string): Promise<ReturnType<typeof perfilDe> | null> {
-  const r = await supabase.from('perfis').select('*').eq('user_id', uid).maybeSingle();
+  const r = await supabase.from('profiles').select('*').eq('user_id', uid).maybeSingle();
   const d = ok(r);
   return d ? perfilDe(d as LinhaPerfil) : null;
 }
@@ -215,11 +216,11 @@ export const apiSupabase: Api = {
   async terminarSessao() {
     // Melhor esforço: este aparelho deixa de receber os avisos desta conta. Se falhar (sem rede), o
     // token fica lembrado para a próxima tentativa, e passa para a conta seguinte que aqui entrar
-    // (`registar_dispositivo`).
+    // (`register_device`).
     const token = await tokenLembrado();
     if (token) {
       try {
-        const { error: e } = await supabase.from('dispositivos').delete().eq('token', token);
+        const { error: e } = await supabase.from('devices').delete().eq('token', token);
         if (!e) await lembrarToken(null);
       } catch {
         // não bloqueia a saída
@@ -235,14 +236,14 @@ export const apiSupabase: Api = {
     return perfilDoUtilizador(await userId());
   },
   async guardarPerfil(nome, tratamento, fuso) {
-    const r = await supabase.rpc('guardar_perfil', { p_nome: nome, p_tratamento: tratamento, p_fuso: fuso });
+    const r = await supabase.rpc('save_profile', { p_name: nome, p_pronoun: tratamentoParaBd(tratamento), p_timezone: fuso });
     return perfilDe(ok(r) as LinhaPerfil);
   },
   async atualizarLembrete(ativo, hora) {
     const uid = await userId();
     const r = await supabase
-      .from('perfis')
-      .update({ lembrete_ativo: ativo, lembrete_hora: hora })
+      .from('profiles')
+      .update({ reminder_enabled: ativo, reminder_time: hora })
       .eq('user_id', uid)
       .select('*')
       .single();
@@ -253,13 +254,13 @@ export const apiSupabase: Api = {
   async meuEspaco() {
     const uid = await userId();
     const m = ok(
-      await supabase.from('membros').select('espaco_id').eq('user_id', uid).eq('estado', 'ativo').maybeSingle(),
+      await supabase.from('members').select('space_id').eq('user_id', uid).eq('status', 'active').maybeSingle(),
     );
     if (!m) return null;
-    const espacoId = m.espaco_id as string;
+    const espacoId = m.space_id as string;
     const [e, outro, eu] = await Promise.all([
-      supabase.from('espacos').select('*').eq('id', espacoId).single(),
-      supabase.from('membros').select('user_id').eq('espaco_id', espacoId).eq('estado', 'ativo').neq('user_id', uid).maybeSingle(),
+      supabase.from('spaces').select('*').eq('id', espacoId).single(),
+      supabase.from('members').select('user_id').eq('space_id', espacoId).eq('status', 'active').neq('user_id', uid).maybeSingle(),
       perfilDoUtilizador(uid),
     ]);
     const espaco = espacoDe(ok(e) as LinhaEspaco);
@@ -270,77 +271,77 @@ export const apiSupabase: Api = {
   },
   async espacosAnteriores() {
     const uid = await userId();
-    const ms = ok(await supabase.from('membros').select('espaco_id').eq('user_id', uid).eq('estado', 'arquivado'));
-    const ids = (ms ?? []).map((x) => x.espaco_id as string);
+    const ms = ok(await supabase.from('members').select('space_id').eq('user_id', uid).eq('status', 'archived'));
+    const ids = (ms ?? []).map((x) => x.space_id as string);
     if (ids.length === 0) return [];
-    const es = ok(await supabase.from('espacos').select('*').in('id', ids).order('criado_em', { ascending: false }));
+    const es = ok(await supabase.from('spaces').select('*').in('id', ids).order('created_at', { ascending: false }));
     return (es as LinhaEspaco[]).map(espacoDe);
   },
   async criarEspaco() {
-    return espacoDe(ok(await supabase.rpc('criar_espaco')) as LinhaEspaco);
+    return espacoDe(ok(await supabase.rpc('create_space')) as LinhaEspaco);
   },
   async entrarEspaco(codigo) {
-    // Devolve `{espaco}` ou `{erro}` (sem levantar, para o servidor poder contar as tentativas falhadas).
-    const r = ok(await supabase.rpc('entrar_com_codigo', { p_codigo: codigo })) as { espaco?: LinhaEspaco; erro?: string } | null;
-    if (!r?.espaco) throw new ErroApp(r?.erro || 'desconhecido');
-    return espacoDe(r.espaco);
+    // Devolve `{space}` ou `{error}` (sem levantar, para o servidor poder contar as tentativas falhadas).
+    const r = ok(await supabase.rpc('join_with_code', { p_code: codigo })) as { space?: LinhaEspaco; error?: string } | null;
+    if (!r?.space) throw new ErroApp(r?.error ? codigoDaBd(r.error) : 'desconhecido');
+    return espacoDe(r.space);
   },
   async definirInicioRelacao(dia) {
     const id = await espacoAtivoId();
-    ok(await supabase.from('espacos').update({ inicio_relacao: dia }).eq('id', id).select('id').single());
+    ok(await supabase.from('spaces').update({ relationship_start: dia }).eq('id', id).select('id').single());
   },
   async atualizarEspaco(campos) {
     const id = await espacoAtivoId();
-    const r = await supabase.from('espacos').update(colunasDeEspaco(campos)).eq('id', id).select('*').single();
+    const r = await supabase.from('spaces').update(colunasDeEspaco(campos)).eq('id', id).select('*').single();
     return espacoDe(ok(r) as LinhaEspaco);
   },
 
   // --- diário ---
   async diasDiario({ espacoId, antes, procura }) {
-    const r = await supabase.rpc('dias_diario', {
-      p_espaco: espacoId,
-      p_antes: antes,
-      p_limite: 40,
-      p_procura: procura,
+    const r = await supabase.rpc('diary_days', {
+      p_space: espacoId,
+      p_before: antes,
+      p_limit: 40,
+      p_search: procura,
     });
     return ((ok(r) ?? []) as LinhaDia[]).map(diaDiarioDe);
   },
   async escreverDiario(dia, texto) {
-    ok(await supabase.rpc('escrever_diario', { p_dia: dia, p_texto: texto }));
+    ok(await supabase.rpc('write_diary', { p_day: dia, p_text: texto }));
   },
   async diasJuntos(espacoId) {
-    const r = await supabase.rpc('estatisticas_diario', { p_espaco: espacoId });
-    const linhas = (ok(r) ?? []) as { dias_juntos: number }[];
-    return linhas[0]?.dias_juntos ?? 0;
+    const r = await supabase.rpc('diary_stats', { p_space: espacoId });
+    const linhas = (ok(r) ?? []) as { days_together: number }[];
+    return linhas[0]?.days_together ?? 0;
   },
 
   // --- momentos ---
   async momentos(espacoId) {
     const id = espacoId ?? (await espacoAtivoId());
     const r = await supabase
-      .from('momentos')
+      .from('moments')
       .select('*')
-      .eq('espaco_id', id)
-      .order('dia', { ascending: false })
-      .order('criado_em', { ascending: false });
+      .eq('space_id', id)
+      .order('day', { ascending: false })
+      .order('created_at', { ascending: false });
     return ((ok(r) ?? []) as LinhaMomento[]).map(momentoDe);
   },
   async guardarMomento({ id, ...campos }) {
     const linha = linhaDeMomento(campos);
     if (id) {
-      const r = await supabase.from('momentos').update(linha).eq('id', id).select('*').single();
+      const r = await supabase.from('moments').update(linha).eq('id', id).select('*').single();
       return momentoDe(ok(r) as LinhaMomento);
     }
     const [uid, espacoId] = await Promise.all([userId(), espacoAtivoId()]);
     const r = await supabase
-      .from('momentos')
-      .insert({ ...linha, espaco_id: espacoId, autor_id: uid })
+      .from('moments')
+      .insert({ ...linha, space_id: espacoId, author_id: uid })
       .select('*')
       .single();
     return momentoDe(ok(r) as LinhaMomento);
   },
   async apagarMomento(id) {
-    const apagados = ok(await supabase.from('momentos').delete().eq('id', id).select('id'));
+    const apagados = ok(await supabase.from('moments').delete().eq('id', id).select('id'));
     if (!apagados || apagados.length === 0) throw new ErroApp('nao_autorizado');
   },
   async enviarFoto(uriLocal, largura) {
@@ -351,7 +352,7 @@ export const apiSupabase: Api = {
   },
   async apagarFotos(caminhos) {
     if (caminhos.length === 0) return;
-    const { data, error } = await supabase.storage.from('fotos').remove(caminhos);
+    const { data, error } = await supabase.storage.from('photos').remove(caminhos);
     if (error) falhar(error);
     if ((data ?? []).length !== caminhos.length) throw new ErroApp('nao_autorizado');
     cacheUrls.limpar(); // simples: recomeça a cache
@@ -365,7 +366,7 @@ export const apiSupabase: Api = {
       else emFalta.push(c);
     }
     if (emFalta.length > 0) {
-      const { data, error } = await supabase.storage.from('fotos').createSignedUrls(emFalta, VALIDADE_URL_S);
+      const { data, error } = await supabase.storage.from('photos').createSignedUrls(emFalta, VALIDADE_URL_S);
       if (error) falhar(error);
       for (const item of data ?? []) {
         if (item.path && item.signedUrl) {
@@ -380,19 +381,19 @@ export const apiSupabase: Api = {
   // --- conta ---
   async registarDispositivo(token, plataforma) {
     // Pela função (e não por upsert): se o token era de outra conta neste aparelho, passa para esta.
-    const { error } = await supabase.rpc('registar_dispositivo', { p_token: token, p_plataforma: plataforma });
+    const { error } = await supabase.rpc('register_device', { p_token: token, p_platform: plataforma });
     if (error) falhar(error);
     await lembrarToken(token);
   },
   async exportarMeusDados() {
-    return ok(await supabase.rpc('exportar_meus_dados'));
+    return ok(await supabase.rpc('export_my_data'));
   },
   async sairDoEspaco() {
-    await chamarFuncao('sair-do-espaco');
+    await chamarFuncao('leave-space');
   },
   async apagarConta() {
     const codigoApple = await codigoAppleParaRevogar();
-    await chamarFuncao('apagar-conta', codigoApple ? { apple_codigo: codigoApple } : undefined);
+    await chamarFuncao('delete-account', codigoApple ? { apple_code: codigoApple } : undefined);
     await lembrarToken(null); // os aparelhos da conta foram apagados com ela
     await supabase.auth.signOut({ scope: 'local' }).catch(() => undefined);
     cacheUrls.limpar();

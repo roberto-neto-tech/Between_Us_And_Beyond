@@ -1,6 +1,6 @@
 // Avisos no aparelho (push): permissão, registo do token, toques nos avisos e atualização do diário.
-// Os avisos vêm da função `enviar-avisos` com `data: {tipo, dia}` (par_escreveu | revelado | lembrete).
-// Nunca trazem texto escrito por alguém: aqui só se lê `tipo` e `dia`.
+// Os avisos vêm da função `send-notifications` com `data: {type, day}` (partner_wrote | revealed | reminder).
+// Nunca trazem texto escrito por alguém: aqui só se lê `type` e `day`.
 import Constants from 'expo-constants';
 import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
@@ -17,14 +17,14 @@ export function destinoDoAviso(_d: DadosAviso | null | undefined): '/(tabs)/diar
   return '/(tabs)/diario';
 }
 
-/** Lê `tipo` e `dia` do `data` de um aviso, ignorando tudo o resto. */
+/** Lê o tipo (`type`) e o dia (`day`) do `data` de um aviso, ignorando tudo o resto. */
 export function dadosDoAviso(data: unknown): DadosAviso {
   const d = (data && typeof data === 'object' ? data : {}) as Record<string, unknown>;
-  const tipo = typeof d.tipo === 'string' ? d.tipo : '';
-  return typeof d.dia === 'string' ? { tipo, dia: d.dia } : { tipo };
+  const tipo = typeof d.type === 'string' ? d.type : '';
+  return typeof d.day === 'string' ? { tipo, dia: d.day } : { tipo };
 }
 
-/** Canal de avisos no Android. O mesmo nome vai em `channelId` nas mensagens de `enviar-avisos` e em app.json (`defaultChannel`). */
+/** Canal de avisos no Android. O mesmo nome vai em `channelId` nas mensagens de `send-notifications` e em app.json (`defaultChannel`). */
 export const CANAL_AVISOS = 'default';
 
 function projectId(): string | undefined {

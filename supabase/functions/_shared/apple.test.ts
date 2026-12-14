@@ -64,7 +64,7 @@ Deno.test("revogar: troca o código por um token e revoga-o", async () => {
   const { e, publica } = await configurado();
   const { f, pedidos } = falso({ "/auth/token": ok({ access_token: "acesso-1", refresh_token: "renovar-1" }), "/auth/revoke": () => new Response(null, { status: 200 }) });
   const c = calado();
-  assertEquals(await revogarApple(" codigo-da-apple ", { env: e, fetch: f, agora: AGORA, registo: c.registo }), "revogado");
+  assertEquals(await revogarApple(" codigo-da-apple ", { env: e, fetch: f, agora: AGORA, registo: c.registo }), "revoked");
 
   assertEquals(pedidos.map((p) => p.url), ["https://appleid.apple.com/auth/token", "https://appleid.apple.com/auth/revoke"]);
   assertEquals(pedidos.every((p) => p.tipo === "application/x-www-form-urlencoded"), true);
@@ -84,7 +84,7 @@ Deno.test("revogar: troca o código por um token e revoga-o", async () => {
 Deno.test("revogar: sem refresh_token usa o access_token", async () => {
   const { e } = await configurado();
   const { f, pedidos } = falso({ "/auth/token": ok({ access_token: "acesso-1" }), "/auth/revoke": () => new Response(null, { status: 200 }) });
-  assertEquals(await revogarApple("codigo", { env: e, fetch: f, agora: AGORA, registo: calado().registo }), "revogado");
+  assertEquals(await revogarApple("codigo", { env: e, fetch: f, agora: AGORA, registo: calado().registo }), "revoked");
   assertEquals(pedidos[1].campos.token, "acesso-1");
   assertEquals(pedidos[1].campos.token_type_hint, "access_token");
 });
@@ -93,7 +93,7 @@ Deno.test("revogar: sem código não chama a Apple", async () => {
   const { e } = await configurado();
   const { f, pedidos } = falso({});
   for (const codigo of [undefined, null, "", "   ", 42, { a: 1 }, "x".repeat(3000)]) {
-    assertEquals(await revogarApple(codigo, { env: e, fetch: f, registo: calado().registo }), "sem_codigo");
+    assertEquals(await revogarApple(codigo, { env: e, fetch: f, registo: calado().registo }), "no_code");
   }
   assertEquals(pedidos.length, 0);
 });
@@ -105,47 +105,47 @@ Deno.test("revogar: sem as variáveis configuradas salta e deixa uma linha no re
   for (const falta of [...Object.keys(completo), "todas"]) {
     const v: Record<string, string> = falta === "todas" ? {} : { ...completo, [falta]: "" };
     const c = calado();
-    assertEquals(await revogarApple("codigo", { env: env(v), fetch: f, registo: c.registo }), "sem_configuracao");
+    assertEquals(await revogarApple("codigo", { env: env(v), fetch: f, registo: c.registo }), "not_configured");
     assertEquals(c.linhas.length, 1);
     assert(c.linhas[0].includes("saltada"));
   }
   assertEquals(pedidos.length, 0);
 });
 
-Deno.test("revogar: qualquer falha dá 'falhou' sem lançar", async () => {
+Deno.test("revogar: qualquer falha dá 'failed' sem lançar", async () => {
   const { e } = await configurado();
   const o = () => ({ env: e, agora: AGORA, registo: calado().registo });
   // a Apple recusa o código (já usado ou fora de prazo)
   let x = falso({ "/auth/token": () => new Response(JSON.stringify({ error: "invalid_grant" }), { status: 400 }) });
-  assertEquals(await revogarApple("codigo", { ...o(), fetch: x.f }), "falhou");
+  assertEquals(await revogarApple("codigo", { ...o(), fetch: x.f }), "failed");
   assertEquals(x.pedidos.length, 1);
   // resposta sem tokens
   x = falso({ "/auth/token": ok({}) });
-  assertEquals(await revogarApple("codigo", { ...o(), fetch: x.f }), "falhou");
+  assertEquals(await revogarApple("codigo", { ...o(), fetch: x.f }), "failed");
   // resposta que não é JSON
   x = falso({ "/auth/token": () => new Response("<html>", { status: 200 }) });
-  assertEquals(await revogarApple("codigo", { ...o(), fetch: x.f }), "falhou");
+  assertEquals(await revogarApple("codigo", { ...o(), fetch: x.f }), "failed");
   // a revogação falha
   x = falso({ "/auth/token": ok({ refresh_token: "r" }), "/auth/revoke": () => new Response(null, { status: 500 }) });
-  assertEquals(await revogarApple("codigo", { ...o(), fetch: x.f }), "falhou");
+  assertEquals(await revogarApple("codigo", { ...o(), fetch: x.f }), "failed");
   assertEquals(x.pedidos.length, 2);
   // sem rede
-  assertEquals(await revogarApple("codigo", { ...o(), fetch: () => Promise.reject(new TypeError("rede")) }), "falhou");
+  assertEquals(await revogarApple("codigo", { ...o(), fetch: () => Promise.reject(new TypeError("rede")) }), "failed");
   // chave privada estragada
   const estragada = env({ APPLE_TEAM_ID: "E", APPLE_KEY_ID: "K", APPLE_PRIVATE_KEY: "isto não é uma chave", APPLE_CLIENT_ID: "c" });
   x = falso({});
-  assertEquals(await revogarApple("codigo", { env: estragada, fetch: x.f, registo: calado().registo }), "falhou");
+  assertEquals(await revogarApple("codigo", { env: estragada, fetch: x.f, registo: calado().registo }), "failed");
   assertEquals(x.pedidos.length, 0);
 });
 
-Deno.test("codigoAppleDe: lê apple_codigo do corpo; corpo vazio ou estranho dá null", async () => {
-  const pedido = (corpo?: string) => new Request("http://x/apagar-conta", { method: "POST", body: corpo });
-  assertEquals(await codigoAppleDe(pedido(JSON.stringify({ apple_codigo: "abc" }))), "abc");
+Deno.test("codigoAppleDe: lê apple_code do corpo; corpo vazio ou estranho dá null", async () => {
+  const pedido = (corpo?: string) => new Request("http://x/delete-account", { method: "POST", body: corpo });
+  assertEquals(await codigoAppleDe(pedido(JSON.stringify({ apple_code: "abc" }))), "abc");
   assertEquals(await codigoAppleDe(pedido()), null);
   assertEquals(await codigoAppleDe(pedido("")), null);
   assertEquals(await codigoAppleDe(pedido("{}")), null);
   assertEquals(await codigoAppleDe(pedido("null")), null);
   assertEquals(await codigoAppleDe(pedido("não é json")), null);
-  assertEquals(await codigoAppleDe(pedido(JSON.stringify({ apple_codigo: 5 }))), null);
-  assertEquals(await codigoAppleDe(pedido(JSON.stringify({ apple_codigo: "" }))), null);
+  assertEquals(await codigoAppleDe(pedido(JSON.stringify({ apple_code: 5 }))), null);
+  assertEquals(await codigoAppleDe(pedido(JSON.stringify({ apple_code: "" }))), null);
 });

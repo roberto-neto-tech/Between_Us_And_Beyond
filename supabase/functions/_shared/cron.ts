@@ -1,4 +1,4 @@
-// Quem pode chamar as funções do pg_cron (enviar-avisos e limpar-fotos). Sem dependências, para se testar.
+// Quem pode chamar as funções do pg_cron (send-notifications e cleanup-photos). Sem dependências, para se testar.
 // Estas funções têm `verify_jwt = false` em supabase/config.toml: a verificação é toda feita aqui.
 
 async function resumo(v: string): Promise<Uint8Array> {
@@ -20,7 +20,7 @@ function bearer(req: Request): string | null {
 
 /**
  * O pedido vem do pg_cron (ou de alguém com a chave de serviço)? Aceita:
- * - o cabeçalho `x-cron-segredo` igual à variável `CRON_SEGREDO` (o caminho normal, com o segredo do vault);
+ * - o cabeçalho `x-cron-secret` igual à variável `CRON_SECRET` (o caminho normal, com o segredo do vault);
  * - `Authorization: Bearer <SUPABASE_SERVICE_ROLE_KEY>`, para chamar à mão.
  * Uma variável vazia ou em falta nunca autoriza ninguém.
  */
@@ -28,8 +28,8 @@ export async function autorizadoCron(
   req: Request,
   env: { get(nome: string): string | undefined } = Deno.env,
 ): Promise<boolean> {
-  const segredo = env.get("CRON_SEGREDO") ?? "";
-  const recebido = req.headers.get("x-cron-segredo") ?? "";
+  const segredo = env.get("CRON_SECRET") ?? "";
+  const recebido = req.headers.get("x-cron-secret") ?? "";
   // as duas comparações fazem-se sempre, para o tempo não dizer qual falhou
   const peloSegredo = (await igual(recebido, segredo)) && segredo.length > 0 && recebido.length > 0;
   const chave = env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";

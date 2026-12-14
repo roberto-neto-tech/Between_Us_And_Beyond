@@ -7,7 +7,7 @@ import { isDeepStrictEqual } from "node:util";
 import { converterDiario, converterMomentos, problemasDiario, problemasMomentos, problemasDocumentos } from "./converter.mjs";
 
 export const MIGRADAS = ["diario", "momentos"];
-const BUCKET = "fotos";
+const BUCKET = "photos";
 const LOTE = 100;
 const PAGINA = 1000;
 
@@ -75,10 +75,10 @@ export async function encontrarEspaco(supabase, emails) {
     if (!ids[quem])
       throw new Error(`Não encontrei nenhuma conta com o email ${quer[quem]}. Confirma o email com que entrou na app nova.`);
 
-  const { data: membros, error } = await supabase.from("membros").select("espaco_id,user_id,estado")
-    .in("user_id", [ids.roberto, ids.marina]).eq("estado", "ativo");
+  const { data: membros, error } = await supabase.from("members").select("space_id,user_id,status")
+    .in("user_id", [ids.roberto, ids.marina]).eq("status", "active");
   if (error) throw falhou("Não consegui ler os espaços", error);
-  const de = (id) => membros.find((m) => m.user_id === id)?.espaco_id;
+  const de = (id) => membros.find((m) => m.user_id === id)?.space_id;
   const [eR, eM] = [de(ids.roberto), de(ids.marina)];
   if (!eR || !eM)
     throw new Error(`${!eR ? "O Roberto" : "A Marina"} ainda não tem um espaço ativo na app nova. `
@@ -86,10 +86,10 @@ export async function encontrarEspaco(supabase, emails) {
   if (eR !== eM)
     throw new Error("O Roberto e a Marina não estão no mesmo espaço. Um dos dois tem de entrar no espaço do outro com o código de convite.");
 
-  const { data: espaco, error: erroEspaco } = await supabase.from("espacos").select("id,fechado").eq("id", eR).maybeSingle();
+  const { data: espaco, error: erroEspaco } = await supabase.from("spaces").select("id,closed").eq("id", eR).maybeSingle();
   if (erroEspaco) throw falhou("Não consegui ler o espaço", erroEspaco);
   if (!espaco) throw new Error("O espaço dos dois já não existe. Criem um novo na app e corram isto outra vez.");
-  if (espaco.fechado) throw new Error("O espaço dos dois está fechado. Criem um novo na app e corram isto outra vez.");
+  if (espaco.closed) throw new Error("O espaço dos dois está fechado. Criem um novo na app e corram isto outra vez.");
   return { ids, espacoId: eR };
 }
 
@@ -104,11 +104,11 @@ async function lerTudo(consulta, oQue) {
 }
 
 const ehJpeg = (bytes) => bytes.length > 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
-/** O limite do bucket `fotos` (`file_size_limit`): 5 MB. */
+/** O limite do bucket `photos` (`file_size_limit`): 5 MB. */
 export const MAX_BYTES_FOTO = 5 * 1024 * 1024;
 /** Tamanho em MB com uma casa, arredondado para cima (5 MB e 1 byte aparece como 5,1). */
 const megas = (n) => (Math.ceil((n / (1024 * 1024)) * 10) / 10).toFixed(1).replace(".", ",");
-const CAMPOS_MOMENTO = ["autor_id", "titulo", "dia", "categoria", "local", "texto", "fotos", "extra"];
+const CAMPOS_MOMENTO = ["author_id", "title", "day", "category", "location", "text", "photos", "extra"];
 
 /**
  * Migra o diário e os momentos de `backup` para o espaço do Roberto e da Marina.
@@ -142,11 +142,11 @@ export async function migrar({ supabase, backup, emails, aplicar = false, substi
   for (const { linha, imagens } of itens) {
     for (const id of imagens) {
       const ficheiro = join(copia.imagens, `${id}.jpg`);
-      if (!existsSync(ficheiro)) { problemas.push(`Momento "${linha.legado_id}": falta a imagem ${id}.jpg em ${copia.imagens}.`); continue; }
+      if (!existsSync(ficheiro)) { problemas.push(`Momento "${linha.legacy_id}": falta a imagem ${id}.jpg em ${copia.imagens}.`); continue; }
       const conteudo = readFileSync(ficheiro);
-      if (!ehJpeg(conteudo)) { problemas.push(`Momento "${linha.legado_id}": a imagem ${id}.jpg não é um JPEG.`); continue; }
+      if (!ehJpeg(conteudo)) { problemas.push(`Momento "${linha.legacy_id}": a imagem ${id}.jpg não é um JPEG.`); continue; }
       if (conteudo.length > MAX_BYTES_FOTO) {
-        problemas.push(`Momento "${linha.legado_id}": a imagem ${id}.jpg tem ${megas(conteudo.length)} MB e o limite é 5 MB. Reduz a foto e corre outra vez.`);
+        problemas.push(`Momento "${linha.legacy_id}": a imagem ${id}.jpg tem ${megas(conteudo.length)} MB e o limite é 5 MB. Reduz a foto e corre outra vez.`);
         continue;
       }
       bytes.set(id, conteudo);
@@ -165,26 +165,26 @@ export async function migrar({ supabase, backup, emails, aplicar = false, substi
 
   // 2. Comparar com o que já está na app nova.
   const haDiario = await lerTudo(
-    () => supabase.from("diario").select("autor_id,dia,texto,apagado").eq("espaco_id", espacoId).order("dia").order("autor_id"),
+    () => supabase.from("diary_entries").select("author_id,day,text,deleted").eq("space_id", espacoId).order("day").order("author_id"),
     "o diário");
   const haMomentos = await lerTudo(
-    () => supabase.from("momentos").select(`legado_id,${CAMPOS_MOMENTO.join(",")}`).eq("espaco_id", espacoId)
-      .not("legado_id", "is", null).order("legado_id"),
+    () => supabase.from("moments").select(`legacy_id,${CAMPOS_MOMENTO.join(",")}`).eq("space_id", espacoId)
+      .not("legacy_id", "is", null).order("legacy_id"),
     "os momentos");
 
-  const porChave = new Map(haDiario.map((l) => [`${l.autor_id}/${l.dia}`, l]));
+  const porChave = new Map(haDiario.map((l) => [`${l.author_id}/${l.day}`, l]));
   const diario = { novos: [], iguais: [], diferentes: [] };
   for (const l of linhasDiario) {
-    const ha = porChave.get(`${l.autor_id}/${l.dia}`);
+    const ha = porChave.get(`${l.author_id}/${l.day}`);
     if (!ha) diario.novos.push(l);
-    else if (!ha.apagado && ha.texto === l.texto) diario.iguais.push(l);
+    else if (!ha.deleted && ha.text === l.text) diario.iguais.push(l);
     else diario.diferentes.push(l);
   }
-  const porLegado = new Map(haMomentos.map((m) => [m.legado_id, m]));
+  const porLegado = new Map(haMomentos.map((m) => [m.legacy_id, m]));
   const momentos = { novos: [], iguais: [], diferentes: [], emFalta: [] };
   const jaHouveMigracao = haMomentos.length > 0;
   for (const item of itens) {
-    const ha = porLegado.get(item.linha.legado_id);
+    const ha = porLegado.get(item.linha.legacy_id);
     if (!ha) (jaHouveMigracao ? momentos.emFalta : momentos.novos).push(item);
     else if (CAMPOS_MOMENTO.every((c) => isDeepStrictEqual(ha[c], item.linha[c]))) momentos.iguais.push(item);
     else momentos.diferentes.push(item);
@@ -198,10 +198,10 @@ export async function migrar({ supabase, backup, emails, aplicar = false, substi
     log(substituir
       ? "Com --substituir, o que está diferente na app nova volta a ficar como na cópia de segurança:"
       : "O que foi mudado (ou apagado) na app nova fica como está. Para repor o da cópia de segurança, junta --substituir:");
-    for (const l of diario.diferentes) log(`  · diário de ${l.dia} (${nomeDe(l.autor_id)})`);
+    for (const l of diario.diferentes) log(`  · diário de ${l.day} (${nomeDe(l.author_id)})`);
     for (const { linha } of momentos.diferentes) {
-      const fotosNovas = porLegado.get(linha.legado_id).fotos?.filter((f) => !linha.fotos.includes(f)).length ?? 0;
-      log(`  · momento "${linha.legado_id}"` + (fotosNovas
+      const fotosNovas = porLegado.get(linha.legacy_id).photos?.filter((f) => !linha.photos.includes(f)).length ?? 0;
+      log(`  · momento "${linha.legacy_id}"` + (fotosNovas
         ? ` (+${plural(fotosNovas, "foto", "fotos")} na app nova: com --substituir ${fotosNovas === 1 ? "deixa" : "deixam"} de aparecer no momento)` : ""));
     }
   }
@@ -209,7 +209,7 @@ export async function migrar({ supabase, backup, emails, aplicar = false, substi
     log(substituir
       ? "Com --substituir, os momentos em falta na app nova (apagados lá, ou que falharam antes) voltam a ser criados:"
       : "Momentos em falta na app nova (apagados lá, ou que falharam numa corrida anterior). Ficam de fora; para os criar outra vez, junta --substituir:");
-    for (const { linha } of momentos.emFalta) log(`  · momento "${linha.legado_id}"`);
+    for (const { linha } of momentos.emFalta) log(`  · momento "${linha.legacy_id}"`);
   }
 
   const resultado = {
@@ -236,10 +236,10 @@ export async function migrar({ supabase, backup, emails, aplicar = false, substi
   const gravarDiario = async (linhas, extra, ignoreDuplicates) => {
     for (let i = 0; i < linhas.length; i += LOTE) {
       const lote = linhas.slice(i, i + LOTE);
-      const { error } = await supabase.from("diario")
-        .upsert(lote.map((l) => ({ ...l, ...extra })), { onConflict: "espaco_id,autor_id,dia", ignoreDuplicates });
+      const { error } = await supabase.from("diary_entries")
+        .upsert(lote.map((l) => ({ ...l, ...extra })), { onConflict: "space_id,author_id,day", ignoreDuplicates });
       if (error) {
-        resultado.erros.push(`Diário, dias ${lote[0].dia} a ${lote.at(-1).dia} (${lote.length} metades): ${error.message}`);
+        resultado.erros.push(`Diário, dias ${lote[0].day} a ${lote.at(-1).day} (${lote.length} metades): ${error.message}`);
         continue;
       }
       resultado.gravado.metades += lote.length;
@@ -247,7 +247,7 @@ export async function migrar({ supabase, backup, emails, aplicar = false, substi
     }
   };
   await gravarDiario(diario.novos, {}, true);
-  if (substituir) await gravarDiario(diario.diferentes, { apagado: false, atualizado_em: new Date().toISOString() }, false);
+  if (substituir) await gravarDiario(diario.diferentes, { deleted: false, updated_at: new Date().toISOString() }, false);
 
   // 4. Momentos, um a um: primeiro as fotos, só depois a linha (nunca um momento sem as suas fotos).
   const soSeNaoExistir = new Set(momentos.novos);
@@ -259,7 +259,7 @@ export async function migrar({ supabase, backup, emails, aplicar = false, substi
     n++;
     try {
       for (const [i, id] of imagens.entries()) {
-        const caminho = linha.fotos[i];
+        const caminho = linha.photos[i];
         if (enviadas.has(caminho)) continue;
         const { error } = await supabase.storage.from(BUCKET)
           .upload(caminho, bytes.get(id), { upsert: true, contentType: "image/jpeg" });
@@ -267,13 +267,13 @@ export async function migrar({ supabase, backup, emails, aplicar = false, substi
         enviadas.add(caminho);
         resultado.gravado.imagens++;
       }
-      const { error } = await supabase.from("momentos").upsert([linha], { onConflict: "espaco_id,legado_id", ignoreDuplicates: soSeNaoExistir.has(item) });
+      const { error } = await supabase.from("moments").upsert([linha], { onConflict: "space_id,legacy_id", ignoreDuplicates: soSeNaoExistir.has(item) });
       if (error) throw falhou("as fotos foram enviadas mas o momento não ficou gravado", error);
       resultado.gravado.momentos++;
-      log(`Momento ${n}/${porGravar.length} ("${linha.legado_id}"): ${plural(imagens.length, "foto", "fotos")}, gravado.`);
+      log(`Momento ${n}/${porGravar.length} ("${linha.legacy_id}"): ${plural(imagens.length, "foto", "fotos")}, gravado.`);
     } catch (e) {
-      resultado.erros.push(`Momento "${linha.legado_id}": ${e.message}`);
-      log(`Momento ${n}/${porGravar.length} ("${linha.legado_id}"): falhou, sigo para o próximo.`);
+      resultado.erros.push(`Momento "${linha.legacy_id}": ${e.message}`);
+      log(`Momento ${n}/${porGravar.length} ("${linha.legacy_id}"): falhou, sigo para o próximo.`);
     }
   }
 

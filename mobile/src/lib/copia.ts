@@ -44,11 +44,11 @@ export async function montarZip(dados: unknown, fotos: FotoCopia[]): Promise<str
   return zip.generateAsync({ type: 'base64' });
 }
 
-/** Caminhos das fotos dos meus momentos, tal como vêm de `exportarMeusDados`, sem repetir. */
+/** Caminhos das fotos dos meus momentos (`moments[].photos`), tal como vêm de `exportarMeusDados`, sem repetir. */
 export function caminhosDasFotos(dados: unknown): string[] {
-  const momentos = (dados as { momentos?: unknown } | null)?.momentos;
+  const momentos = (dados as { moments?: unknown } | null)?.moments;
   if (!Array.isArray(momentos)) return [];
-  const todas = momentos.flatMap((m: { fotos?: unknown } | null) => (Array.isArray(m?.fotos) ? m.fotos : []));
+  const todas = momentos.flatMap((m: { photos?: unknown } | null) => (Array.isArray(m?.photos) ? m.photos : []));
   return [...new Set(todas.filter((c): c is string => typeof c === 'string' && c.length > 0))];
 }
 

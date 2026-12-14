@@ -10,13 +10,13 @@ mudam aqui também. A política completa está em `store/privacidade.md`.
 |---|---|
 | Email e identificador da conta | Supabase Auth (`auth.users`): email com código, Apple e Google |
 | Nome e imagem de perfil da Google | Supabase Auth guarda o que a Google envia ao entrar; a app não os mostra |
-| Nome a mostrar, tratamento, fuso, lembrete | tabela `perfis` |
-| Espaço (código, nome, ícone, data de início, membros) | tabelas `espacos` e `membros` |
-| Textos do diário | tabela `diario` |
-| Momentos (título, data, categoria, local escrito, texto) | tabela `momentos` |
-| Fotos | Storage, bucket privado `fotos` (`{espaco}/{autor}/{uuid}.jpg`) |
-| Identificador do aparelho para avisos | tabela `dispositivos` (token do Expo + `ios`/`android`), enviado ao serviço de avisos do Expo |
-| Registo dos avisos | tabela `avisos` (tipo, dia, nome a mostrar; nunca o texto); apagado 30 dias depois do envio |
+| Nome a mostrar, tratamento, fuso, lembrete | tabela `profiles` |
+| Espaço (código, nome, ícone, data de início, membros) | tabelas `spaces` e `members` |
+| Textos do diário | tabela `diary_entries` |
+| Momentos (título, data, categoria, local escrito, texto) | tabela `moments` |
+| Fotos | Storage, bucket privado `photos` (`{espaco}/{autor}/{uuid}.jpg`) |
+| Identificador do aparelho para avisos | tabela `devices` (token do Expo + `ios`/`android`), enviado ao serviço de avisos do Expo |
+| Registo dos avisos | tabela `notifications` (tipo, dia, nome a mostrar; nunca o texto); apagado 30 dias depois do envio |
 
 O que **não** existe: SDK de estatísticas, de relatórios de falhas ou de anúncios (ver
 `mobile/package.json`); localização (o "local" de um momento é texto escrito à mão); contactos;

@@ -7,12 +7,13 @@ import { Image, type ImageSourcePropType } from 'react-native';
 import { hojeLocal, podeEscrever } from '../lib/datas';
 import type { Api } from './api';
 import { ErroApp } from './erros';
+import { tratamentoParaBd } from './mapeadores';
 import type { DiaDiario, Espaco, Momento, Perfil } from './tipos';
 
 export const DEMO_EU = 'demo-rita';
 export const DEMO_PAR = 'demo-tiago';
 const ESPACO_ID = 'demo-espaco';
-/** O mesmo limite de `dias_diario` no servidor. */
+/** O mesmo limite de `diary_days` no servidor. */
 const POR_PAGINA = 40;
 const MAX_TEXTO = 2000;
 
@@ -267,11 +268,14 @@ export function criarApiDemo(hoje: () => string = hojeLocal): Api {
 
     // --- conta ---
     registarDispositivo: async () => {},
+    // A mesma forma (chaves em inglês) que `export_my_data` devolve na base de dados.
     exportarMeusDados: async () => ({
-      perfil: { ...eu },
-      espaco: { ...espaco },
-      diario: diario.filter((l) => l.eu !== null).map((l) => ({ dia: l.dia, texto: l.eu })),
-      momentos: copia(momentos.filter((m) => m.autorId === DEMO_EU)),
+      profile: { name: eu.nome, pronoun: tratamentoParaBd(eu.tratamento) },
+      diary: diario.filter((l) => l.eu !== null).map((l) => ({ space_id: espaco.id, day: l.dia, text: l.eu })),
+      moments: copia(momentos.filter((m) => m.autorId === DEMO_EU)).map((m) => ({
+        id: m.id, space_id: espaco.id, title: m.titulo, day: m.dia, category: m.categoria,
+        location: m.local, text: m.texto, photos: m.fotos, extra: m.extra,
+      })),
     }),
     sairDoEspaco: async () => indisponivel(),
     apagarConta: async () => indisponivel(),

@@ -7,23 +7,23 @@ import { autorizadoCron } from "../_shared/cron.ts";
 const EXPO = "https://exp.host/--/api/v2/push/send";
 
 Deno.serve(async (req) => {
-  if (req.method !== "POST") return json({ erro: "metodo" }, 405);
-  if (!(await autorizadoCron(req))) return json({ erro: "sem_permissao" }, 401);
+  if (req.method !== "POST") return json({ error: "method" }, 405);
+  if (!(await autorizadoCron(req))) return json({ error: "unauthorized" }, 401);
 
   const sb = clienteServico();
   try {
-    const { error: eL } = await sb.rpc("criar_lembretes", { p_agora: new Date().toISOString() });
+    const { error: eL } = await sb.rpc("create_reminders", { p_now: new Date().toISOString() });
     if (eL) throw eL;
 
-    const { data: avisos, error } = await sb.from("avisos")
-      .select("id, para, tipo, dados, tentativas")
-      .is("enviado_em", null).is("erro", null)
-      .order("criado_em").limit(100);
+    const { data: avisos, error } = await sb.from("notifications")
+      .select("id, recipient_id, type, data, attempts")
+      .is("sent_at", null).is("error", null)
+      .order("created_at").limit(100);
     if (error) throw error;
-    if (!avisos?.length) return json({ ok: true, enviados: 0 });
+    if (!avisos?.length) return json({ ok: true, sent: 0 });
 
-    const { data: disp, error: eD } = await sb.from("dispositivos")
-      .select("token, user_id").in("user_id", [...new Set(avisos.map((a) => a.para))]);
+    const { data: disp, error: eD } = await sb.from("devices")
+      .select("token, user_id").in("user_id", [...new Set(avisos.map((a) => a.recipient_id))]);
     if (eD) throw eD;
 
     const agora = () => new Date().toISOString();
@@ -31,16 +31,16 @@ Deno.serve(async (req) => {
     const mensagens: Msg[] = [];
     const semDispositivo: number[] = [];
     for (const a of avisos) {
-      const tokens = (disp ?? []).filter((d) => d.user_id === a.para).map((d) => d.token);
+      const tokens = (disp ?? []).filter((d) => d.user_id === a.recipient_id).map((d) => d.token);
       if (!tokens.length) { semDispositivo.push(a.id); continue; }
-      const dados = (a.dados ?? {}) as Record<string, unknown>;
+      const dados = (a.data ?? {}) as Record<string, unknown>;
       for (const to of tokens) {
-        mensagens.push({ aviso: a.id, token: to, corpo: mensagemPush(to, a.tipo as TipoAviso, dados) });
+        mensagens.push({ aviso: a.id, token: to, corpo: mensagemPush(to, a.type as TipoAviso, dados) });
       }
     }
 
     if (semDispositivo.length) {
-      await sb.from("avisos").update({ enviado_em: agora(), erro: "sem_dispositivo" }).in("id", semDispositivo);
+      await sb.from("notifications").update({ sent_at: agora(), error: "no_device" }).in("id", semDispositivo);
     }
 
     // Resultados por aviso; o Expo aceita no máximo 100 mensagens por pedido.
@@ -60,7 +60,7 @@ Deno.serve(async (req) => {
         if (!r.ok) erroPedido = `expo_${r.status}`;
         else bilhetes = (await r.json()).data ?? [];
       } catch (_e) {
-        erroPedido = "expo_rede";
+        erroPedido = "expo_network";
       }
       lote.forEach((m, j) => {
         if (erroPedido) { falhaPedido.set(m.aviso, erroPedido); return; }
@@ -68,7 +68,7 @@ Deno.serve(async (req) => {
         const lista = porAviso.get(m.aviso) ?? [];
         if (b?.status === "ok") lista.push({ ok: true });
         else {
-          const codigo = b?.details?.error ?? "desconhecido";
+          const codigo = b?.details?.error ?? "unknown";
           if (codigo === "DeviceNotRegistered") invalidos.push(m.token);
           lista.push({ ok: false, erro: codigo });
         }
@@ -76,24 +76,24 @@ Deno.serve(async (req) => {
       });
     }
 
-    if (invalidos.length) await sb.from("dispositivos").delete().in("token", invalidos);
+    if (invalidos.length) await sb.from("devices").delete().in("token", invalidos);
 
     let enviados = 0;
     for (const a of avisos) {
       if (semDispositivo.includes(a.id)) continue;
-      const d = decidir(a.tentativas, porAviso.get(a.id) ?? [], falhaPedido.get(a.id) ?? null);
+      const d = decidir(a.attempts, porAviso.get(a.id) ?? [], falhaPedido.get(a.id) ?? null);
       if (d.acao === "marcarEnviado") {
-        await sb.from("avisos").update({ enviado_em: agora() }).eq("id", a.id);
+        await sb.from("notifications").update({ sent_at: agora() }).eq("id", a.id);
         enviados++;
       } else if (d.acao === "desistir") {
-        await sb.from("avisos").update({ enviado_em: agora(), erro: d.erro, tentativas: a.tentativas + 1 }).eq("id", a.id);
+        await sb.from("notifications").update({ sent_at: agora(), error: d.erro, attempts: a.attempts + 1 }).eq("id", a.id);
       } else {
-        await sb.from("avisos").update({ tentativas: a.tentativas + 1 }).eq("id", a.id);
+        await sb.from("notifications").update({ attempts: a.attempts + 1 }).eq("id", a.id);
       }
     }
-    return json({ ok: true, enviados });
+    return json({ ok: true, sent: enviados });
   } catch (e) {
-    console.error("enviar-avisos", e);
-    return json({ erro: "falhou" }, 500);
+    console.error("send-notifications", e);
+    return json({ error: "failed" }, 500);
   }
 });

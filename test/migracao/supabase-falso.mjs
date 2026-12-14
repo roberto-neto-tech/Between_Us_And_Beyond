@@ -11,15 +11,16 @@ export function criarFalso({
     { id: MARINA, email: "Marina@Exemplo.test" },
   ],
   membros = [
-    { espaco_id: ESPACO, user_id: ROBERTO, estado: "ativo" },
-    { espaco_id: ESPACO, user_id: MARINA, estado: "ativo" },
+    { space_id: ESPACO, user_id: ROBERTO, status: "active" },
+    { space_id: ESPACO, user_id: MARINA, status: "active" },
   ],
-  espacos = [{ id: ESPACO, fechado: false }],
+  espacos = [{ id: ESPACO, closed: false }],
   diario = [],
   momentos = [],
   falhas = {},
 } = {}) {
-  const tabelas = { membros, espacos, diario, momentos };
+  // pelas chaves que a migração passa a `from()`: os nomes das tabelas da app nova
+  const tabelas = { members: membros, spaces: espacos, diary_entries: diario, moments: momentos };
   const ficheiros = new Map(); // caminho -> { bytes, contentType }
   const chamadas = { upsert: [], upload: [], listUsers: 0 };
 
@@ -48,7 +49,7 @@ export function criarFalso({
         for (const l of linhas) {
           const antiga = tabelas[nome].find((r) => chaves.every((c) => r[c] === l[c]));
           if (antiga) { if (!ignoreDuplicates) Object.assign(antiga, structuredClone(l)); }
-          else tabelas[nome].push({ apagado: false, ...structuredClone(l) });
+          else tabelas[nome].push({ deleted: false, ...structuredClone(l) });
         }
         return Promise.resolve({ data: null, error: null });
       },
@@ -66,7 +67,7 @@ export function criarFalso({
     } } },
     storage: { from(bucket) { return {
       async upload(caminho, bytes, opcoes = {}) {
-        chamadas.upload.push({ bucket, caminho, opcoes, tabelaMomentos: tabelas.momentos.length });
+        chamadas.upload.push({ bucket, caminho, opcoes, tabelaMomentos: tabelas.moments.length });
         const erro = falhas.upload?.(caminho);
         if (erro) return { data: null, error: { message: erro } };
         if (ficheiros.has(caminho) && !opcoes.upsert) return { data: null, error: { message: "The resource already exists" } };

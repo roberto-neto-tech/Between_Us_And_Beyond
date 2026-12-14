@@ -47,14 +47,14 @@ test("encontrarEspaco: procura em todas as páginas de utilizadores", async () =
 test("encontrarEspaco: conta em falta, espaços diferentes, espaço fechado e emails iguais", async () => {
   await assert.rejects(encontrarEspaco(criarFalso({ utilizadores: [{ id: ROBERTO, email: emails.roberto }] }), emails), /marina@exemplo\.test/);
   await assert.rejects(encontrarEspaco(criarFalso({ membros: [
-    { espaco_id: ESPACO, user_id: ROBERTO, estado: "ativo" },
-    { espaco_id: "outro", user_id: MARINA, estado: "ativo" },
+    { space_id: ESPACO, user_id: ROBERTO, status: "active" },
+    { space_id: "outro", user_id: MARINA, status: "active" },
   ] }), emails), /mesmo espaço/);
   await assert.rejects(encontrarEspaco(criarFalso({ membros: [
-    { espaco_id: ESPACO, user_id: ROBERTO, estado: "ativo" },
-    { espaco_id: ESPACO, user_id: MARINA, estado: "saiu" },
+    { space_id: ESPACO, user_id: ROBERTO, status: "active" },
+    { space_id: ESPACO, user_id: MARINA, status: "left" },
   ] }), emails), /espaço/);
-  await assert.rejects(encontrarEspaco(criarFalso({ espacos: [{ id: ESPACO, fechado: true }] }), emails), /fechado/);
+  await assert.rejects(encontrarEspaco(criarFalso({ espacos: [{ id: ESPACO, closed: true }] }), emails), /fechado/);
   await assert.rejects(encontrarEspaco(criarFalso(), { roberto: emails.roberto, marina: emails.roberto }), /diferentes/);
 });
 
@@ -67,7 +67,7 @@ test("ensaio (sem aplicar): mostra o resumo e não escreve nada", async () => {
   assert.equal(r.aplicado, false);
   assert.equal(falso.chamadas.upsert.length, 0);
   assert.equal(falso.chamadas.upload.length, 0);
-  assert.equal(falso.tabelas.diario.length, 0);
+  assert.equal(falso.tabelas.diary_entries.length, 0);
 });
 
 test("aplicar: grava o diário, envia as fotos antes de gravar o momento", async () => {
@@ -76,25 +76,25 @@ test("aplicar: grava o diário, envia as fotos antes de gravar o momento", async
   assert.deepEqual(r.erros, []);
   assert.equal(r.aplicado, true);
 
-  assert.equal(falso.tabelas.diario.length, 3);
-  assert.ok(falso.tabelas.diario.every((l) => l.sempre_visivel === true && l.espaco_id === ESPACO));
-  assert.deepEqual(falso.tabelas.diario.map((l) => [l.dia, l.autor_id]).sort(), [
+  assert.equal(falso.tabelas.diary_entries.length, 3);
+  assert.ok(falso.tabelas.diary_entries.every((l) => l.always_visible === true && l.space_id === ESPACO));
+  assert.deepEqual(falso.tabelas.diary_entries.map((l) => [l.day, l.author_id]).sort(), [
     ["2026-08-14", ROBERTO], ["2026-08-14", MARINA], ["2026-08-16", ROBERTO],
   ].sort());
-  assert.equal(falso.tabelas.diario.find((l) => l.autor_id === MARINA).texto, "Trouxeste-me chá sem eu pedir.");
-  assert.ok(falso.chamadas.upsert.filter((c) => c.tabela === "diario").every((c) => c.onConflict === "espaco_id,autor_id,dia"));
+  assert.equal(falso.tabelas.diary_entries.find((l) => l.author_id === MARINA).text, "Trouxeste-me chá sem eu pedir.");
+  assert.ok(falso.chamadas.upsert.filter((c) => c.tabela === "diary_entries").every((c) => c.onConflict === "space_id,author_id,day"));
 
-  assert.equal(falso.tabelas.momentos.length, 1);
-  const m = falso.tabelas.momentos[0];
-  assert.equal(m.legado_id, "m1");
-  assert.equal(m.autor_id, MARINA);
+  assert.equal(falso.tabelas.moments.length, 1);
+  const m = falso.tabelas.moments[0];
+  assert.equal(m.legacy_id, "m1");
+  assert.equal(m.author_id, MARINA);
   assert.deepEqual(m.extra, { pais: "PT" });
-  assert.deepEqual(m.fotos, [`${ESPACO}/${MARINA}/${"a".repeat(32)}.jpg`, `${ESPACO}/${MARINA}/${"b".repeat(32)}.jpg`]);
-  assert.ok(falso.chamadas.upsert.filter((c) => c.tabela === "momentos").every((c) => c.onConflict === "espaco_id,legado_id"));
+  assert.deepEqual(m.photos, [`${ESPACO}/${MARINA}/${"a".repeat(32)}.jpg`, `${ESPACO}/${MARINA}/${"b".repeat(32)}.jpg`]);
+  assert.ok(falso.chamadas.upsert.filter((c) => c.tabela === "moments").every((c) => c.onConflict === "space_id,legacy_id"));
 
-  assert.deepEqual([...falso.ficheiros.keys()].sort(), [...m.fotos].sort());
+  assert.deepEqual([...falso.ficheiros.keys()].sort(), [...m.photos].sort());
   for (const u of falso.chamadas.upload) {
-    assert.equal(u.bucket, "fotos");
+    assert.equal(u.bucket, "photos");
     assert.deepEqual(u.opcoes, { upsert: true, contentType: "image/jpeg" });
     assert.equal(u.tabelaMomentos, 0, "as fotos sobem antes de a linha do momento existir");
   }
@@ -119,51 +119,51 @@ test("correr duas vezes não duplica nem volta a escrever", async () => {
 test("o que foi mudado na app nova não é substituído (só com substituir)", async () => {
   const falso = criarFalso();
   await correr(falso, { aplicar: true });
-  falso.tabelas.diario.find((l) => l.autor_id === MARINA).texto = "Editado na app nova.";
-  falso.tabelas.diario.find((l) => l.dia === "2026-08-16").apagado = true;
-  falso.tabelas.momentos[0].titulo = "Título novo";
+  falso.tabelas.diary_entries.find((l) => l.author_id === MARINA).text = "Editado na app nova.";
+  falso.tabelas.diary_entries.find((l) => l.day === "2026-08-16").deleted = true;
+  falso.tabelas.moments[0].title = "Título novo";
 
   const linhas = [];
   const r = await correr(falso, { aplicar: true, log: (s) => linhas.push(s) });
   assert.deepEqual(r.diario, { novos: 0, iguais: 1, diferentes: 2 });
   assert.deepEqual(r.momentos, { novos: 0, iguais: 0, diferentes: 1, emFalta: 0 });
-  assert.equal(falso.tabelas.diario.find((l) => l.autor_id === MARINA).texto, "Editado na app nova.");
-  assert.equal(falso.tabelas.momentos[0].titulo, "Título novo");
+  assert.equal(falso.tabelas.diary_entries.find((l) => l.author_id === MARINA).text, "Editado na app nova.");
+  assert.equal(falso.tabelas.moments[0].title, "Título novo");
   assert.ok(linhas.some((l) => l.includes("--substituir")));
   assert.ok(!linhas.join("\n").includes("Editado na app nova."), "nunca mostra o texto do diário");
 
   const r2 = await correr(falso, { aplicar: true, substituir: true });
   assert.deepEqual(r2.erros, []);
-  const marina = falso.tabelas.diario.find((l) => l.autor_id === MARINA);
-  assert.equal(marina.texto, "Trouxeste-me chá sem eu pedir.");
-  assert.equal(falso.tabelas.diario.find((l) => l.dia === "2026-08-16").apagado, false);
-  assert.equal(falso.tabelas.momentos[0].titulo, "Piquenique no jardim inventado");
-  assert.equal(falso.tabelas.diario.length, 3);
-  assert.equal(falso.tabelas.momentos.length, 1);
+  const marina = falso.tabelas.diary_entries.find((l) => l.author_id === MARINA);
+  assert.equal(marina.text, "Trouxeste-me chá sem eu pedir.");
+  assert.equal(falso.tabelas.diary_entries.find((l) => l.day === "2026-08-16").deleted, false);
+  assert.equal(falso.tabelas.moments[0].title, "Piquenique no jardim inventado");
+  assert.equal(falso.tabelas.diary_entries.length, 3);
+  assert.equal(falso.tabelas.moments.length, 1);
 });
 
 test("se uma foto falha, o momento não é gravado; o resto continua e o erro diz qual", async () => {
   const falso = criarFalso({ falhas: { upload: (c) => (c.includes("bbbb") ? "rede em baixo" : null) } });
   const r = await correr(falso, { aplicar: true });
-  assert.equal(falso.tabelas.momentos.length, 0);
-  assert.equal(falso.tabelas.diario.length, 3);
+  assert.equal(falso.tabelas.moments.length, 0);
+  assert.equal(falso.tabelas.diary_entries.length, 3);
   assert.equal(r.erros.length, 1);
   assert.match(r.erros[0], /m1/);
   assert.match(r.erros[0], /rede em baixo/);
   assert.deepEqual(r.gravado, { metades: 3, momentos: 0, imagens: 1 });
 
   // na corrida seguinte, já sem falha, o momento entra
-  const falso2 = criarFalso({ diario: falso.tabelas.diario });
+  const falso2 = criarFalso({ diario: falso.tabelas.diary_entries });
   const r2 = await correr(falso2, { aplicar: true });
   assert.deepEqual(r2.erros, []);
-  assert.equal(falso2.tabelas.momentos.length, 1);
+  assert.equal(falso2.tabelas.moments.length, 1);
 });
 
 test("se o diário falha, diz que dias e continua para os momentos", async () => {
-  const falso = criarFalso({ falhas: { upsert: (t) => (t === "diario" ? "tempo esgotado" : null) } });
+  const falso = criarFalso({ falhas: { upsert: (t) => (t === "diary_entries" ? "tempo esgotado" : null) } });
   const r = await correr(falso, { aplicar: true });
-  assert.equal(falso.tabelas.diario.length, 0);
-  assert.equal(falso.tabelas.momentos.length, 1);
+  assert.equal(falso.tabelas.diary_entries.length, 0);
+  assert.equal(falso.tabelas.moments.length, 1);
   assert.equal(r.erros.length, 1);
   assert.match(r.erros[0], /2026-08-14.*2026-08-16.*tempo esgotado/);
 });
@@ -227,9 +227,9 @@ test("momento apagado na app nova não volta sozinho; só com substituir", async
   const falso = criarFalso();
   const args = { supabase: falso, backup: pasta, emails, log: calado };
   await migrar({ ...args, aplicar: true });
-  assert.equal(falso.tabelas.momentos.length, 2);
+  assert.equal(falso.tabelas.moments.length, 2);
 
-  falso.tabelas.momentos.splice(falso.tabelas.momentos.findIndex((m) => m.legado_id === "m1"), 1);
+  falso.tabelas.moments.splice(falso.tabelas.moments.findIndex((m) => m.legacy_id === "m1"), 1);
   const [upserts, uploads] = [falso.chamadas.upsert.length, falso.chamadas.upload.length];
   const linhas = [];
   const r = await migrar({ ...args, aplicar: true, log: (s) => linhas.push(s) });
@@ -237,13 +237,13 @@ test("momento apagado na app nova não volta sozinho; só com substituir", async
   assert.deepEqual(r.gravado, { metades: 0, momentos: 0, imagens: 0 });
   assert.equal(falso.chamadas.upsert.length, upserts);
   assert.equal(falso.chamadas.upload.length, uploads);
-  assert.equal(falso.tabelas.momentos.length, 1);
+  assert.equal(falso.tabelas.moments.length, 1);
   assert.ok(linhas.some((l) => l.includes("em falta") && l.includes("--substituir")));
   assert.ok(linhas.some((l) => l.includes('momento "m1"')));
 
   const r2 = await migrar({ ...args, aplicar: true, substituir: true });
   assert.deepEqual(r2.erros, []);
-  assert.deepEqual(falso.tabelas.momentos.map((m) => m.legado_id).sort(), ["m1", "m2"]);
+  assert.deepEqual(falso.tabelas.moments.map((m) => m.legacy_id).sort(), ["m1", "m2"]);
 });
 
 test("o que é novo entra sem escrever por cima (ignoreDuplicates); só o substituir faz merge", async () => {
@@ -252,8 +252,8 @@ test("o que é novo entra sem escrever por cima (ignoreDuplicates); só o substi
   assert.ok(falso.chamadas.upsert.length >= 2);
   assert.ok(falso.chamadas.upsert.every((c) => c.ignoreDuplicates === true));
 
-  falso.tabelas.diario[0].texto = "Mudado.";
-  falso.tabelas.momentos[0].titulo = "Mudado";
+  falso.tabelas.diary_entries[0].text = "Mudado.";
+  falso.tabelas.moments[0].title = "Mudado";
   falso.chamadas.upsert.length = 0;
   await correr(falso, { aplicar: true, substituir: true });
   assert.equal(falso.chamadas.upsert.length, 2);
@@ -268,19 +268,19 @@ test("linha que apareceu entre a leitura e a escrita não é pisada", async () =
   falso.from = (nome) => {
     const q = selectOriginal(nome);
     // os momentos leem-se depois do diário: nesta altura o diário já foi lido (vazio)
-    if (nome === "momentos" && !lido) { lido = true; falso.tabelas.diario.push(
-      { espaco_id: ESPACO, autor_id: ROBERTO, dia: "2026-08-16", texto: "Escrito agora.", apagado: false, sempre_visivel: false }); }
+    if (nome === "moments" && !lido) { lido = true; falso.tabelas.diary_entries.push(
+      { space_id: ESPACO, author_id: ROBERTO, day: "2026-08-16", text: "Escrito agora.", deleted: false, always_visible: false }); }
     return q;
   };
   await correr(falso, { aplicar: true });
-  assert.equal(falso.tabelas.diario.find((l) => l.dia === "2026-08-16").texto, "Escrito agora.");
-  assert.equal(falso.tabelas.diario.length, 3);
+  assert.equal(falso.tabelas.diary_entries.find((l) => l.day === "2026-08-16").text, "Escrito agora.");
+  assert.equal(falso.tabelas.diary_entries.length, 3);
 });
 
 test("fotos juntas na app nova aparecem na linha do que está diferente", async () => {
   const falso = criarFalso();
   await correr(falso, { aplicar: true });
-  falso.tabelas.momentos[0].fotos.push(`${ESPACO}/${MARINA}/nova.jpg`);
+  falso.tabelas.moments[0].photos.push(`${ESPACO}/${MARINA}/nova.jpg`);
   const linhas = [];
   await correr(falso, { log: (s) => linhas.push(s) });
   assert.ok(linhas.some((l) => l.includes('momento "m1"') && l.includes("+1 foto na app nova")), linhas.join("\n"));

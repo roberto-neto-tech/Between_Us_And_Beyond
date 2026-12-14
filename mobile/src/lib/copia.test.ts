@@ -6,12 +6,12 @@ jest.mock('expo-file-system', () => ({ File: jest.fn(), Paths: { cache: 'cache:/
 jest.mock('expo-sharing', () => ({ isAvailableAsync: jest.fn(), shareAsync: jest.fn() }));
 
 const DADOS = {
-  perfil: { nome: 'Rui', tratamento: 'ele' },
-  diario: [{ espaco_id: 'e1', dia: '2026-12-01', texto: 'O teu riso ao pequeno-almoço.' }],
-  momentos: [
-    { id: 'm1', titulo: 'Praia', fotos: ['e1/u1/a.jpg', 'e1/u1/b.jpg'] },
-    { id: 'm2', titulo: 'Jantar', fotos: ['e1/u1/a.jpg'] },
-    { id: 'm3', titulo: 'Sem fotos', fotos: [] },
+  profile: { name: 'Rui', pronoun: 'he' },
+  diary: [{ space_id: 'e1', day: '2026-12-01', text: 'O teu riso ao pequeno-almoço.' }],
+  moments: [
+    { id: 'm1', title: 'Praia', photos: ['e1/u1/a.jpg', 'e1/u1/b.jpg'] },
+    { id: 'm2', title: 'Jantar', photos: ['e1/u1/a.jpg'] },
+    { id: 'm3', title: 'Sem fotos', photos: [] },
   ],
 };
 // "ola" em base64 (o conteúdo não tem de ser uma imagem a sério).
@@ -62,7 +62,7 @@ describe('caminhosDasFotos', () => {
     expect(caminhosDasFotos(DADOS)).toEqual(['e1/u1/a.jpg', 'e1/u1/b.jpg']);
   });
   it('dados sem momentos (ou com outra forma) não têm fotos', () => {
-    expect(caminhosDasFotos({ diario: [] })).toEqual([]);
+    expect(caminhosDasFotos({ diary: [] })).toEqual([]);
     expect(caminhosDasFotos(null)).toEqual([]);
   });
 });
@@ -79,7 +79,7 @@ describe('prepararCopia', () => {
   });
   it('sem fotos não pede URLs', async () => {
     const urls = jest.fn();
-    await prepararCopia({ exportar: async () => ({ diario: [], momentos: [] }), urls, descarregar: jest.fn() });
+    await prepararCopia({ exportar: async () => ({ diary: [], moments: [] }), urls, descarregar: jest.fn() });
     expect(urls).not.toHaveBeenCalled();
   });
   it('se faltar uma foto, falha (a cópia nunca fica a meio)', async () => {

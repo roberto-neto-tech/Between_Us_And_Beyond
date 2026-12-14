@@ -1,4 +1,4 @@
-// Sair de um espaço (usado por sair-do-espaco e apagar-conta). Sem dependências, para se testar com um cliente falso.
+// Sair de um espaço (usado por leave-space e delete-account). Sem dependências, para se testar com um cliente falso.
 
 type Erro = { error: unknown };
 /** O mínimo do cliente Supabase (service_role) de que a saída precisa. */
@@ -12,10 +12,10 @@ export type ClienteSaida = {
   };
 };
 
-// Apaga tudo em fotos/{espaco}/{user}/ (paginado, lotes de 100).
+// Apaga tudo em photos/{espaco}/{user}/ (paginado, lotes de 100).
 export async function apagarFotos(sb: ClienteSaida, espaco: string, user: string): Promise<void> {
   const prefixo = `${espaco}/${user}`;
-  const balde = sb.storage.from("fotos");
+  const balde = sb.storage.from("photos");
   for (;;) {
     const { data, error } = await balde.list(prefixo, { limit: 1000 });
     if (error) throw error;
@@ -31,11 +31,11 @@ export async function apagarFotos(sb: ClienteSaida, espaco: string, user: string
 /**
  * Sai de um espaço. Primeiro a base de dados (tudo ou nada): se falhar, nada mudou e pode repetir-se.
  * Só depois as fotos, em melhor esforço: se falhar fica registado e a saída conta como feita.
- * Os ficheiros que ficarem deixam de ser legíveis pelo par (regra `fotos_ler`: o dono já não é membro)
- * e a limpeza diária (`limpar-fotos`) apaga-os.
+ * Os ficheiros que ficarem deixam de ser legíveis pelo par (regra `photos_read`: o dono já não é membro)
+ * e a limpeza diária (`cleanup-photos`) apaga-os.
  */
 export async function sairDe(sb: ClienteSaida, espaco: string, user: string, registo: Pick<Console, "error"> = console): Promise<void> {
-  const { error } = await sb.rpc("sair_do_espaco_bd", { p_user: user, p_espaco: espaco });
+  const { error } = await sb.rpc("leave_space_db", { p_user: user, p_space: espaco });
   if (error) throw error;
   try {
     await apagarFotos(sb, espaco, user);

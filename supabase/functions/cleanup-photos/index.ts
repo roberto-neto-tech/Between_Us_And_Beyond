@@ -4,18 +4,19 @@ import { autorizadoCron } from "../_shared/cron.ts";
 import { limparTudo } from "../_shared/limpeza.ts";
 
 Deno.serve(async (req) => {
-  if (req.method !== "POST") return json({ erro: "metodo" }, 405);
-  if (!(await autorizadoCron(req))) return json({ erro: "sem_permissao" }, 401);
+  if (req.method !== "POST") return json({ error: "method" }, 405);
+  if (!(await autorizadoCron(req))) return json({ error: "unauthorized" }, 401);
   try {
-    const { erroFotos, ...r } = await limparTudo(clienteServico());
+    const { erroFotos, apagadas, espacos, avisos } = await limparTudo(clienteServico());
+    const r = { deleted: apagadas, spaces: espacos, notifications: avisos };
     if (erroFotos) {
       // A base de dados foi limpa na mesma; as fotos que falharam ficam para a corrida seguinte.
-      console.error("limpar-fotos: fotos por apagar", erroFotos);
-      return json({ erro: "fotos", ...r }, 500);
+      console.error("cleanup-photos: fotos por apagar", erroFotos);
+      return json({ error: "photos", ...r }, 500);
     }
     return json({ ok: true, ...r });
   } catch (e) {
-    console.error("limpar-fotos", e);
-    return json({ erro: "falhou" }, 500);
+    console.error("cleanup-photos", e);
+    return json({ error: "failed" }, 500);
   }
 });

@@ -47,7 +47,7 @@ beforeEach(() => {
   api.apagarConta.mockResolvedValue(undefined);
   api.apagarPedeApple.mockResolvedValue(false);
   api.terminarSessao.mockResolvedValue(undefined);
-  api.exportarMeusDados.mockResolvedValue({ diario: [], momentos: [{ id: 'm1', fotos: ['e1/u1/a.jpg'] }] });
+  api.exportarMeusDados.mockResolvedValue({ diary: [], moments: [{ id: 'm1', photos: ['e1/u1/a.jpg'] }] });
   api.urlsFotos.mockImplementation(async (c: string[]) => Object.fromEntries(c.map((x) => [x, `https://exemplo.test/${x}`])));
 });
 

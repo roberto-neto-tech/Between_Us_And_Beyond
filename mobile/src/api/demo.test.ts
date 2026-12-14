@@ -134,6 +134,22 @@ describe('api de demonstração', () => {
     expect((await nova().momentos())[0]).toMatchObject({ id: 'demo-1', autorId: DEMO_PAR });
   });
 
+  it('exporta os dados com a forma de export_my_data (chaves em inglês), só o que é meu', async () => {
+    const api = nova();
+    const dados = (await api.exportarMeusDados()) as {
+      profile: Record<string, unknown>;
+      diary: Record<string, unknown>[];
+      moments: (Record<string, unknown> & { photos: string[] })[];
+    };
+    expect(Object.keys(dados)).toEqual(['profile', 'diary', 'moments']);
+    expect(dados.profile).toEqual({ name: expect.any(String), pronoun: expect.stringMatching(/^(he|she|neutral)$/) });
+    expect(Object.keys(dados.diary[0])).toEqual(['space_id', 'day', 'text']);
+    const meus = (await api.momentos()).filter((m) => m.autorId === DEMO_EU);
+    expect(dados.moments.map((m) => m.id)).toEqual(meus.map((m) => m.id));
+    expect(Object.keys(dados.moments[0])).toEqual(['id', 'space_id', 'title', 'day', 'category', 'location', 'text', 'photos', 'extra']);
+    expect(dados.moments.flatMap((m) => m.photos)).toEqual(meus.flatMap((m) => m.fotos));
+  });
+
   it('não deixa sair nem apagar a conta', async () => {
     const api = nova();
     expect(await codigo(api.sairDoEspaco())).toBe('demo_indisponivel');

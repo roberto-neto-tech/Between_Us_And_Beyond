@@ -9,7 +9,7 @@ function falso(o: Opcoes = {}) {
   let restantes = (o.ficheiros ?? ["a.jpg", "b.jpg"]).map((name) => ({ id: "x", name }));
   const sb: ClienteSaida = {
     rpc: (nome, args) => {
-      chamadas.push(`rpc:${nome}:${args.p_espaco}:${args.p_user}`);
+      chamadas.push(`rpc:${nome}:${args.p_space}:${args.p_user}`);
       return Promise.resolve({ error: o.erroBd ?? null });
     },
     storage: {
@@ -35,13 +35,13 @@ const calado = { error: () => {} };
 Deno.test("sairDe: primeiro a base de dados, depois as fotos", async () => {
   const { sb, chamadas } = falso();
   await sairDe(sb, "e1", "u1", calado);
-  assertEquals(chamadas, ["rpc:sair_do_espaco_bd:e1:u1", "list:fotos:e1/u1", "remove:e1/u1/a.jpg,e1/u1/b.jpg", "list:fotos:e1/u1"]);
+  assertEquals(chamadas, ["rpc:leave_space_db:e1:u1", "list:photos:e1/u1", "remove:e1/u1/a.jpg,e1/u1/b.jpg", "list:photos:e1/u1"]);
 });
 
 Deno.test("sairDe: se a base de dados falhar, falha e não toca nas fotos", async () => {
-  const { sb, chamadas } = falso({ erroBd: new Error("sem_espaco") });
-  await assertRejects(() => sairDe(sb, "e1", "u1", calado), Error, "sem_espaco");
-  assertEquals(chamadas, ["rpc:sair_do_espaco_bd:e1:u1"]);
+  const { sb, chamadas } = falso({ erroBd: new Error("no_space") });
+  await assertRejects(() => sairDe(sb, "e1", "u1", calado), Error, "no_space");
+  assertEquals(chamadas, ["rpc:leave_space_db:e1:u1"]);
 });
 
 Deno.test("sairDe: se apagar as fotos falhar, regista e conta como saída feita", async () => {

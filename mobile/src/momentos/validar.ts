@@ -1,4 +1,4 @@
-// Validação do editor de momentos (os limites são os da tabela `momentos`).
+// Validação do editor de momentos (os limites são os da tabela `moments`).
 import { lerData, paraCampoData } from '../lib/datas';
 import { t } from '../textos';
 import type { Momento } from '../api';

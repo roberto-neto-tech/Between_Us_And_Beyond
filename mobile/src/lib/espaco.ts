@@ -8,7 +8,7 @@ export function nomeDoEspaco(e: Pick<Espaco, 'nome'> | null | undefined): string
   return e?.nome ?? t('nomeApp');
 }
 
-/** Máximo de caracteres de um nome escrito em "Outro…" (o mesmo limite da tabela `espacos`). */
+/** Máximo de caracteres de um nome escrito em "Outro…" (o mesmo limite da tabela `spaces`). */
 export const NOME_ESPACO_MAX = 30;
 
 /** O nome escrito em "Outro…", aparado; null se estiver vazio ou passar do limite. */
@@ -20,7 +20,7 @@ export function nomeEspacoValido(s: string): string | null {
 /** Os 20 emojis da app atual (src/app.html, ICONES). */
 export const EMOJIS_ESPACO = ['🐚', '🥾', '⛰️', '🏖️', '🏙️', '🌲', '🚲', '⛵', '✈️', '🚆', '🚗', '🏕️', '🏰', '🗺️', '🧭', '🌋', '🍷', '☀️', '❄️', '❤️'] as const;
 
-/** As 8 cores do ícone (chaves guardadas em `espacos.icone_cor`). */
+/** As 8 cores do ícone (chaves da app; em `spaces.icon_color` ficam em inglês: ver `corParaBd` em api/mapeadores). */
 export const CORES_ICONE = ['ambar', 'coral', 'rosa', 'lilas', 'azul', 'menta', 'verde', 'cinza'] as const;
 export type CorIcone = (typeof CORES_ICONE)[number];
 

@@ -1,4 +1,4 @@
-import { ErroApp, codigoDe, traduzirErro } from './erros';
+import { ErroApp, codigoDaBd, codigoDe, traduzirErro } from './erros';
 
 describe('traduzirErro', () => {
   const casos: [string, string][] = [
@@ -16,6 +16,35 @@ describe('traduzirErro', () => {
   it.each(casos)('traduz %s', (codigo, texto) => {
     expect(traduzirErro({ message: codigo })).toBe(texto);
     expect(traduzirErro(new ErroApp(codigo))).toBe(texto);
+  });
+
+  // Os códigos que a base de dados e as funções levantam (inglês) dão as mesmas mensagens.
+  const daBd: [string, string][] = [
+    ['invalid_code', 'Esse código não existe. Confirma as letras com o teu par.'],
+    ['space_full', 'Esse espaço já tem duas pessoas.'],
+    ['own_space', 'Esse é o teu próprio código. Envia-o ao teu par.'],
+    ['already_paired', 'Já estás num espaço com o teu par.'],
+    ['day_out_of_range', 'Só dá para escrever até 7 dias para trás.'],
+    ['empty_text', 'Escreve pelo menos uma palavra.'],
+    ['text_too_long', 'Texto demasiado longo (máx. 2000 caracteres).'],
+    ['space_closed', 'Este espaço está só para leitura.'],
+  ];
+  it.each(daBd)('traduz o código da base de dados %s', (codigo, texto) => {
+    expect(traduzirErro({ message: codigo })).toBe(texto);
+  });
+
+  it.each([
+    ['no_session', 'sem_sessao'], ['no_profile', 'sem_perfil'], ['no_space', 'sem_espaco'], ['invalid_timezone', 'fuso_invalido'],
+    ['too_many_attempts', 'demasiadas_tentativas'], ['invalid_photo', 'foto_invalida'], ['failed', 'falhou'],
+  ])('o código %s da base de dados é o %s da app, com texto próprio', (bd, app) => {
+    expect(codigoDaBd(bd)).toBe(app);
+    expect(traduzirErro({ message: bd })).toBe(traduzirErro(new ErroApp(app)));
+    expect(traduzirErro({ message: bd })).not.toBe('Algo correu mal. Tenta outra vez.');
+  });
+
+  it('um código que a app não conhece passa como está', () => {
+    expect(codigoDaBd('outra_coisa')).toBe('outra_coisa');
+    expect(codigoDaBd('constructor')).toBe('constructor');
   });
 
   it('traduz erros de rede', () => {
@@ -48,6 +77,7 @@ describe('codigoDe', () => {
   it('lê o código de ErroApp e de erros com message', () => {
     expect(codigoDe(new ErroApp('texto_vazio'))).toBe('texto_vazio');
     expect(codigoDe({ message: 'texto_vazio' })).toBe('texto_vazio');
+    expect(codigoDe({ message: 'empty_text' })).toBe('texto_vazio');
     expect(codigoDe(undefined)).toBe('desconhecido');
   });
 });

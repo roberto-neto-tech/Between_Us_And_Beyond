@@ -8,7 +8,7 @@
 const APPLE = "https://appleid.apple.com";
 const ESPERA_MS = 8000;
 
-export type ResultadoApple = "revogado" | "sem_codigo" | "sem_configuracao" | "falhou";
+export type ResultadoApple = "revoked" | "no_code" | "not_configured" | "failed";
 export type AmbienteApple = { get(nome: string): string | undefined };
 type Fetch = (url: string, init: RequestInit) => Promise<Response>;
 
@@ -59,7 +59,7 @@ export async function revogarApple(
   const env = o.env ?? Deno.env;
   const pedir = o.fetch ?? ((u: string, i: RequestInit) => fetch(u, i));
   const registo = o.registo ?? console;
-  if (typeof codigo !== "string" || codigo.trim() === "" || codigo.length > 2048) return "sem_codigo";
+  if (typeof codigo !== "string" || codigo.trim() === "" || codigo.length > 2048) return "no_code";
 
   const equipa = env.get("APPLE_TEAM_ID") ?? "";
   const chaveId = env.get("APPLE_KEY_ID") ?? "";
@@ -67,7 +67,7 @@ export async function revogarApple(
   const clienteId = env.get("APPLE_CLIENT_ID") ?? "";
   if (!equipa || !chaveId || !chavePrivada || !clienteId) {
     registo.log("apple: revogação saltada (faltam APPLE_TEAM_ID, APPLE_KEY_ID, APPLE_PRIVATE_KEY ou APPLE_CLIENT_ID)");
-    return "sem_configuracao";
+    return "not_configured";
   }
 
   try {
@@ -79,7 +79,7 @@ export async function revogarApple(
     }));
     if (!r1.ok) {
       registo.error("apple: a troca do código falhou", r1.status);
-      return "falhou";
+      return "failed";
     }
     const t = (await r1.json()) as { refresh_token?: unknown; access_token?: unknown };
     const [token, tipo] = typeof t.refresh_token === "string" && t.refresh_token
@@ -89,7 +89,7 @@ export async function revogarApple(
       : ["", ""];
     if (!token) {
       registo.error("apple: a troca do código não devolveu nenhum token");
-      return "falhou";
+      return "failed";
     }
 
     const r2 = await pedir(`${APPLE}/auth/revoke`, formulario({
@@ -97,21 +97,21 @@ export async function revogarApple(
     }));
     if (!r2.ok) {
       registo.error("apple: a revogação falhou", r2.status);
-      return "falhou";
+      return "failed";
     }
     registo.log("apple: ligação revogada");
-    return "revogado";
+    return "revoked";
   } catch (e) {
     registo.error("apple: a revogação falhou", e instanceof Error ? e.name : "erro");
-    return "falhou";
+    return "failed";
   }
 }
 
-/** Lê `apple_codigo` do corpo do pedido (JSON). Um corpo vazio ou estranho dá null. */
+/** Lê `apple_code` do corpo do pedido (JSON). Um corpo vazio ou estranho dá null. */
 export async function codigoAppleDe(req: Request): Promise<string | null> {
   try {
-    const corpo = (await req.json()) as { apple_codigo?: unknown } | null;
-    return corpo && typeof corpo.apple_codigo === "string" && corpo.apple_codigo ? corpo.apple_codigo : null;
+    const corpo = (await req.json()) as { apple_code?: unknown } | null;
+    return corpo && typeof corpo.apple_code === "string" && corpo.apple_code ? corpo.apple_code : null;
   } catch {
     return null;
   }

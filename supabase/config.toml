@@ -7,18 +7,18 @@ schemas = ["public"]
 [db]
 major_version = 16
 
-# Funções chamadas pelo pg_cron: não trazem JWT. Identificam-se com o cabeçalho `x-cron-segredo`
-# (variável CRON_SEGREDO), verificado dentro da função (functions/_shared/cron.ts).
-[functions.enviar-avisos]
+# Funções chamadas pelo pg_cron: não trazem JWT. Identificam-se com o cabeçalho `x-cron-secret`
+# (variável CRON_SECRET), verificado dentro da função (functions/_shared/cron.ts).
+[functions.send-notifications]
 verify_jwt = false
 
-[functions.limpar-fotos]
+[functions.cleanup-photos]
 verify_jwt = false
 
 # Funções chamadas pela app com a sessão do utilizador: o JWT é verificado à entrada e outra vez
 # dentro da função (auth.getUser).
-[functions.apagar-conta]
+[functions.delete-account]
 verify_jwt = true
 
-[functions.sair-do-espaco]
+[functions.leave-space]
 verify_jwt = true

@@ -169,7 +169,7 @@ Fotos (só o seletor do sistema) e avisos (lembrete e aviso de que o par escreve
 
 1. No projeto de produção, criar três contas de par de teste com emails nossos (um espaço só tem um par, por isso é uma conta por espaço; o email pode ser o mesmo com `+1`, `+2`, `+3` se o serviço de email aceitar).
 2. Com cada uma, criar um espaço e guardar o código de convite. Escrever alguns dias do diário e dois ou três momentos com fotos. Usar os textos e as fotos inventados da demonstração (`mobile/src/api/demo.ts`, `mobile/assets/demo/`), nunca dados reais.
-3. Pôr o fuso das contas de par em `America/Los_Angeles` (a revisão da Apple é feita na Califórnia e o "hoje" do diário é a data local de quem escreve): entrar com cada conta num telemóvel com esse fuso, ou `update perfis set fuso = 'America/Los_Angeles'` para essas contas no projeto.
+3. Pôr o fuso das contas de par em `America/Los_Angeles` (a revisão da Apple é feita na Califórnia e o "hoje" do diário é a data local de quem escreve): entrar com cada conta num telemóvel com esse fuso, ou `update profiles set timezone = 'America/Los_Angeles'` para essas contas no projeto.
 4. No dia da submissão e todos os dias enquanto a revisão durar, escrever o dia de hoje com cada conta de par, para a revisão ver a revelação. Com esse fuso, o dia muda por volta das 08:00 de Lisboa. Se o fuso não tiver sido mudado, escrever os dois dias: o de hoje e, logo depois da meia-noite, o seguinte.
 5. Pôr os três códigos nas notas. Depois de cada revisão, ver que códigos foram usados e preparar espaços novos antes de submeter outra vez.
 6. No Google Play (Conteúdo da app → Acesso à app → "Todo ou parte do acesso é restrito"), dar as mesmas instruções e códigos.

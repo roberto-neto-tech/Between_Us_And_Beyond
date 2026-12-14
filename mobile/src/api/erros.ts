@@ -1,6 +1,9 @@
 import { t, type ChaveTexto } from '../textos';
 
-/** Erro da camada de dados; `codigo` é o código levantado pelo backend (ex. `texto_vazio`). */
+/**
+ * Erro da camada de dados; `codigo` é o código da app (ex. `texto_vazio`), o mesmo das chaves `erro_*`
+ * dos textos. Os códigos que o backend levanta vêm em inglês e passam por `codigoDaBd`.
+ */
 export class ErroApp extends Error {
   codigo: string;
   constructor(codigo: string) {
@@ -18,10 +21,40 @@ function mensagemDe(e: unknown): string {
   return '';
 }
 
+/**
+ * Códigos levantados na base de dados e devolvidos pelas RPC / Edge Functions (em inglês: ver
+ * docs/base-de-dados-nomes.md) → código da app, que dá a chave `erro_<código>` dos textos.
+ */
+const CODIGOS_DA_BD: Record<string, string> = {
+  no_session: 'sem_sessao',
+  no_profile: 'sem_perfil',
+  no_space: 'sem_espaco',
+  invalid_timezone: 'fuso_invalido',
+  already_paired: 'ja_tem_par',
+  invalid_code: 'codigo_invalido',
+  own_space: 'proprio_espaco',
+  space_full: 'espaco_cheio',
+  space_closed: 'espaco_fechado',
+  too_many_attempts: 'demasiadas_tentativas',
+  day_out_of_range: 'dia_fora_do_limite',
+  empty_text: 'texto_vazio',
+  text_too_long: 'texto_longo',
+  invalid_photo: 'foto_invalida',
+  invalid_token: 'token_invalido',
+  invalid_platform: 'plataforma_invalida',
+  failed: 'falhou',
+  unknown: 'desconhecido',
+};
+
+/** Código vindo do backend → código da app; o que não for conhecido passa como está. */
+export function codigoDaBd(codigo: string): string {
+  return Object.prototype.hasOwnProperty.call(CODIGOS_DA_BD, codigo) ? CODIGOS_DA_BD[codigo] : codigo;
+}
+
 /** Código do erro: `ErroApp.codigo`, ou `message` (o PostgREST devolve o `raise exception` aí). */
 export function codigoDe(e: unknown): string {
   if (e instanceof ErroApp) return e.codigo;
-  return mensagemDe(e).trim() || 'desconhecido';
+  return codigoDaBd(mensagemDe(e).trim()) || 'desconhecido';
 }
 
 export function eErroDeRede(e: unknown): boolean {

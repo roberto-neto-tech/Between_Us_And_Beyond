@@ -75,7 +75,7 @@ beforeEach(() => {
 });
 
 describe('destinoDoAviso', () => {
-  it.each(['par_escreveu', 'revelado', 'lembrete'])('%s → diário', (tipo) => {
+  it.each(['partner_wrote', 'revealed', 'reminder'])('%s → diário', (tipo) => {
     expect(destinoDoAviso({ tipo, dia: '2026-12-07' })).toBe('/(tabs)/diario');
   });
   it('tipo desconhecido → diário', () => {
@@ -88,14 +88,14 @@ describe('destinoDoAviso', () => {
 
 describe('dadosDoAviso', () => {
   it('lê tipo e dia, ignora o resto (nunca texto do utilizador)', () => {
-    expect(dadosDoAviso({ tipo: 'revelado', dia: '2026-12-06', texto: 'segredo' })).toEqual({ tipo: 'revelado', dia: '2026-12-06' });
+    expect(dadosDoAviso({ type: 'revealed', day: '2026-12-06', text: 'segredo' })).toEqual({ tipo: 'revealed', dia: '2026-12-06' });
   });
   it('dia nulo ou ausente fica sem dia', () => {
-    expect(dadosDoAviso({ tipo: 'lembrete', dia: null })).toEqual({ tipo: 'lembrete' });
+    expect(dadosDoAviso({ type: 'reminder', day: null })).toEqual({ tipo: 'reminder' });
   });
   it('dados estranhos → tipo vazio', () => {
     expect(dadosDoAviso(undefined)).toEqual({ tipo: '' });
-    expect(dadosDoAviso({ tipo: 3 })).toEqual({ tipo: '' });
+    expect(dadosDoAviso({ type: 3 })).toEqual({ tipo: '' });
   });
 });
 
@@ -188,19 +188,19 @@ describe('aoTocarAviso', () => {
     const cb = jest.fn();
     const parar = aoTocarAviso(cb);
     const ouvinte = mockN.addNotificationResponseReceivedListener.mock.calls[0][0];
-    ouvinte(resposta({ tipo: 'par_escreveu', dia: '2026-12-07' }));
-    expect(cb).toHaveBeenCalledWith({ tipo: 'par_escreveu', dia: '2026-12-07' });
+    ouvinte(resposta({ type: 'partner_wrote', day: '2026-12-07' }));
+    expect(cb).toHaveBeenCalledWith({ tipo: 'partner_wrote', dia: '2026-12-07' });
     parar();
     expect(remove).toHaveBeenCalled();
   });
 
   it('com a app fechada: trata o aviso que a abriu, uma só vez', () => {
-    mockN.getLastNotificationResponse.mockReturnValue(resposta({ tipo: 'lembrete' }, 'frio'));
+    mockN.getLastNotificationResponse.mockReturnValue(resposta({ type: 'reminder' }, 'frio'));
     const cb = jest.fn();
     aoTocarAviso(cb)();
     aoTocarAviso(cb)();
     expect(cb).toHaveBeenCalledTimes(1);
-    expect(cb).toHaveBeenCalledWith({ tipo: 'lembrete' });
+    expect(cb).toHaveBeenCalledWith({ tipo: 'reminder' });
   });
 
   it('na web não faz nada', () => {
@@ -265,7 +265,7 @@ describe('ligarAvisos', () => {
 
     expect(mockN.setNotificationHandler).toHaveBeenCalled();
     const recebido = mockN.addNotificationReceivedListener.mock.calls[0][0];
-    recebido({ request: { content: { data: { tipo: 'par_escreveu' } } } });
+    recebido({ request: { content: { data: { type: 'partner_wrote' } } } });
     estados[0]('active');
     jest.advanceTimersByTime(500);
     expect(cb).toHaveBeenCalledTimes(1);
@@ -275,8 +275,8 @@ describe('ligarAvisos', () => {
     expect(cb).toHaveBeenCalledTimes(1);
 
     const tocado = mockN.addNotificationResponseReceivedListener.mock.calls[0][0];
-    tocado(resposta({ tipo: 'revelado' }, 'n2'));
-    expect(aoTocar).toHaveBeenCalledWith({ tipo: 'revelado' });
+    tocado(resposta({ type: 'revealed' }, 'n2'));
+    expect(aoTocar).toHaveBeenCalledWith({ tipo: 'revealed' });
 
     desligar();
     expect(removerEstado).toHaveBeenCalled();

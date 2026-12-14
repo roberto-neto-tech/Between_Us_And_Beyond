@@ -97,8 +97,8 @@ acessível no claude.ai. As imagens que só pertencem a essas secções também 
 3. No Supabase (SQL Editor), os números batem com o resumo:
 
    ```sql
-   select count(*) from diario where sempre_visivel and not apagado;   -- metades
-   select count(*), sum(cardinality(fotos)) from momentos where legado_id is not null;
+   select count(*) from diary_entries where always_visible and not deleted;   -- metades
+   select count(*), sum(cardinality(photos)) from moments where legacy_id is not null;
    ```
 
 Testes (com dados fictícios e um cliente Supabase falso): `npm run test:migracao`.

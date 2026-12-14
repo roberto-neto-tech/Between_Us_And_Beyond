@@ -6,7 +6,7 @@ import { aoAtualizarDiario } from '../lib/avisos';
 import { hojeLocal } from '../lib/datas';
 import { definirDonoRascunho } from '../lib/rascunho';
 
-/** Dias por página (o mesmo `p_limite` que `api.diasDiario` pede a `dias_diario`). */
+/** Dias por página (o mesmo `p_limit` que `api.diasDiario` pede a `diary_days`). */
 export const POR_PAGINA = 40;
 
 export type EstadoDiario = {

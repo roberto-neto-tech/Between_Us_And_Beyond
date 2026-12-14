@@ -61,14 +61,14 @@ beforeEach(async () => {
 });
 
 describe('registarDispositivo', () => {
-  it('regista pela função registar_dispositivo (o token passa para esta conta) e lembra-o no aparelho', async () => {
+  it('regista pela função register_device (o token passa para esta conta) e lembra-o no aparelho', async () => {
     await abrirApp().registarDispositivo(TOKEN, 'ios');
-    expect(mockRpc).toHaveBeenCalledWith('registar_dispositivo', { p_token: TOKEN, p_plataforma: 'ios' });
+    expect(mockRpc).toHaveBeenCalledWith('register_device', { p_token: TOKEN, p_platform: 'ios' });
     expect(await AsyncStorage.getItem(CHAVE)).toBe(TOKEN);
   });
 
   it('se o servidor recusar, falha e não lembra o token', async () => {
-    mockRpc.mockResolvedValue({ data: null, error: { message: 'token_invalido' } });
+    mockRpc.mockResolvedValue({ data: null, error: { message: 'invalid_token' } });
     expect(await codigoDoErro(abrirApp().registarDispositivo('lixo', 'ios'))).toBe('token_invalido');
     expect(await AsyncStorage.getItem(CHAVE)).toBeNull();
   });
@@ -79,7 +79,7 @@ describe('terminarSessao', () => {
     const api = abrirApp();
     await api.registarDispositivo(TOKEN, 'ios');
     await api.terminarSessao();
-    expect(mockApagar).toHaveBeenCalledWith('dispositivos', 'token', TOKEN);
+    expect(mockApagar).toHaveBeenCalledWith('devices', 'token', TOKEN);
     expect(mockSair).toHaveBeenCalledTimes(1);
     expect(mockApagar.mock.invocationCallOrder[0]).toBeLessThan(mockSair.mock.invocationCallOrder[0]);
     expect(await AsyncStorage.getItem(CHAVE)).toBeNull();
@@ -88,7 +88,7 @@ describe('terminarSessao', () => {
   it('depois de fechar e abrir a app ainda sabe que token apagar', async () => {
     await abrirApp().registarDispositivo(TOKEN, 'ios');
     await abrirApp().terminarSessao();
-    expect(mockApagar).toHaveBeenCalledWith('dispositivos', 'token', TOKEN);
+    expect(mockApagar).toHaveBeenCalledWith('devices', 'token', TOKEN);
     expect(await AsyncStorage.getItem(CHAVE)).toBeNull();
   });
 
@@ -99,7 +99,7 @@ describe('terminarSessao', () => {
     await api.terminarSessao();
     expect(mockSair).toHaveBeenCalledTimes(1);
     expect(await AsyncStorage.getItem(CHAVE)).toBe(TOKEN);
-    mockApagar.mockResolvedValueOnce({ error: { message: 'falhou' } });
+    mockApagar.mockResolvedValueOnce({ error: { message: 'failed' } });
     await api.terminarSessao();
     expect(await AsyncStorage.getItem(CHAVE)).toBe(TOKEN);
   });
@@ -112,19 +112,20 @@ describe('terminarSessao', () => {
 });
 
 describe('entrarEspaco', () => {
-  const linha = { id: 'e1', codigo: 'ABC234', inicio_relacao: null, plano: 'gratis', fechado: false, nome: null, icone_emoji: null, icone_cor: null, icone_foto: null, criado_em: '2026-12-13T10:00:00Z' };
+  const linha = { id: 'e1', code: 'ABC234', relationship_start: null, plan: 'free', closed: false, name: null, icon_emoji: null, icon_color: null, icon_photo: null, created_at: '2026-12-13T10:00:00Z' };
 
-  it('chama entrar_com_codigo e devolve o espaço', async () => {
-    mockRpc.mockResolvedValue({ data: { espaco: linha }, error: null });
+  it('chama join_with_code e devolve o espaço', async () => {
+    mockRpc.mockResolvedValue({ data: { space: linha }, error: null });
     const e = await abrirApp().entrarEspaco('abc234');
-    expect(mockRpc).toHaveBeenCalledWith('entrar_com_codigo', { p_codigo: 'abc234' });
+    expect(mockRpc).toHaveBeenCalledWith('join_with_code', { p_code: 'abc234' });
     expect(e).toMatchObject({ id: 'e1', codigo: 'ABC234' });
   });
 
   it('o erro devolvido pelo servidor vira ErroApp com esse código', async () => {
-    for (const erro of ['codigo_invalido', 'espaco_cheio', 'demasiadas_tentativas']) {
-      mockRpc.mockResolvedValue({ data: { erro }, error: null });
-      expect(await codigoDoErro(abrirApp().entrarEspaco('ZZZZZZ'))).toBe(erro);
+    const casos = [['invalid_code', 'codigo_invalido'], ['space_full', 'espaco_cheio'], ['too_many_attempts', 'demasiadas_tentativas']];
+    for (const [error, codigo] of casos) {
+      mockRpc.mockResolvedValue({ data: { error }, error: null });
+      expect(await codigoDoErro(abrirApp().entrarEspaco('ZZZZZZ'))).toBe(codigo);
     }
     mockRpc.mockResolvedValue({ data: null, error: null });
     expect(await codigoDoErro(abrirApp().entrarEspaco('ZZZZZZ'))).toBe('desconhecido');
@@ -135,7 +136,7 @@ describe('apagarConta', () => {
   it('conta por email: apaga sem pedir nada à Apple', async () => {
     await abrirApp().apagarConta();
     expect(mockApple).not.toHaveBeenCalled();
-    expect(mockInvocar).toHaveBeenCalledWith('apagar-conta', { method: 'POST' });
+    expect(mockInvocar).toHaveBeenCalledWith('delete-account', { method: 'POST' });
     expect(mockSair).toHaveBeenCalledWith({ scope: 'local' });
   });
 
@@ -143,24 +144,24 @@ describe('apagarConta', () => {
     mockSessao.mockResolvedValue(sessaoCom({ provider: 'apple', providers: ['apple'] }));
     mockApple.mockResolvedValue({ authorizationCode: 'codigo-novo' });
     await abrirApp().apagarConta();
-    expect(mockInvocar).toHaveBeenCalledWith('apagar-conta', { method: 'POST', body: { apple_codigo: 'codigo-novo' } });
+    expect(mockInvocar).toHaveBeenCalledWith('delete-account', { method: 'POST', body: { apple_code: 'codigo-novo' } });
   });
 
   it('conta com email e Apple ligados também revoga', async () => {
     mockSessao.mockResolvedValue(sessaoCom({ provider: 'email', providers: ['email', 'apple'] }));
     mockApple.mockResolvedValue({ authorizationCode: 'codigo-novo' });
     await abrirApp().apagarConta();
-    expect(mockInvocar).toHaveBeenCalledWith('apagar-conta', { method: 'POST', body: { apple_codigo: 'codigo-novo' } });
+    expect(mockInvocar).toHaveBeenCalledWith('delete-account', { method: 'POST', body: { apple_code: 'codigo-novo' } });
   });
 
   it('se a pessoa fechar a folha da Apple (ou não vier código), apaga a conta na mesma', async () => {
     mockSessao.mockResolvedValue(sessaoCom({ provider: 'apple', providers: ['apple'] }));
     mockApple.mockRejectedValueOnce(Object.assign(new Error('cancelado'), { code: 'ERR_REQUEST_CANCELED' }));
     await abrirApp().apagarConta();
-    expect(mockInvocar).toHaveBeenLastCalledWith('apagar-conta', { method: 'POST' });
+    expect(mockInvocar).toHaveBeenLastCalledWith('delete-account', { method: 'POST' });
     mockApple.mockResolvedValueOnce({ authorizationCode: null });
     await abrirApp().apagarConta();
-    expect(mockInvocar).toHaveBeenLastCalledWith('apagar-conta', { method: 'POST' });
+    expect(mockInvocar).toHaveBeenLastCalledWith('delete-account', { method: 'POST' });
     expect(mockInvocar).toHaveBeenCalledTimes(2);
   });
 
@@ -169,7 +170,7 @@ describe('apagarConta', () => {
     mockSessao.mockResolvedValue(sessaoCom({ provider: 'apple', providers: ['apple'] }));
     await abrirApp().apagarConta();
     expect(mockApple).not.toHaveBeenCalled();
-    expect(mockInvocar).toHaveBeenCalledWith('apagar-conta', { method: 'POST' });
+    expect(mockInvocar).toHaveBeenCalledWith('delete-account', { method: 'POST' });
   });
 
   it('apagarPedeApple: só é verdade para uma conta com a Apple ligada, no iPhone', async () => {
@@ -187,7 +188,7 @@ describe('apagarConta', () => {
   it('esquece o token do aparelho; se o servidor falhar, não sai nem esquece', async () => {
     const api = abrirApp();
     await api.registarDispositivo(TOKEN, 'ios');
-    mockInvocar.mockResolvedValueOnce({ data: null, error: { message: 'falhou' } });
+    mockInvocar.mockResolvedValueOnce({ data: null, error: { message: 'failed' } });
     expect(await codigoDoErro(api.apagarConta())).toBe('falhou');
     expect(mockSair).not.toHaveBeenCalled();
     expect(await AsyncStorage.getItem(CHAVE)).toBe(TOKEN);

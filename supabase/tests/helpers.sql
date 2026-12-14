@@ -3,14 +3,14 @@ create schema if not exists tests;
 grant usage on schema tests to public;
 
 -- Volta ao superutilizador.
-create or replace function tests.como_admin() returns void language plpgsql as $$
+create or replace function tests.as_admin() returns void language plpgsql as $$
 begin
   execute 'reset role';
   perform set_config('request.jwt.claims', '', false);
 end $$;
 
 -- Passa a agir como a conta `uid` (papel authenticated).
-create or replace function tests.como(uid uuid) returns void language plpgsql as $$
+create or replace function tests.as_user(uid uuid) returns void language plpgsql as $$
 begin
   execute 'reset role';
   perform set_config('request.jwt.claims', json_build_object('sub', uid, 'role', 'authenticated')::text, false);
@@ -18,7 +18,7 @@ begin
 end $$;
 
 -- Passa a agir como o serviço (service_role).
-create or replace function tests.como_servico() returns void language plpgsql as $$
+create or replace function tests.as_service() returns void language plpgsql as $$
 begin
   execute 'reset role';
   perform set_config('request.jwt.claims', json_build_object('role', 'service_role')::text, false);
@@ -26,7 +26,7 @@ begin
 end $$;
 
 -- Passa só se o sql levantar uma exceção cuja mensagem satisfaça `like padrao`.
-create or replace function tests.erro(sql text, padrao text) returns void language plpgsql as $$
+create or replace function tests.throws(sql text, padrao text) returns void language plpgsql as $$
 declare msg text;
 begin
   begin
@@ -40,19 +40,19 @@ begin
 end $$;
 
 -- Cria uma conta (auth.users) e o respetivo perfil, mesmo que se esteja a agir como outro papel.
-create or replace function tests.utilizador(p_email text, p_nome text, p_tratamento text default 'ele')
+create or replace function tests.make_user(p_email text, p_name text, p_pronoun text default 'he')
 returns uuid language plpgsql security definer set search_path = public as $$
 declare uid uuid := gen_random_uuid();
 begin
   insert into auth.users (id, email) values (uid, p_email);
-  insert into public.perfis (user_id, nome, tratamento) values (uid, p_nome, p_tratamento);
+  insert into public.profiles (user_id, name, pronoun) values (uid, p_name, p_pronoun);
   return uid;
 end $$;
 
--- Entra num espaço pelo caminho da app (`entrar_com_codigo`); se vier `{erro}`, levanta-o como exceção.
-create or replace function tests.entrar(p_codigo text) returns public.espacos language plpgsql as $$
-declare j jsonb := public.entrar_com_codigo(p_codigo);
+-- Entra num espaço pelo caminho da app (`join_with_code`); se vier `{error}`, levanta-o como exceção.
+create or replace function tests.join_space_code(p_code text) returns public.spaces language plpgsql as $$
+declare j jsonb := public.join_with_code(p_code);
 begin
-  if j ? 'erro' then raise exception '%', j ->> 'erro'; end if;
-  return jsonb_populate_record(null::public.espacos, j -> 'espaco');
+  if j ? 'error' then raise exception '%', j ->> 'error'; end if;
+  return jsonb_populate_record(null::public.spaces, j -> 'space');
 end $$;

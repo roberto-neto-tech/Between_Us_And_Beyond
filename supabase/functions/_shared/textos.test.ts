@@ -2,33 +2,33 @@ import { assertEquals, assertStringIncludes } from "jsr:@std/assert@1";
 import { mensagemPush, textoAviso } from "./textos.ts";
 
 const T = "Diário a dois";
-const casos: Array<[string, "par_escreveu" | "revelado" | "lembrete", Record<string, unknown>, string]> = [
-  ["par_escreveu ele", "par_escreveu", { autor_nome: "Roberto", autor_tratamento: "ele" }, "O Roberto já escreveu a dele 💛"],
-  ["par_escreveu ela", "par_escreveu", { autor_nome: "Marina", autor_tratamento: "ela" }, "A Marina já escreveu a dela 💛"],
-  ["par_escreveu neutro", "par_escreveu", { autor_nome: "Alex", autor_tratamento: "neutro" }, "Alex já escreveu a de hoje 💛"],
-  ["revelado ele", "revelado", { autor_nome: "Roberto", autor_tratamento: "ele" }, "Já podes ver o que o Roberto escreveu ❤"],
-  ["revelado ela", "revelado", { autor_nome: "Marina", autor_tratamento: "ela" }, "Já podes ver o que a Marina escreveu ❤"],
-  ["revelado neutro", "revelado", { autor_nome: "Alex", autor_tratamento: "neutro" }, "Já podes ver o que Alex escreveu ❤"],
-  ["lembrete ele", "lembrete", { par_nome: "Roberto", par_tratamento: "ele" }, "O que amaste hoje no Roberto?"],
-  ["lembrete ela", "lembrete", { par_nome: "Marina", par_tratamento: "ela" }, "O que amaste hoje na Marina?"],
-  ["lembrete neutro", "lembrete", { par_nome: "Alex", par_tratamento: "neutro" }, "O que amaste hoje em Alex?"],
-  ["lembrete sem par", "lembrete", {}, "Escreve a particularidade de hoje ✍️"],
-  ["par_escreveu sem nome", "par_escreveu", {}, "O teu par já escreveu a de hoje 💛"],
-  ["par_escreveu nome em branco", "par_escreveu", { autor_nome: "  ", autor_tratamento: "ela" }, "O teu par já escreveu a de hoje 💛"],
-  ["revelado sem nome", "revelado", { autor_tratamento: "ele" }, "Já podes ver o que o teu par escreveu ❤"],
+const casos: Array<[string, "partner_wrote" | "revealed" | "reminder", Record<string, unknown>, string]> = [
+  ["partner_wrote ele", "partner_wrote", { author_name: "Roberto", author_pronoun: "he" }, "O Roberto já escreveu a dele 💛"],
+  ["partner_wrote ela", "partner_wrote", { author_name: "Marina", author_pronoun: "she" }, "A Marina já escreveu a dela 💛"],
+  ["partner_wrote neutro", "partner_wrote", { author_name: "Alex", author_pronoun: "neutral" }, "Alex já escreveu a de hoje 💛"],
+  ["revealed ele", "revealed", { author_name: "Roberto", author_pronoun: "he" }, "Já podes ver o que o Roberto escreveu ❤"],
+  ["revealed ela", "revealed", { author_name: "Marina", author_pronoun: "she" }, "Já podes ver o que a Marina escreveu ❤"],
+  ["revealed neutro", "revealed", { author_name: "Alex", author_pronoun: "neutral" }, "Já podes ver o que Alex escreveu ❤"],
+  ["reminder ele", "reminder", { partner_name: "Roberto", partner_pronoun: "he" }, "O que amaste hoje no Roberto?"],
+  ["reminder ela", "reminder", { partner_name: "Marina", partner_pronoun: "she" }, "O que amaste hoje na Marina?"],
+  ["reminder neutro", "reminder", { partner_name: "Alex", partner_pronoun: "neutral" }, "O que amaste hoje em Alex?"],
+  ["reminder sem par", "reminder", {}, "Escreve a particularidade de hoje ✍️"],
+  ["partner_wrote sem nome", "partner_wrote", {}, "O teu par já escreveu a de hoje 💛"],
+  ["partner_wrote nome em branco", "partner_wrote", { author_name: "  ", author_pronoun: "she" }, "O teu par já escreveu a de hoje 💛"],
+  ["revealed sem nome", "revealed", { author_pronoun: "he" }, "Já podes ver o que o teu par escreveu ❤"],
 ];
 for (const [nome, tipo, dados, body] of casos) {
   Deno.test(nome, () => assertEquals(textoAviso(tipo, dados), { title: T, body }));
 }
 
 Deno.test("nunca_tem_texto", () => {
-  const { body, title } = textoAviso("par_escreveu", { autor_nome: "Marina", autor_tratamento: "ela", texto: "segredo" });
+  const { body, title } = textoAviso("partner_wrote", { author_name: "Marina", author_pronoun: "she", text: "segredo" });
   assertEquals(body.includes("segredo") || title.includes("segredo"), false);
   assertStringIncludes(body, "Marina");
 });
 
 Deno.test("mensagem_push_com_canal_e_sem_texto", () => {
-  const m = mensagemPush("ExponentPushToken[abc]", "revelado", { autor_nome: "Marina", autor_tratamento: "ela", dia: "2026-12-13", texto: "segredo" });
+  const m = mensagemPush("ExponentPushToken[abc]", "revealed", { author_name: "Marina", author_pronoun: "she", day: "2026-12-13", text: "segredo" });
   assertEquals(m, {
     to: "ExponentPushToken[abc]",
     title: T,
@@ -36,11 +36,11 @@ Deno.test("mensagem_push_com_canal_e_sem_texto", () => {
     sound: "default",
     // o canal que a app cria no Android (mobile/src/lib/avisos.ts → CANAL_AVISOS)
     channelId: "default",
-    data: { tipo: "revelado", dia: "2026-12-13" },
+    data: { type: "revealed", day: "2026-12-13" },
   });
   assertEquals(JSON.stringify(m).includes("segredo"), false);
 });
 
 Deno.test("mensagem_push_sem_dia", () => {
-  assertEquals(mensagemPush("ExponentPushToken[abc]", "lembrete", {}).data, { tipo: "lembrete", dia: null });
+  assertEquals(mensagemPush("ExponentPushToken[abc]", "reminder", {}).data, { type: "reminder", day: null });
 });

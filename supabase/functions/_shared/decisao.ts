@@ -14,7 +14,7 @@ export function decidir(
   falhaPedido: string | null = null,
 ): Decisao {
   if (!falhaPedido && resultados.some((r) => r.ok)) return { acao: "marcarEnviado" };
-  let erro = falhaPedido ?? "desconhecido";
+  let erro = falhaPedido ?? "unknown";
   for (const r of resultados) if (!r.ok) erro = r.erro;
   return tentativas + 1 >= MAX_TENTATIVAS ? { acao: "desistir", erro } : { acao: "incrementar" };
 }

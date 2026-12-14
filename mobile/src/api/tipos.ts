@@ -20,9 +20,9 @@ export type Espaco = {
   nome: string | null;
   iconeEmoji: string | null;
   iconeCor: string | null;
-  /** Caminho no bucket `fotos`. */
+  /** Caminho no bucket `photos`. */
   iconeFoto: string | null;
-  /** ISO 8601 (criado_em); serve para ordenar os espaços anteriores. */
+  /** ISO 8601 (`created_at`); serve para ordenar os espaços anteriores. */
   criadoEm?: string;
 };
 
@@ -50,7 +50,7 @@ export type Momento = {
   categoria: string | null;
   local: string | null;
   texto: string | null;
-  /** Caminhos no bucket `fotos` (máx. 10). */
+  /** Caminhos no bucket `photos` (máx. 10). */
   fotos: string[];
   extra: Record<string, unknown>;
 };
