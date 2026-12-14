@@ -1,6 +1,6 @@
 // Avisos no aparelho (push): permissão, registo do token, toques nos avisos e atualização do diário.
-// Os avisos vêm da função `send-notifications` com `data: {type, day}` (partner_wrote | revealed | reminder).
-// Nunca trazem texto escrito por alguém: aqui só se lê `type` e `day`.
+// Os avisos vêm da função `send-notifications` com `data: {kind, day}` (partner_wrote | revealed | reminder).
+// Nunca trazem texto escrito por alguém: aqui só se lê `kind` e `day`.
 import Constants from 'expo-constants';
 import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
@@ -17,10 +17,10 @@ export function destinoDoAviso(_d: DadosAviso | null | undefined): '/(tabs)/diar
   return '/(tabs)/diario';
 }
 
-/** Lê o tipo (`type`) e o dia (`day`) do `data` de um aviso, ignorando tudo o resto. */
+/** Lê o tipo (`kind`) e o dia (`day`) do `data` de um aviso, ignorando tudo o resto. */
 export function dadosDoAviso(data: unknown): DadosAviso {
   const d = (data && typeof data === 'object' ? data : {}) as Record<string, unknown>;
-  const tipo = typeof d.type === 'string' ? d.type : '';
+  const tipo = typeof d.kind === 'string' ? d.kind : '';
   return typeof d.day === 'string' ? { tipo, dia: d.day } : { tipo };
 }
 

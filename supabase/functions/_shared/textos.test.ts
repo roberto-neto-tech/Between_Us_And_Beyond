@@ -36,11 +36,11 @@ Deno.test("mensagem_push_com_canal_e_sem_texto", () => {
     sound: "default",
     // o canal que a app cria no Android (mobile/src/lib/avisos.ts → CANAL_AVISOS)
     channelId: "default",
-    data: { type: "revealed", day: "2026-12-13" },
+    data: { kind: "revealed", day: "2026-12-13" },
   });
   assertEquals(JSON.stringify(m).includes("segredo"), false);
 });
 
 Deno.test("mensagem_push_sem_dia", () => {
-  assertEquals(mensagemPush("ExponentPushToken[abc]", "reminder", {}).data, { type: "reminder", day: null });
+  assertEquals(mensagemPush("ExponentPushToken[abc]", "reminder", {}).data, { kind: "reminder", day: null });
 });

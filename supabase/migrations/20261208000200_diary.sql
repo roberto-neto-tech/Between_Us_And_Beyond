@@ -6,20 +6,20 @@ create table diary_entries (
   space_id uuid not null references spaces (id) on delete cascade,
   author_id uuid references auth.users (id) on delete set null,
   day date not null,
-  text text,
+  body text,
   deleted boolean not null default false,
   always_visible boolean not null default false,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   unique (space_id, author_id, day),
-  check (deleted or char_length(btrim(text)) between 1 and 2000)
+  check (deleted or char_length(btrim(body)) between 1 and 2000)
 );
 create index diary_entries_space_day_idx on diary_entries (space_id, day desc);
 
 create table notifications (
   id bigserial primary key,
   recipient_id uuid not null references auth.users (id) on delete cascade,
-  type text not null check (type in ('partner_wrote', 'revealed', 'reminder')),
+  kind text not null check (kind in ('partner_wrote', 'revealed', 'reminder')),
   data jsonb not null default '{}',
   created_at timestamptz not null default now(),
   sent_at timestamptz,
@@ -60,10 +60,10 @@ begin
   -- serializa as escritas do mesmo dia no espaço, para o "revelado" não se perder entre os dois
   perform pg_advisory_xact_lock(hashtextextended(e.id::text || '/' || p_day::text, 0));
 
-  insert into diary_entries (space_id, author_id, day, text)
+  insert into diary_entries (space_id, author_id, day, body)
   values (e.id, uid, p_day, t)
   on conflict (space_id, author_id, day) do update
-    set text = excluded.text, deleted = false, updated_at = now()
+    set body = excluded.body, deleted = false, updated_at = now()
   returning (xmax = 0) into is_first;
 
   if not is_first then return; end if;
@@ -81,7 +81,7 @@ begin
   ) into partner_already_wrote;
 
   -- nunca levar o texto no aviso
-  insert into notifications (recipient_id, type, data)
+  insert into notifications (recipient_id, kind, data)
   values (
     partner,
     case when partner_already_wrote then 'revealed' else 'partner_wrote' end,
@@ -107,8 +107,8 @@ begin
   with by_day as (
     select
       d.day,
-      max(d.text) filter (where d.author_id = uid and not d.deleted) as mine,
-      max(d.text) filter (where d.author_id is distinct from uid and not d.deleted) as theirs,
+      max(d.body) filter (where d.author_id = uid and not d.deleted) as mine,
+      max(d.body) filter (where d.author_id is distinct from uid and not d.deleted) as theirs,
       bool_or(d.author_id is distinct from uid and not d.deleted) as theirs_exists,
       bool_or(d.author_id is distinct from uid and not d.deleted and d.always_visible) as theirs_always,
       bool_or(d.author_id is distinct from uid and d.deleted) as theirs_deleted

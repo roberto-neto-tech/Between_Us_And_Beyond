@@ -46,13 +46,13 @@ describe('mapeadores', () => {
   it('momentoDe e linhaDeMomento', () => {
     const m = momentoDe({
       id: 'm1', author_id: 'u1', title: 'Praia', day: '2026-08-01', category: null, location: 'Nazaré',
-      text: null, photos: null, extra: null,
+      body: null, photos: null, extra: null,
     });
     expect(m.fotos).toEqual([]);
     expect(m.extra).toEqual({});
     expect(m.autorId).toBe('u1');
     expect(linhaDeMomento({ titulo: 'Praia', dia: '2026-08-01', categoria: null, local: 'Nazaré', texto: null, fotos: ['a/b/c.jpg'], extra: {} }))
-      .toEqual({ title: 'Praia', day: '2026-08-01', category: null, location: 'Nazaré', text: null, photos: ['a/b/c.jpg'], extra: {} });
+      .toEqual({ title: 'Praia', day: '2026-08-01', category: null, location: 'Nazaré', body: null, photos: ['a/b/c.jpg'], extra: {} });
   });
 
   it('colunasDeEspaco só inclui o que foi passado', () => {

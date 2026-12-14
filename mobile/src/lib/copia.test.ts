@@ -7,7 +7,7 @@ jest.mock('expo-sharing', () => ({ isAvailableAsync: jest.fn(), shareAsync: jest
 
 const DADOS = {
   profile: { name: 'Rui', pronoun: 'he' },
-  diary: [{ space_id: 'e1', day: '2026-12-01', text: 'O teu riso ao pequeno-almoço.' }],
+  diary: [{ space_id: 'e1', day: '2026-12-01', body: 'O teu riso ao pequeno-almoço.' }],
   moments: [
     { id: 'm1', title: 'Praia', photos: ['e1/u1/a.jpg', 'e1/u1/b.jpg'] },
     { id: 'm2', title: 'Jantar', photos: ['e1/u1/a.jpg'] },

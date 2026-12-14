@@ -3,9 +3,9 @@
 
 /**
  * @typedef {{roberto: string, marina: string}} Ids  user_id (uuid) de cada um na app nova
- * @typedef {{space_id: string, author_id: string, day: string, text: string, always_visible: true}} LinhaDiario
+ * @typedef {{space_id: string, author_id: string, day: string, body: string, always_visible: true}} LinhaDiario
  * @typedef {{space_id: string, author_id: string, legacy_id: string, title: string, day: string,
- *   category: string|null, location: string|null, text: string|null, photos: string[],
+ *   category: string|null, location: string|null, body: string|null, photos: string[],
  *   extra: Record<string, string>}} LinhaMomento
  * As linhas levam os nomes das colunas da app nova (em inglês: docs/base-de-dados-nomes.md); os
  * documentos da app antiga continuam com os seus campos (`titulo`, `data`, `fotos`, …).
@@ -31,7 +31,7 @@ export function converterDiario(docs, ids, espacoId) {
     for (const quem of PESSOAS) {
       const texto = limpo(doc[quem]);
       if (!texto) continue;
-      linhas.push({ space_id: espacoId, author_id: ids[quem], day: doc.date, text: texto, always_visible: true });
+      linhas.push({ space_id: espacoId, author_id: ids[quem], day: doc.date, body: texto, always_visible: true });
     }
   }
   return linhas;
@@ -61,7 +61,7 @@ export function converterMomentos(docs, ids, espacoId) {
         day: doc.data,
         category: ouNulo(doc.categoria),
         location: ouNulo(doc.local),
-        text: ouNulo(doc.texto),
+        body: ouNulo(doc.texto),
         photos: imagens.map((id) => `${espacoId}/${autor}/${id}.jpg`),
         extra,
       },
@@ -113,8 +113,8 @@ export function problemasDiario(linhas) {
   const problemas = [];
   for (const l of linhas) {
     if (!diaValido(l.day)) problemas.push(`Diário: o dia "${l.day}" não é uma data AAAA-MM-DD.`);
-    else if (comprimento(l.text) > 2000)
-      problemas.push(`Diário ${l.day}: um dos textos tem mais de 2000 caracteres (${comprimento(l.text)}).`);
+    else if (comprimento(l.body) > 2000)
+      problemas.push(`Diário ${l.day}: um dos textos tem mais de 2000 caracteres (${comprimento(l.body)}).`);
   }
   return problemas;
 }
@@ -135,7 +135,7 @@ export function problemasMomentos(itens) {
     if (comprimento(m.title) > 120) p("o título tem mais de 120 caracteres.");
     if (comprimento(m.category) > 40) p("a categoria tem mais de 40 caracteres.");
     if (comprimento(m.location) > 120) p("o local tem mais de 120 caracteres.");
-    if (comprimento(m.text) > 5000) p("o texto tem mais de 5000 caracteres.");
+    if (comprimento(m.body) > 5000) p("o texto tem mais de 5000 caracteres.");
     if (imagens.length > 10) p(`tem ${imagens.length} fotos e a app nova aceita 10 por momento.`);
     for (const id of imagens) if (!/^[0-9a-zA-Z_-]+$/.test(id)) p("tem uma foto com um id que não serve para nome de ficheiro.");
   }

@@ -11,7 +11,7 @@ Onde se faz a tradução na app:
 
 - `mobile/src/api/mapeadores.ts`: colunas e valores guardados ↔ tipos da app (`tipos.ts`, em português).
 - `mobile/src/api/erros.ts` (`codigoDaBd`): códigos de erro do backend → código da app → chave `erro_*`.
-- `mobile/src/lib/avisos.ts`: `data` dos avisos (`type`, `day`).
+- `mobile/src/lib/avisos.ts`: `data` dos avisos (`kind`, `day`).
 - `mobile/src/lib/copia.ts`: JSON de exportação (`moments[].photos`).
 
 ## Ficheiros
@@ -49,10 +49,19 @@ Colunas que já estavam em inglês (`id`, `user_id`, `token`, `extra`) não muda
 | `espacos` | `spaces` | `codigo` → `code`, `inicio_relacao` → `relationship_start`, `plano` → `plan`, `fechado` → `closed`, `nome` → `name`, `icone_emoji` → `icon_emoji`, `icone_cor` → `icon_color`, `icone_foto` → `icon_photo`, `criado_em` → `created_at` |
 | `membros` | `members` | `espaco_id` → `space_id`, `estado` → `status`, `entrou_em` → `joined_at` |
 | `dispositivos` | `devices` | `plataforma` → `platform`, `atualizado_em` → `updated_at` |
-| `diario` | `diary_entries` | `espaco_id` → `space_id`, `autor_id` → `author_id`, `dia` → `day`, `texto` → `text`, `apagado` → `deleted`, `sempre_visivel` → `always_visible`, `criado_em` → `created_at`, `atualizado_em` → `updated_at` |
-| `avisos` | `notifications` | `para` → `recipient_id`, `de` → `subject_id`, `tipo` → `type`, `dados` → `data`, `criado_em` → `created_at`, `enviado_em` → `sent_at`, `erro` → `error`, `tentativas` → `attempts` |
-| `momentos` | `moments` | `espaco_id` → `space_id`, `autor_id` → `author_id`, `titulo` → `title`, `dia` → `day`, `categoria` → `category`, `local` → `location`, `texto` → `text`, `fotos` → `photos`, `legado_id` → `legacy_id`, `criado_em` → `created_at`, `atualizado_em` → `updated_at` |
+| `diario` | `diary_entries` | `espaco_id` → `space_id`, `autor_id` → `author_id`, `dia` → `day`, `texto` → `body`, `apagado` → `deleted`, `sempre_visivel` → `always_visible`, `criado_em` → `created_at`, `atualizado_em` → `updated_at` |
+| `avisos` | `notifications` | `para` → `recipient_id`, `de` → `subject_id`, `tipo` → `kind`, `dados` → `data`, `criado_em` → `created_at`, `enviado_em` → `sent_at`, `erro` → `error`, `tentativas` → `attempts` |
+| `momentos` | `moments` | `espaco_id` → `space_id`, `autor_id` → `author_id`, `titulo` → `title`, `dia` → `day`, `categoria` → `category`, `local` → `location`, `texto` → `body`, `fotos` → `photos`, `legado_id` → `legacy_id`, `criado_em` → `created_at`, `atualizado_em` → `updated_at` |
 | `tentativas_codigo` | `code_attempts` | `em` → `attempted_at` |
+
+O texto do diário e dos momentos chama-se `body` e o tipo do aviso `kind`, para não se confundirem
+com o tipo SQL `text` nem com a palavra `type`.
+
+**Atenção a `name` nas políticas do armazenamento.** `profiles.name` e `spaces.name` têm o mesmo
+nome que `storage.objects.name`. Numa política de `storage.objects`, um `name` solto dentro de uma
+subconsulta que leia `profiles` ou `spaces` passa a ser o da tabela da subconsulta, e não o do
+ficheiro, sem dar erro. Qualquer política nova do armazenamento tem de o qualificar (`objects.name`)
+dentro das subconsultas.
 
 ## Índices, constraints, sequência, políticas e triggers
 
@@ -119,7 +128,7 @@ As variáveis locais e as CTE dentro das funções também estão em inglês.
 | `profiles.pronoun` | `ele`, `ela`, `neutro` | `he`, `she`, `neutral` |
 | `spaces.plan` | `gratis`, `pago` | `free`, `paid` |
 | `spaces.icon_color` | `ambar`, `coral`, `rosa`, `lilas`, `azul`, `menta`, `verde`, `cinza` | `amber`, `coral`, `pink`, `lilac`, `blue`, `mint`, `green`, `grey` |
-| `notifications.type` | `par_escreveu`, `revelado`, `lembrete` | `partner_wrote`, `revealed`, `reminder` |
+| `notifications.kind` | `par_escreveu`, `revelado`, `lembrete` | `partner_wrote`, `revealed`, `reminder` |
 | `notifications.error` | `sem_dispositivo`, `desconhecido`, `expo_rede` | `no_device`, `unknown`, `expo_network` (`expo_<status>` e os códigos do Expo ficam iguais) |
 | `devices.platform` | `ios`, `android`, `web` | iguais |
 
@@ -128,10 +137,10 @@ As variáveis locais e as CTE dentro das funções também estão em inglês.
 | Onde | Antes | Agora |
 | --- | --- | --- |
 | `notifications.data` | `autor_nome`, `autor_tratamento`, `par_nome`, `par_tratamento`, `dia` | `author_name`, `author_pronoun`, `partner_name`, `partner_pronoun`, `day` |
-| `data` do aviso no telemóvel (push) | `{tipo, dia}` | `{type, day}` |
+| `data` do aviso no telemóvel (push) | `{tipo, dia}` | `{kind, day}` |
 | `export_my_data()` | `perfil {nome, tratamento}` | `profile {name, pronoun}` |
-| | `diario [{espaco_id, dia, texto}]` | `diary [{space_id, day, text}]` |
-| | `momentos [{id, espaco_id, titulo, dia, categoria, local, texto, fotos, extra}]` | `moments [{id, space_id, title, day, category, location, text, photos, extra}]` |
+| | `diario [{espaco_id, dia, texto}]` | `diary [{space_id, day, body}]` |
+| | `momentos [{id, espaco_id, titulo, dia, categoria, local, texto, fotos, extra}]` | `moments [{id, space_id, title, day, category, location, body, photos, extra}]` |
 | corpo de `delete-account` | `apple_codigo` | `apple_code` |
 | resposta de `delete-account` | `apple`: `revogado`, `sem_codigo`, `sem_configuracao`, `falhou` | `apple`: `revoked`, `no_code`, `not_configured`, `failed` |
 | resposta de `send-notifications` | `{ok, enviados}` | `{ok, sent}` |

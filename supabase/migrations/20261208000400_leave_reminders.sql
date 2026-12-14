@@ -9,14 +9,14 @@ begin
     'profile', (select jsonb_build_object('name', p.name, 'pronoun', p.pronoun)
                from profiles p where p.user_id = uid),
     'diary', coalesce((
-      select jsonb_agg(jsonb_build_object('space_id', d.space_id, 'day', d.day, 'text', d.text)
+      select jsonb_agg(jsonb_build_object('space_id', d.space_id, 'day', d.day, 'body', d.body)
                        order by d.day, d.space_id)
       from diary_entries d where d.author_id = uid and not d.deleted
     ), '[]'::jsonb),
     'moments', coalesce((
       select jsonb_agg(jsonb_build_object(
         'id', m.id, 'space_id', m.space_id, 'title', m.title, 'day', m.day,
-        'category', m.category, 'location', m.location, 'text', m.text,
+        'category', m.category, 'location', m.location, 'body', m.body,
         'photos', to_jsonb(m.photos), 'extra', m.extra) order by m.day, m.created_at)
       from moments m where m.author_id = uid
     ), '[]'::jsonb)
@@ -37,7 +37,7 @@ begin
   select user_id into partner from members
     where space_id = p_space and user_id <> p_user and status = 'active' limit 1;
 
-  update diary_entries set text = null, deleted = true, updated_at = now()
+  update diary_entries set body = null, deleted = true, updated_at = now()
     where space_id = p_space and author_id = p_user;
   delete from moments where space_id = p_space and author_id = p_user;
   update spaces set icon_photo = null
@@ -48,7 +48,7 @@ begin
   -- num espaço de duas pessoas, estes avisos pendentes só podem vir de quem sai
   if partner is not null then
     delete from notifications
-      where recipient_id = partner and sent_at is null and type in ('partner_wrote', 'revealed');
+      where recipient_id = partner and sent_at is null and kind in ('partner_wrote', 'revealed');
   end if;
 end $$;
 
@@ -77,7 +77,7 @@ begin
     returning p.user_id
   ),
   inserted as (
-    insert into notifications (recipient_id, type, data)
+    insert into notifications (recipient_id, kind, data)
     select c.user_id, 'reminder',
            jsonb_build_object('partner_name', pp.name, 'partner_pronoun', pp.pronoun)
     from candidates c

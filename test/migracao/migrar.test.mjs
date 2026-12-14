@@ -81,7 +81,7 @@ test("aplicar: grava o diário, envia as fotos antes de gravar o momento", async
   assert.deepEqual(falso.tabelas.diary_entries.map((l) => [l.day, l.author_id]).sort(), [
     ["2026-08-14", ROBERTO], ["2026-08-14", MARINA], ["2026-08-16", ROBERTO],
   ].sort());
-  assert.equal(falso.tabelas.diary_entries.find((l) => l.author_id === MARINA).text, "Trouxeste-me chá sem eu pedir.");
+  assert.equal(falso.tabelas.diary_entries.find((l) => l.author_id === MARINA).body, "Trouxeste-me chá sem eu pedir.");
   assert.ok(falso.chamadas.upsert.filter((c) => c.tabela === "diary_entries").every((c) => c.onConflict === "space_id,author_id,day"));
 
   assert.equal(falso.tabelas.moments.length, 1);
@@ -119,7 +119,7 @@ test("correr duas vezes não duplica nem volta a escrever", async () => {
 test("o que foi mudado na app nova não é substituído (só com substituir)", async () => {
   const falso = criarFalso();
   await correr(falso, { aplicar: true });
-  falso.tabelas.diary_entries.find((l) => l.author_id === MARINA).text = "Editado na app nova.";
+  falso.tabelas.diary_entries.find((l) => l.author_id === MARINA).body = "Editado na app nova.";
   falso.tabelas.diary_entries.find((l) => l.day === "2026-08-16").deleted = true;
   falso.tabelas.moments[0].title = "Título novo";
 
@@ -127,7 +127,7 @@ test("o que foi mudado na app nova não é substituído (só com substituir)", a
   const r = await correr(falso, { aplicar: true, log: (s) => linhas.push(s) });
   assert.deepEqual(r.diario, { novos: 0, iguais: 1, diferentes: 2 });
   assert.deepEqual(r.momentos, { novos: 0, iguais: 0, diferentes: 1, emFalta: 0 });
-  assert.equal(falso.tabelas.diary_entries.find((l) => l.author_id === MARINA).text, "Editado na app nova.");
+  assert.equal(falso.tabelas.diary_entries.find((l) => l.author_id === MARINA).body, "Editado na app nova.");
   assert.equal(falso.tabelas.moments[0].title, "Título novo");
   assert.ok(linhas.some((l) => l.includes("--substituir")));
   assert.ok(!linhas.join("\n").includes("Editado na app nova."), "nunca mostra o texto do diário");
@@ -135,7 +135,7 @@ test("o que foi mudado na app nova não é substituído (só com substituir)", a
   const r2 = await correr(falso, { aplicar: true, substituir: true });
   assert.deepEqual(r2.erros, []);
   const marina = falso.tabelas.diary_entries.find((l) => l.author_id === MARINA);
-  assert.equal(marina.text, "Trouxeste-me chá sem eu pedir.");
+  assert.equal(marina.body, "Trouxeste-me chá sem eu pedir.");
   assert.equal(falso.tabelas.diary_entries.find((l) => l.day === "2026-08-16").deleted, false);
   assert.equal(falso.tabelas.moments[0].title, "Piquenique no jardim inventado");
   assert.equal(falso.tabelas.diary_entries.length, 3);
@@ -252,7 +252,7 @@ test("o que é novo entra sem escrever por cima (ignoreDuplicates); só o substi
   assert.ok(falso.chamadas.upsert.length >= 2);
   assert.ok(falso.chamadas.upsert.every((c) => c.ignoreDuplicates === true));
 
-  falso.tabelas.diary_entries[0].text = "Mudado.";
+  falso.tabelas.diary_entries[0].body = "Mudado.";
   falso.tabelas.moments[0].title = "Mudado";
   falso.chamadas.upsert.length = 0;
   await correr(falso, { aplicar: true, substituir: true });
@@ -269,11 +269,11 @@ test("linha que apareceu entre a leitura e a escrita não é pisada", async () =
     const q = selectOriginal(nome);
     // os momentos leem-se depois do diário: nesta altura o diário já foi lido (vazio)
     if (nome === "moments" && !lido) { lido = true; falso.tabelas.diary_entries.push(
-      { space_id: ESPACO, author_id: ROBERTO, day: "2026-08-16", text: "Escrito agora.", deleted: false, always_visible: false }); }
+      { space_id: ESPACO, author_id: ROBERTO, day: "2026-08-16", body: "Escrito agora.", deleted: false, always_visible: false }); }
     return q;
   };
   await correr(falso, { aplicar: true });
-  assert.equal(falso.tabelas.diary_entries.find((l) => l.day === "2026-08-16").text, "Escrito agora.");
+  assert.equal(falso.tabelas.diary_entries.find((l) => l.day === "2026-08-16").body, "Escrito agora.");
   assert.equal(falso.tabelas.diary_entries.length, 3);
 });
 

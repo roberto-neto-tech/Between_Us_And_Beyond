@@ -59,10 +59,10 @@ node scripts/migrar-para-supabase.mjs --backup backup --roberto <email> --marina
 ```
 
 - Diário: uma linha por metade escrita, com o dia tal como estava (`AAAA-MM-DD`) e
-  `sempre_visivel` — os dois já viam essas metades, também nos dias em que só um escreveu.
-- Momentos: primeiro sobem as fotos (`fotos/{espaco}/{autor}/{id}.jpg`), só depois se grava o
-  momento. País, companhia e mapa ficam guardados em `extra`. Momento sem autor conhecido fica do
-  Roberto.
+  `always_visible` — os dois já viam essas metades, também nos dias em que só um escreveu.
+- Momentos: primeiro sobem as fotos para o bucket `photos`
+  (`{space_id}/{author_id}/{id}.jpg`), só depois se grava o momento. País, companhia e mapa ficam
+  guardados em `extra`. Momento sem autor conhecido fica do Roberto.
 - As fotos vão **como estão na cópia**, sem redimensionar — também as que têm mais de 1600 px de
   largura (a app nova limita a 1600 px só as fotos que ela própria envia). Aceite para a v1.
 - **Pode correr várias vezes sem duplicar.** O que já lá está igual não é tocado, e o que é novo

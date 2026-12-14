@@ -143,10 +143,10 @@ describe('api de demonstração', () => {
     };
     expect(Object.keys(dados)).toEqual(['profile', 'diary', 'moments']);
     expect(dados.profile).toEqual({ name: expect.any(String), pronoun: expect.stringMatching(/^(he|she|neutral)$/) });
-    expect(Object.keys(dados.diary[0])).toEqual(['space_id', 'day', 'text']);
+    expect(Object.keys(dados.diary[0])).toEqual(['space_id', 'day', 'body']);
     const meus = (await api.momentos()).filter((m) => m.autorId === DEMO_EU);
     expect(dados.moments.map((m) => m.id)).toEqual(meus.map((m) => m.id));
-    expect(Object.keys(dados.moments[0])).toEqual(['id', 'space_id', 'title', 'day', 'category', 'location', 'text', 'photos', 'extra']);
+    expect(Object.keys(dados.moments[0])).toEqual(['id', 'space_id', 'title', 'day', 'category', 'location', 'body', 'photos', 'extra']);
     expect(dados.moments.flatMap((m) => m.photos)).toEqual(meus.flatMap((m) => m.fotos));
   });
 

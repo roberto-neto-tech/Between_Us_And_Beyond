@@ -88,14 +88,14 @@ describe('destinoDoAviso', () => {
 
 describe('dadosDoAviso', () => {
   it('lê tipo e dia, ignora o resto (nunca texto do utilizador)', () => {
-    expect(dadosDoAviso({ type: 'revealed', day: '2026-12-06', text: 'segredo' })).toEqual({ tipo: 'revealed', dia: '2026-12-06' });
+    expect(dadosDoAviso({ kind: 'revealed', day: '2026-12-06', text: 'segredo' })).toEqual({ tipo: 'revealed', dia: '2026-12-06' });
   });
   it('dia nulo ou ausente fica sem dia', () => {
-    expect(dadosDoAviso({ type: 'reminder', day: null })).toEqual({ tipo: 'reminder' });
+    expect(dadosDoAviso({ kind: 'reminder', day: null })).toEqual({ tipo: 'reminder' });
   });
   it('dados estranhos → tipo vazio', () => {
     expect(dadosDoAviso(undefined)).toEqual({ tipo: '' });
-    expect(dadosDoAviso({ type: 3 })).toEqual({ tipo: '' });
+    expect(dadosDoAviso({ kind: 3 })).toEqual({ tipo: '' });
   });
 });
 
@@ -188,14 +188,14 @@ describe('aoTocarAviso', () => {
     const cb = jest.fn();
     const parar = aoTocarAviso(cb);
     const ouvinte = mockN.addNotificationResponseReceivedListener.mock.calls[0][0];
-    ouvinte(resposta({ type: 'partner_wrote', day: '2026-12-07' }));
+    ouvinte(resposta({ kind: 'partner_wrote', day: '2026-12-07' }));
     expect(cb).toHaveBeenCalledWith({ tipo: 'partner_wrote', dia: '2026-12-07' });
     parar();
     expect(remove).toHaveBeenCalled();
   });
 
   it('com a app fechada: trata o aviso que a abriu, uma só vez', () => {
-    mockN.getLastNotificationResponse.mockReturnValue(resposta({ type: 'reminder' }, 'frio'));
+    mockN.getLastNotificationResponse.mockReturnValue(resposta({ kind: 'reminder' }, 'frio'));
     const cb = jest.fn();
     aoTocarAviso(cb)();
     aoTocarAviso(cb)();
@@ -265,7 +265,7 @@ describe('ligarAvisos', () => {
 
     expect(mockN.setNotificationHandler).toHaveBeenCalled();
     const recebido = mockN.addNotificationReceivedListener.mock.calls[0][0];
-    recebido({ request: { content: { data: { type: 'partner_wrote' } } } });
+    recebido({ request: { content: { data: { kind: 'partner_wrote' } } } });
     estados[0]('active');
     jest.advanceTimersByTime(500);
     expect(cb).toHaveBeenCalledTimes(1);
@@ -275,7 +275,7 @@ describe('ligarAvisos', () => {
     expect(cb).toHaveBeenCalledTimes(1);
 
     const tocado = mockN.addNotificationResponseReceivedListener.mock.calls[0][0];
-    tocado(resposta({ type: 'revealed' }, 'n2'));
+    tocado(resposta({ kind: 'revealed' }, 'n2'));
     expect(aoTocar).toHaveBeenCalledWith({ tipo: 'revealed' });
 
     desligar();

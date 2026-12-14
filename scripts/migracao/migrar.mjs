@@ -108,7 +108,7 @@ const ehJpeg = (bytes) => bytes.length > 3 && bytes[0] === 0xff && bytes[1] === 
 export const MAX_BYTES_FOTO = 5 * 1024 * 1024;
 /** Tamanho em MB com uma casa, arredondado para cima (5 MB e 1 byte aparece como 5,1). */
 const megas = (n) => (Math.ceil((n / (1024 * 1024)) * 10) / 10).toFixed(1).replace(".", ",");
-const CAMPOS_MOMENTO = ["author_id", "title", "day", "category", "location", "text", "photos", "extra"];
+const CAMPOS_MOMENTO = ["author_id", "title", "day", "category", "location", "body", "photos", "extra"];
 
 /**
  * Migra o diário e os momentos de `backup` para o espaço do Roberto e da Marina.
@@ -165,7 +165,7 @@ export async function migrar({ supabase, backup, emails, aplicar = false, substi
 
   // 2. Comparar com o que já está na app nova.
   const haDiario = await lerTudo(
-    () => supabase.from("diary_entries").select("author_id,day,text,deleted").eq("space_id", espacoId).order("day").order("author_id"),
+    () => supabase.from("diary_entries").select("author_id,day,body,deleted").eq("space_id", espacoId).order("day").order("author_id"),
     "o diário");
   const haMomentos = await lerTudo(
     () => supabase.from("moments").select(`legacy_id,${CAMPOS_MOMENTO.join(",")}`).eq("space_id", espacoId)
@@ -177,7 +177,7 @@ export async function migrar({ supabase, backup, emails, aplicar = false, substi
   for (const l of linhasDiario) {
     const ha = porChave.get(`${l.author_id}/${l.day}`);
     if (!ha) diario.novos.push(l);
-    else if (!ha.deleted && ha.text === l.text) diario.iguais.push(l);
+    else if (!ha.deleted && ha.body === l.body) diario.iguais.push(l);
     else diario.diferentes.push(l);
   }
   const porLegado = new Map(haMomentos.map((m) => [m.legacy_id, m]));

@@ -46,8 +46,8 @@ export function textoAviso(
 /** Canal de avisos no Android: o mesmo nome que a app cria (`CANAL_AVISOS` em mobile/src/lib/avisos.ts). */
 export const CANAL_ANDROID = "default";
 
-/** A mensagem para o serviço de avisos do Expo. Em `data` só vão o tipo (`type`) e o dia (`day`), nunca texto de alguém. */
+/** A mensagem para o serviço de avisos do Expo. Em `data` só vão o tipo (`kind`) e o dia (`day`), nunca texto de alguém. */
 export function mensagemPush(to: string, tipo: TipoAviso, dados: Record<string, unknown>): Record<string, unknown> {
   const { title, body } = textoAviso(tipo, dados);
-  return { to, title, body, sound: "default", channelId: CANAL_ANDROID, data: { type: tipo, day: dados.day ?? null } };
+  return { to, title, body, sound: "default", channelId: CANAL_ANDROID, data: { kind: tipo, day: dados.day ?? null } };
 }

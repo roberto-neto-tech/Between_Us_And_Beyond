@@ -21,6 +21,6 @@ begin
     '%row-level security%');
   perform tests.as_admin();
   -- tentativas por defeito 0
-  insert into notifications (recipient_id, type) values (r, 'reminder');
+  insert into notifications (recipient_id, kind) values (r, 'reminder');
   assert (select attempts from notifications where recipient_id = r) = 0;
 end $$;

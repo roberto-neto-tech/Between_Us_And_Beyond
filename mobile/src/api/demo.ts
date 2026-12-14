@@ -271,10 +271,10 @@ export function criarApiDemo(hoje: () => string = hojeLocal): Api {
     // A mesma forma (chaves em inglês) que `export_my_data` devolve na base de dados.
     exportarMeusDados: async () => ({
       profile: { name: eu.nome, pronoun: tratamentoParaBd(eu.tratamento) },
-      diary: diario.filter((l) => l.eu !== null).map((l) => ({ space_id: espaco.id, day: l.dia, text: l.eu })),
+      diary: diario.filter((l) => l.eu !== null).map((l) => ({ space_id: espaco.id, day: l.dia, body: l.eu })),
       moments: copia(momentos.filter((m) => m.autorId === DEMO_EU)).map((m) => ({
         id: m.id, space_id: espaco.id, title: m.titulo, day: m.dia, category: m.categoria,
-        location: m.local, text: m.texto, photos: m.fotos, extra: m.extra,
+        location: m.local, body: m.texto, photos: m.fotos, extra: m.extra,
       })),
     }),
     sairDoEspaco: async () => indisponivel(),

@@ -9,8 +9,8 @@ const espaco = "99999999-9999-4999-8999-999999999999";
 test("dia com as duas metades dá 2 linhas sempre visíveis", () => {
   const linhas = converterDiario([{ date: "2026-08-14", roberto: "Um.", marina: "  Dois.  " }], ids, espaco);
   assert.deepEqual(linhas, [
-    { space_id: espaco, author_id: ids.roberto, day: "2026-08-14", text: "Um.", always_visible: true },
-    { space_id: espaco, author_id: ids.marina, day: "2026-08-14", text: "Dois.", always_visible: true },
+    { space_id: espaco, author_id: ids.roberto, day: "2026-08-14", body: "Um.", always_visible: true },
+    { space_id: espaco, author_id: ids.marina, day: "2026-08-14", body: "Dois.", always_visible: true },
   ]);
 });
 
@@ -40,7 +40,7 @@ test("momento: campos, legacy_id e extra só com chaves com valor", () => {
   const [{ linha, imagens }] = converterMomentos([momento], ids, espaco);
   assert.deepEqual(linha, {
     space_id: espaco, author_id: ids.marina, legacy_id: "m1", title: "Piquenique", day: "2026-07-04",
-    category: "Passeio", location: "Jardim", text: "Pão e queijo.",
+    category: "Passeio", location: "Jardim", body: "Pão e queijo.",
     photos: [`${espaco}/${ids.marina}/${"a".repeat(32)}.jpg`, `${espaco}/${ids.marina}/${"b".repeat(32)}.jpg`],
     extra: { pais: "PT" },
   });
@@ -72,5 +72,5 @@ test("momento: sem fotos e com campos vazios", () => {
   assert.deepEqual(linha.extra, {});
   assert.equal(linha.category, null);
   assert.equal(linha.location, null);
-  assert.equal(linha.text, null);
+  assert.equal(linha.body, null);
 });

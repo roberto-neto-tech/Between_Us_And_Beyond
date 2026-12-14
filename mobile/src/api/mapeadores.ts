@@ -38,7 +38,7 @@ export type LinhaMomento = {
   day: string;
   category: string | null;
   location: string | null;
-  text: string | null;
+  body: string | null;
   photos: string[] | null;
   extra: Record<string, unknown> | null;
 };
@@ -108,7 +108,7 @@ export const momentoDe = (r: LinhaMomento): Momento => ({
   dia: r.day,
   categoria: r.category,
   local: r.location,
-  texto: r.text,
+  texto: r.body,
   fotos: r.photos ?? [],
   extra: r.extra ?? {},
 });
@@ -122,7 +122,7 @@ export const linhaDeMomento = (m: {
   day: m.dia,
   category: m.categoria,
   location: m.local,
-  text: m.texto,
+  body: m.texto,
   photos: m.fotos,
   extra: m.extra,
 });

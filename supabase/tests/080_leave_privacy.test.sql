@@ -51,13 +51,13 @@ declare r uuid := tests.make_user('r81@t', 'Rui'); m uuid := tests.make_user('m8
 begin
   perform tests.as_user(m); perform write_diary(tests.hoje8(), 'texto da Mia');
   perform tests.as_admin();
-  select * into a from notifications where recipient_id = r and type = 'partner_wrote';
+  select * into a from notifications where recipient_id = r and kind = 'partner_wrote';
   assert a.subject_id = m, 'partner_wrote devia apontar para quem escreveu';
   assert a.data ->> 'author_name' = 'Mia';
   -- lembrete: fala do par de quem o recebe
   update profiles set reminder_time = '00:00', last_reminder_date = null where user_id = r;
   perform tests.as_service(); perform create_reminders(now()); perform tests.as_admin();
-  select * into a from notifications where recipient_id = r and type = 'reminder';
+  select * into a from notifications where recipient_id = r and kind = 'reminder';
   assert found, 'não criou o lembrete';
   assert a.subject_id = m and a.data ->> 'partner_name' = 'Mia', 'lembrete devia apontar para o par: ' || a.data::text;
 end $$;
@@ -74,7 +74,7 @@ begin
   delete from diary_entries where author_id = r; -- para o lembrete de R sair
   perform tests.as_service(); perform create_reminders(now()); perform tests.as_admin();
   -- os avisos de M para R já foram enviados; o lembrete de R ainda não
-  update notifications set sent_at = now() where recipient_id = r and type <> 'reminder';
+  update notifications set sent_at = now() where recipient_id = r and kind <> 'reminder';
   select count(*) into n from notifications where recipient_id = r and data::text like '%Bia%';
   assert n >= 2, 'faltam avisos com o nome antes de sair: ' || n;
 
@@ -84,7 +84,7 @@ begin
   select count(*) into n from notifications where subject_id = m;
   assert n = 0, 'ficaram avisos ligados a quem saiu';
   -- o resto do aviso mantém-se (o dia), e o lembrete por enviar fica sem nome (sai com o texto genérico)
-  select count(*) into n from notifications where recipient_id = r and type = 'reminder' and sent_at is null and not data ? 'partner_name';
+  select count(*) into n from notifications where recipient_id = r and kind = 'reminder' and sent_at is null and not data ? 'partner_name';
   assert n = 1, 'o lembrete por enviar devia ficar, sem nome';
   -- os avisos que M recebeu continuam a ter o nome de R (R não saiu de lado nenhum)
   select count(*) into n from notifications where recipient_id = m and data ->> 'author_name' = 'Rui';
@@ -97,7 +97,7 @@ declare r uuid := tests.make_user('r83@t', 'Rui'); m uuid := tests.make_user('m8
   z uuid := tests.make_user('z83@t', 'Zé'); e uuid := tests.casal8(r, m); n int;
 begin
   -- um aviso antigo em que M falava a Z (de outro espaço)
-  insert into notifications (recipient_id, type, data, subject_id, sent_at) values (z, 'partner_wrote', '{"author_name":"Mia"}', m, now());
+  insert into notifications (recipient_id, kind, data, subject_id, sent_at) values (z, 'partner_wrote', '{"author_name":"Mia"}', m, now());
   perform tests.as_service(); perform leave_space_db(m, e); perform tests.as_admin();
   select count(*) into n from notifications where recipient_id = z and data ->> 'author_name' = 'Mia' and subject_id = m;
   assert n = 1, 'sair de um espaço mexeu nos avisos de outro';
@@ -111,7 +111,7 @@ begin
   perform tests.as_user(m); perform write_diary(tests.hoje8(), 'texto da Lia');
   perform tests.as_admin();
   update notifications set sent_at = now() where recipient_id = r;
-  insert into notifications (recipient_id, type, data, subject_id, sent_at) values (z, 'reminder', '{"partner_name":"Lia","partner_pronoun":"she"}', m, now());
+  insert into notifications (recipient_id, kind, data, subject_id, sent_at) values (z, 'reminder', '{"partner_name":"Lia","partner_pronoun":"she"}', m, now());
   -- a conta é apagada sem passar por leave_space_db (o pior caso)
   delete from auth.users where id = m;
   select count(*) into n from notifications where data::text like '%Lia%';
@@ -180,11 +180,11 @@ do $$
 declare r uuid := tests.make_user('r89@t', 'R'); j jsonb; n int;
 begin
   delete from notifications;
-  insert into notifications (recipient_id, type, sent_at) values
+  insert into notifications (recipient_id, kind, sent_at) values
     (r, 'reminder', now() - interval '31 days'),
     (r, 'reminder', now() - interval '29 days'),
     (r, 'reminder', null);
-  insert into notifications (recipient_id, type, sent_at, error) values (r, 'reminder', now() - interval '40 days', 'no_device');
+  insert into notifications (recipient_id, kind, sent_at, error) values (r, 'reminder', now() - interval '40 days', 'no_device');
   perform tests.as_service(); j := daily_cleanup(); perform tests.as_admin();
   assert (j ->> 'notifications')::int = 2, 'devia apagar os dois antigos: ' || j::text;
   select count(*) into n from notifications; assert n = 2, 'ficaram ' || n;

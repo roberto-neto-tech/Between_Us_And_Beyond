@@ -13,13 +13,13 @@ do $$
 declare r uuid := tests.make_user('r50@t', 'R'); m uuid := tests.make_user('m50@t', 'M', 'she');
   e uuid := tests.casal5(r, m); agora timestamptz := '2026-12-08 21:05:00+00'; n int; a record;
 begin
-  insert into diary_entries (space_id, author_id, day, text) values (e, m, '2026-12-08', 'hoje');
+  insert into diary_entries (space_id, author_id, day, body) values (e, m, '2026-12-08', 'hoje');
   delete from notifications;
   perform tests.as_service();
   n := create_reminders(agora); assert n = 1, 'esperava 1, deu ' || n;
   n := create_reminders(agora); assert n = 0, 'segunda chamada devia dar 0';
   perform tests.as_admin();
-  select * into a from notifications where type = 'reminder';
+  select * into a from notifications where kind = 'reminder';
   assert a.recipient_id = r;
   assert a.data = jsonb_build_object('partner_name', 'M', 'partner_pronoun', 'she'), a.data::text;
   assert (select last_reminder_date from profiles where user_id = r) = '2026-12-08';

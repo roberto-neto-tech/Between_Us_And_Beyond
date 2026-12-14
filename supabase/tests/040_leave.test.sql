@@ -30,7 +30,7 @@ begin
   j := export_my_data();
   assert j #>> '{profile,name}' = 'R';
   assert jsonb_array_length(j -> 'diary') = 1, 'diário: ' || (j -> 'diary')::text;
-  assert j #>> '{diary,0,text}' = 'texto do R';
+  assert j #>> '{diary,0,body}' = 'texto do R';
   assert jsonb_array_length(j -> 'moments') = 1;
   assert j #>> '{moments,0,title}' = 'momento do R';
   assert position('segredo da M' in j::text) = 0 and position('momento da M' in j::text) = 0, 'exportou dados do par';
@@ -47,11 +47,11 @@ begin
   perform tests.as_admin();
   perform tests.make_moment(e, r, 'momento do R'); perform tests.make_moment(e, m, 'momento da M');
   delete from notifications;
-  insert into notifications (recipient_id, type) values (m, 'partner_wrote');
+  insert into notifications (recipient_id, kind) values (m, 'partner_wrote');
   perform tests.as_service(); perform leave_space_db(r, e); perform tests.as_admin();
   assert (select status from members where space_id = e and user_id = r) = 'left';
   assert (select closed from spaces where id = e);
-  assert not exists (select 1 from notifications where recipient_id = m and sent_at is null and type in ('partner_wrote', 'revealed')), 'aviso pendente ficou';
+  assert not exists (select 1 from notifications where recipient_id = m and sent_at is null and kind in ('partner_wrote', 'revealed')), 'aviso pendente ficou';
   perform tests.as_user(m);
   select * into x from diary_days(p_space => e);
   assert x.partner_deleted, 'partner_deleted devia ser true';
@@ -149,7 +149,7 @@ begin
   perform tests.as_user(n); perform tests.join_space_code(cod);
   perform tests.as_admin();
   delete from notifications;
-  insert into notifications (recipient_id, type) values (m, 'partner_wrote');  -- vem de N, no espaço novo
+  insert into notifications (recipient_id, kind) values (m, 'partner_wrote');  -- vem de N, no espaço novo
   perform tests.as_service(); perform leave_space_db(r, e); perform tests.as_admin();
-  assert exists (select 1 from notifications where recipient_id = m and type = 'partner_wrote' and sent_at is null), 'aviso do espaço novo foi apagado';
+  assert exists (select 1 from notifications where recipient_id = m and kind = 'partner_wrote' and sent_at is null), 'aviso do espaço novo foi apagado';
 end $$;

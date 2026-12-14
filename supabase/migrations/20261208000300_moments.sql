@@ -8,7 +8,7 @@ create table moments (
   day date not null,
   category text check (char_length(category) <= 40),
   location text check (char_length(location) <= 120),
-  text text check (char_length(text) <= 5000),
+  body text check (char_length(body) <= 5000),
   photos text[] not null default '{}' check (cardinality(photos) <= 10),
   extra jsonb not null default '{}',
   legacy_id text,

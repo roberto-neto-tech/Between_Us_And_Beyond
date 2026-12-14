@@ -25,9 +25,9 @@ create function notifications_before_insert() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
   if new.subject_id is not null then return new; end if;
-  if new.type in ('partner_wrote', 'revealed') then
+  if new.kind in ('partner_wrote', 'revealed') then
     new.subject_id := auth.uid(); -- criado dentro de write_diary, pela pessoa que escreveu
-  elsif new.type = 'reminder' and new.data ? 'partner_name' then
+  elsif new.kind = 'reminder' and new.data ? 'partner_name' then
     select pm.user_id into new.subject_id
     from members me
     join members pm on pm.space_id = me.space_id and pm.user_id <> me.user_id and pm.status = 'active'

@@ -44,8 +44,8 @@ begin
   perform tests.as_user(r);
   perform tests.throws('select * from diary_entries', 'permission denied%');
   perform tests.throws('select * from notifications', 'permission denied%');
-  perform tests.throws(format('insert into diary_entries (space_id, author_id, day, text) values (%L, %L, current_date, %L)', e, r, 'x'), 'permission denied%');
-  perform tests.throws('insert into notifications (recipient_id, type) values (auth.uid(), ''reminder'')', 'permission denied%');
+  perform tests.throws(format('insert into diary_entries (space_id, author_id, day, body) values (%L, %L, current_date, %L)', e, r, 'x'), 'permission denied%');
+  perform tests.throws('insert into notifications (recipient_id, kind) values (auth.uid(), ''reminder'')', 'permission denied%');
   perform tests.as_admin();
 end $$;
 
@@ -118,7 +118,7 @@ begin
   perform tests.as_admin();
   select count(*) into n from notifications where recipient_id = m; assert n = 1, 'esperava 1 aviso, há ' || n;
   select * into a from notifications where recipient_id = m;
-  assert a.type = 'partner_wrote', 'tipo: ' || a.type;
+  assert a.kind = 'partner_wrote', 'tipo: ' || a.kind;
   assert not (a.data::text like '%segredo%'), 'o aviso leva o texto';
   assert a.data = jsonb_build_object('author_name', 'Roberto', 'author_pronoun', 'he', 'day', tests.today()),
     'dados: ' || a.data::text;
@@ -136,9 +136,9 @@ begin
   perform tests.as_user(m); perform write_diary(tests.today(), 'primeiro');
   perform tests.as_user(r); perform write_diary(tests.today(), 'depois');
   perform tests.as_admin();
-  select type into t from notifications where recipient_id = m order by id desc limit 1;
+  select kind into t from notifications where recipient_id = m order by id desc limit 1;
   assert t = 'revealed', 'tipo: ' || coalesce(t, 'null');
-  select type into t from notifications where recipient_id = r order by id desc limit 1;
+  select kind into t from notifications where recipient_id = r order by id desc limit 1;
   assert t = 'partner_wrote', 'tipo para R: ' || coalesce(t, 'null');
 end $$;
 
@@ -147,7 +147,7 @@ do $$
 declare r uuid := tests.make_user('r9@t', 'R'); m uuid := tests.make_user('m9@t', 'M', 'she');
   e uuid := tests.casal(r, m); x record;
 begin
-  insert into diary_entries (space_id, author_id, day, text, always_visible)
+  insert into diary_entries (space_id, author_id, day, body, always_visible)
   values (e, m, '2024-05-01', 'importado', true);
   perform tests.as_user(r);
   select * into x from diary_days() where day = '2024-05-01';
@@ -160,9 +160,9 @@ do $$
 declare r uuid := tests.make_user('r9b@t', 'R'); m uuid := tests.make_user('m9b@t', 'M', 'she');
   e uuid := tests.casal(r, m); x record;
 begin
-  insert into diary_entries (space_id, author_id, day, text, deleted, always_visible)
+  insert into diary_entries (space_id, author_id, day, body, deleted, always_visible)
   values (e, m, '2024-05-02', 'apagado', true, true);
-  insert into diary_entries (space_id, author_id, day, text) values (e, r, '2024-05-02', 'meu');
+  insert into diary_entries (space_id, author_id, day, body) values (e, r, '2024-05-02', 'meu');
   perform tests.as_user(r);
   select * into x from diary_days() where day = '2024-05-02';
   assert x.partner_text is null and not x.partner_wrote, 'entrada apagada visível';

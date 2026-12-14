@@ -16,7 +16,7 @@ Deno.serve(async (req) => {
     if (eL) throw eL;
 
     const { data: avisos, error } = await sb.from("notifications")
-      .select("id, recipient_id, type, data, attempts")
+      .select("id, recipient_id, kind, data, attempts")
       .is("sent_at", null).is("error", null)
       .order("created_at").limit(100);
     if (error) throw error;
@@ -35,7 +35,7 @@ Deno.serve(async (req) => {
       if (!tokens.length) { semDispositivo.push(a.id); continue; }
       const dados = (a.data ?? {}) as Record<string, unknown>;
       for (const to of tokens) {
-        mensagens.push({ aviso: a.id, token: to, corpo: mensagemPush(to, a.type as TipoAviso, dados) });
+        mensagens.push({ aviso: a.id, token: to, corpo: mensagemPush(to, a.kind as TipoAviso, dados) });
       }
     }
 
