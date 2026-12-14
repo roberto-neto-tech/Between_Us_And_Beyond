@@ -2,6 +2,7 @@
   "expo": {
     "name": "Between Us",
     "slug": "between-us-and-beyond",
+    "owner": "roberto-neto",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -83,7 +84,10 @@
     ],
     "scheme": "betweenus",
     "extra": {
-      "privacidadeUrl": "https://example.com/privacidade"
+      "privacidadeUrl": "https://example.com/privacidade",
+      "eas": {
+        "projectId": "47533b76-db9b-41db-9085-4d1e66bc9112"
+      }
     },
     "locales": {
       "pt": "./locales/pt.json",
