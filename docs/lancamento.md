@@ -25,15 +25,16 @@ Ficheiros de apoio: `mobile/app.json`, `mobile/eas.json`, `store/textos-pt.md`,
 
 ## 2. Supabase
 
-> **Estado a 14/12/2026 (projeto `hbolsyoibrzszpcizzkm`, `eu-central-1`):** migrações até
-> `20261214000100` aplicadas; vault `functions_url` e `cron_secret` criados; `CRON_SECRET` posto
+> **Estado a 14/12/2026 (projeto `hbolsyoibrzszpcizzkm`, `eu-central-1`):** as 13 migrações, até
+> `20261214000300`, aplicadas; vault `functions_url` e `cron_secret` criados; `CRON_SECRET` posto
 > pelo Roberto; as 4 funções publicadas (`verify_jwt` como no `config.toml`); `send-notifications`
 > e `cleanup-photos` respondem `200` com o segredo e `401` sem ele; bucket `photos` com 5 MB e só
-> JPEG; RLS ligada em todas as tabelas; `orphan_photos` dá `0`. Falta: a migração de afinação
-> (`20261214000200`) e, à parte e só depois de essa estar confirmada, a do `pg_net`
-> (`20261214000300`, com as verificações escritas no fim do próprio ficheiro), a região das funções na app, Auth (OTP, SMTP, Apple, Google, redirecionamento)
-> e o plano Pro. Restos da versão em português por apagar no painel: bucket `fotos` e funções
-> `sair-do-espaco` e `limpar-fotos`.
+> JPEG; RLS ligada em todas as tabelas; `orphan_photos` dá `0`; funções auxiliares em `private`;
+> `pg_net` 0.20.4 em `extensions`. Avisos do Supabase que ficam, de propósito: tabelas com RLS sem
+> políticas (`diary_entries`, `notifications`, `code_attempts`: só as funções lhes chegam) e as
+> funções `security definer` que são a API da app. Falta: a região das funções na app, Auth (OTP,
+> SMTP, Apple, Google, redirecionamento) e o plano Pro. Restos da versão em português por apagar no
+> painel: bucket `fotos` e funções `sair-do-espaco` e `limpar-fotos`.
 >
 > **Lição:** nos projetos Supabase novos, as tabelas, sequências e funções criadas em `public` não
 > ficam com permissões automáticas para `anon`, `authenticated` nem `service_role`. Cada migração tem
