@@ -93,8 +93,8 @@ dentro das subconsultas.
 | Antes | Agora |
 | --- | --- |
 | `meu_espaco()` | `my_space()` |
-| `sou_membro(p_espaco)` | `is_member(p_space)` |
-| `par_de(p_espaco, p_user)` | `partner_of(p_space, p_user)` |
+| `sou_membro(p_espaco)` | `private.is_member(p_space)` |
+| `par_de(p_espaco, p_user)` | `private.partner_of(p_space, p_user)` |
 | `guardar_perfil(p_nome, p_tratamento, p_fuso)` | `save_profile(p_name, p_pronoun, p_timezone)` |
 | `gerar_codigo_espaco()` | `generate_space_code()` |
 | `criar_espaco()` | `create_space()` |
@@ -104,11 +104,11 @@ dentro das subconsultas.
 | `dias_diario(p_espaco, p_antes, p_limite, p_procura)` → `dia, meu_texto, par_escreveu, par_texto, par_apagado` | `diary_days(p_space, p_before, p_limit, p_search)` → `day, my_text, partner_wrote, partner_text, partner_deleted` |
 | `estatisticas_diario(p_espaco)` → `dias_juntos` | `diary_stats(p_space)` → `days_together` |
 | `momentos_antes_de_gravar()` | `moments_before_save()` |
-| `pasta_espaco(p_nome)` | `space_folder(p_name)` |
+| `pasta_espaco(p_nome)` | `private.space_folder(p_name)` |
 | `exportar_meus_dados()` | `export_my_data()` |
 | `sair_do_espaco_bd(p_user, p_espaco)` | `leave_space_db(p_user, p_space)` |
 | `criar_lembretes(p_agora)` | `create_reminders(p_now)` |
-| `foto_legivel(p_nome)` | `photo_readable(p_name)` |
+| `foto_legivel(p_nome)` | `private.photo_readable(p_name)` |
 | `fotos_orfas(p_limite)` | `orphan_photos(p_limit)` |
 | `avisos_antes_de_inserir()` | `notifications_before_insert()` |
 | `tirar_nome_dos_avisos(p_de, p_para)` | `strip_name_from_notifications(p_subject, p_recipient)` |
@@ -116,6 +116,10 @@ dentro das subconsultas.
 | `perfis_antes_de_apagar()` | `profiles_before_delete()` |
 | `limpeza_diaria()` → `{espacos, avisos}` | `daily_cleanup()` → `{spaces, notifications}` |
 | `registar_dispositivo(p_token, p_plataforma)` | `register_device(p_token, p_platform)` |
+
+As quatro funções com `private.` são auxiliares das regras (RLS) e das outras funções. Desde a migração
+`20261214000200_tuning.sql` vivem no esquema `private`, que a API não expõe: não se chamam por `.rpc(`.
+Todas as outras estão em `public`.
 
 A chave do cadeado de `join_with_code` passou de `tentativas_codigo:<uid>` para `code_attempts:<uid>`.
 As variáveis locais e as CTE dentro das funções também estão em inglês.

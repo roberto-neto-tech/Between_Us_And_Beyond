@@ -15,8 +15,8 @@ begin
   select count(*) into n from members where space_id = e.id and status = 'active';
   assert n = 2, 'esperavam-se 2 membros ativos';
   perform tests.as_user(r);
-  assert partner_of(e.id, r) = m, 'par de R devia ser M';
-  assert partner_of(e.id, m) = r, 'par de M devia ser R';
+  assert private.partner_of(e.id, r) = m, 'par de R devia ser M';
+  assert private.partner_of(e.id, m) = r, 'par de M devia ser R';
   assert my_space() = e.id;
   perform tests.as_admin();
 end $$;
