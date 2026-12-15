@@ -16,6 +16,7 @@
     "store:shots": "node store/screenshots.mjs",
     "store:icones": "node store/icones.mjs",
     "store:fotos": "node store/fotos-demo.mjs",
+    "store:site": "node store/site.mjs",
     "store:verificar": "node store/verificar.mjs"
   },
   "devDependencies": {
