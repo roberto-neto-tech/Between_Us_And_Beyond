@@ -84,7 +84,7 @@
     ],
     "scheme": "betweenus",
     "extra": {
-      "privacidadeUrl": "https://example.com/privacidade",
+      "privacidadeUrl": "https://between-us-and-beyond.netlify.app/privacidade/",
       "eas": {
         "projectId": "47533b76-db9b-41db-9085-4d1e66bc9112"
       }

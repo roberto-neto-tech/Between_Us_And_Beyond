@@ -96,8 +96,8 @@ casal,diário,amor,namorados,relação,par,memórias,momentos,fotos,gratidão,ro
 | Anúncios | Não |
 | URL da política de privacidade | o mesmo de `extra.privacidadeUrl` em `mobile/app.json` |
 | URL para apagar a conta (Google Play) | a secção "Apagar a conta" da página da política |
-| URL de apoio | [URL de apoio] |
-| Direitos de autor | [ano] [nome do responsável] |
+| URL de apoio | https://between-us-and-beyond.netlify.app/ |
+| Direitos de autor | 2026 Roberto Batista Neto |
 
 ## Novidades desta versão (1.0.0)
 
@@ -140,7 +140,7 @@ The app does not use the camera, microphone, location, contacts or tracking. The
 
 The app's interface is in Portuguese (Portugal).
 
-Contact: [nome do responsável], [email de contacto], [telefone de contacto]
+Contact: Roberto Batista Neto, roberto.neto.tech@gmail.com, [telefone de contacto]
 ```
 
 ```notas-pt max=4000
