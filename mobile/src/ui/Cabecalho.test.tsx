@@ -5,8 +5,8 @@ import { estilo, montar } from './testUtil';
 
 describe('Cabecalho', () => {
   it('ícone do espaço desenhado + nome numa linha', async () => {
-    await montar(<Cabecalho nome="Entre Nós e Mais Além" />);
-    const nome = await screen.findByText('Entre Nós e Mais Além');
+    await montar(<Cabecalho nome="Between Us and Beyond" />);
+    const nome = await screen.findByText('Between Us and Beyond');
     expect(nome.props.numberOfLines).toBe(1);
     const caixa = estilo(screen.getByTestId('ic-espaco').props.style);
     expect(caixa).toMatchObject({ width: 32, height: 32, alignItems: 'center', justifyContent: 'center' });

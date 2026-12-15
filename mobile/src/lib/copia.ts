@@ -12,9 +12,9 @@ const MIME_ZIP = 'application/zip';
 /** Fotos descarregadas ao mesmo tempo. */
 const EM_PARALELO = 4;
 
-/** `entre-nos-copia-AAAA-MM-DD.zip` */
+/** `between-us-and-beyond-copia-AAAA-MM-DD.zip` */
 export function nomeDaCopia(hoje: string): string {
-  return `entre-nos-copia-${hoje}.zip`;
+  return `between-us-and-beyond-copia-${hoje}.zip`;
 }
 
 /**

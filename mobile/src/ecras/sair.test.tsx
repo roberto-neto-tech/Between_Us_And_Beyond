@@ -106,7 +106,7 @@ describe('Sair do espaço', () => {
     expect(api.urlsFotos).toHaveBeenCalledWith(['e1/u1/a.jpg', 'e1/u1/icone-c.jpg']);
     expect(copia.descarregarFoto).toHaveBeenCalledTimes(2);
     expect(copia.guardarEPartilhar).toHaveBeenCalledTimes(1);
-    expect(copia.guardarEPartilhar.mock.calls[0][1]).toMatch(/^entre-nos-copia-\d{4}-\d{2}-\d{2}\.zip$/);
+    expect(copia.guardarEPartilhar.mock.calls[0][1]).toMatch(/^between-us-and-beyond-copia-\d{4}-\d{2}-\d{2}\.zip$/);
     expect(api.sairDoEspaco).not.toHaveBeenCalled();
   });
 

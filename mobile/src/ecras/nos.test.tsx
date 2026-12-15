@@ -53,7 +53,7 @@ beforeEach(() => {
 
 describe('nomeDoEspaco', () => {
   it('sem nome usa o nome da app', () => {
-    expect(nomeDoEspaco({ nome: null })).toBe('Entre Nós e Mais Além');
+    expect(nomeDoEspaco({ nome: null })).toBe('Between Us and Beyond');
     expect(nomeDoEspaco({ nome: 'Nosso Caminho' })).toBe('Nosso Caminho');
   });
 });

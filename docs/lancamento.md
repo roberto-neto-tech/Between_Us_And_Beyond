@@ -1,6 +1,6 @@
 # Lançamento nas lojas: lista de verificação
 
-App nativa **Entre Nós e Mais Além** / *Between Us and Beyond* (`mobile/` + `supabase/`).
+App nativa **Between Us and Beyond** (`mobile/` + `supabase/`).
 Cada linha tem uma caixa e um dono. A app atual (`src/app.html`) continua a funcionar durante tudo
 isto e só se deixa de usar depois de o Roberto e a Marina confirmarem a migração.
 
@@ -154,5 +154,5 @@ Manual, em **iPhone e Android**, com dois aparelhos (ou duas contas). Dono: **Ro
 - [ ] **Roberto e Marina:** apagar uma conta criada com a Apple, no iPhone: a folha "Sign in with Apple" aparece mais uma vez depois de confirmar (é o código que o servidor usa para revogar). No fim, em Definições → [nome] → Iniciar sessão com a Apple, a app já não está na lista. **Claude:** a resposta de `delete-account` (`apple: "revoked"`) e o registo da função dizem `apple: ligação revogada`.
 - [ ] **Roberto e Marina:** entrar com uma conta, fechar a app à força, abrir, terminar a sessão e entrar com outra conta no mesmo telemóvel: os avisos passam a ser só os da segunda conta.
 - [ ] **Roberto e Marina:** pôr a app sem rede ao gravar o diário (o texto não se perde e a app diz o que fazer).
-- [ ] **Roberto e Marina:** o nome por baixo do ícone é "Entre Nós" com o telemóvel em português (de Portugal) e "Between Us" em inglês.
+- [ ] **Roberto e Marina:** o nome por baixo do ícone é "Between Us", tanto com o telemóvel em português (de Portugal) como em inglês.
 - [ ] **Roberto e Marina:** com o iPhone em inglês, a app continua em português, mas os ecrãs do sistema saem em inglês (o seletor de fotos, o pedido de permissão das fotos e dos avisos, a folha "Sign in with Apple"). É o esperado: a app declara as duas línguas para o nome por baixo do ícone. Ver só que nada fica partido.

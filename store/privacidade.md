@@ -1,11 +1,11 @@
 # Política de privacidade
 
-**Entre Nós e Mais Além** (em inglês, *Between Us and Beyond*)
+**Between Us and Beyond**
 
 Última atualização: 15 de dezembro de 2026
 
 
-A Entre Nós e Mais Além é uma app para duas pessoas guardarem o que vivem juntas: um diário a
+A Between Us and Beyond é uma app para duas pessoas guardarem o que vivem juntas: um diário a
 dois e os vossos momentos, com fotos. Esta página diz que dados a app guarda, para quê, onde
 ficam, quem os vê e como os podes levar contigo ou apagar.
 

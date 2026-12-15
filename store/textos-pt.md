@@ -4,17 +4,17 @@ Textos para a App Store e para o Google Play. Os blocos com limite têm o númer
 contado ao lado (conferir com `node store/contar-textos.mjs`, que falha se algum passar do limite).
 
 A app só existe em português nesta versão. Uma ficha em inglês é opcional e fica para quando a app
-tiver textos em inglês (o nome por baixo do ícone já sai "Between Us" em telemóveis noutra língua).
+tiver textos em inglês (o nome da app já é inglês: "Between Us and Beyond", e "Between Us" por baixo do ícone).
 
 ## Nome
 
 App Store (nome, máx. 30) e Google Play (título, máx. 30): **21 caracteres**
 
 ```nome max=30
-Entre Nós e Mais Além
+Between Us and Beyond
 ```
 
-Por baixo do ícone: **Entre Nós** (em inglês, **Between Us**). Vem de `mobile/locales/`.
+Por baixo do ícone: **Between Us**, em todas as línguas (também com o telemóvel em português). Vem de `mobile/locales/`.
 
 ## Subtítulo (App Store, máx. 30)
 
@@ -45,7 +45,7 @@ Um diário a dois em que cada um escreve às cegas, e os vossos momentos com fot
 **1376 caracteres**
 
 ```longa max=4000
-Entre Nós e Mais Além é um sítio só vosso para guardarem o que vivem a dois.
+Between Us and Beyond é um sítio só vosso para guardarem o que vivem a dois.
 
 DIÁRIO A DOIS
 Todos os dias, a mesma pergunta: o que amaste hoje no teu par?
@@ -116,7 +116,7 @@ a nossa caixa de correio e a revisão ficava à porta. Colar as notas em inglês
 A revisão lê em inglês: fica a versão em inglês para colar e a portuguesa para nós.
 
 ```notas-en max=4000
-Between Us and Beyond (shown as "Entre Nós" / "Between Us" on the home screen) is a private app for couples. A space always has exactly two people. The app has no passwords: you sign in with Apple, Google, or a 6-digit code sent to your email.
+Between Us and Beyond (shown as "Between Us" on the home screen) is a private app for couples. A space always has exactly two people. The app has no passwords: you sign in with Apple, Google, or a 6-digit code sent to your email.
 
 HOW TO TEST WITH A PARTNER
 We prepared test spaces where a partner account that we control has already written. You join one with an invite code:
@@ -144,7 +144,7 @@ Contact: [nome do responsável], [email de contacto], [telefone de contacto]
 ```
 
 ```notas-pt max=4000
-A Entre Nós e Mais Além é uma app privada para casais. Um espaço tem sempre duas pessoas. Não há palavras-passe: entra-se com a Apple, a Google ou um código de 6 dígitos enviado por email.
+A Between Us and Beyond é uma app privada para casais. Um espaço tem sempre duas pessoas. Não há palavras-passe: entra-se com a Apple, a Google ou um código de 6 dígitos enviado por email.
 
 COMO TESTAR COM UM PAR
 Preparámos espaços de teste onde uma conta de par, que é nossa, já escreveu. Entra-se com um código de convite:

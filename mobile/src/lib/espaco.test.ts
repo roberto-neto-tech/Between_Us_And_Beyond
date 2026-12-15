@@ -2,7 +2,7 @@ import { corIcone, diasJuntosDesde, espacoMaisRecente, EMOJIS_ESPACO, HEX_ICONE,
 
 describe('espaço', () => {
   it('nomeDoEspaco', () => {
-    expect(nomeDoEspaco(null)).toBe('Entre Nós e Mais Além');
+    expect(nomeDoEspaco(null)).toBe('Between Us and Beyond');
     expect(nomeDoEspaco({ nome: 'Lado a Lado' })).toBe('Lado a Lado');
   });
   it('nomeEspacoValido: 1 a 30 depois de aparar', () => {

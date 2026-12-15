@@ -17,8 +17,7 @@ import { fileURLToPath } from "node:url";
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const SAIDA = join(AQUI, "out", "site");
 
-const APP = "Entre Nós e Mais Além";
-const APP_EN = "Between Us and Beyond";
+const APP = "Between Us and Beyond";
 const EMAIL = "roberto.neto.tech@gmail.com";
 const DESCRICAO = "Um diário a dois e os vossos momentos, com fotos, só para ti e para o teu par.";
 
@@ -206,7 +205,7 @@ ${corpo}
 </main>
 <footer>
 <p>${rodape}</p>
-<p>${esc(APP)} · <span lang="en">${esc(APP_EN)}</span></p>
+<p><span lang="en">${esc(APP)}</span></p>
 </footer>
 </body>
 </html>

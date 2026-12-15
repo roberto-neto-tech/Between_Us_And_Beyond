@@ -52,8 +52,8 @@ describe('nomes dentro do ZIP', () => {
 });
 
 describe('nomeDaCopia', () => {
-  it('entre-nos-copia-AAAA-MM-DD.zip', () => {
-    expect(nomeDaCopia('2026-12-13')).toBe('entre-nos-copia-2026-12-13.zip');
+  it('between-us-and-beyond-copia-AAAA-MM-DD.zip', () => {
+    expect(nomeDaCopia('2026-12-13')).toBe('between-us-and-beyond-copia-2026-12-13.zip');
   });
 });
 

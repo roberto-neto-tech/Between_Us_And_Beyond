@@ -172,7 +172,7 @@ describe('Diário', () => {
     expect(screen.getByLabelText('Código: K 7 M Q 2 P')).toBeTruthy();
     expect(screen.queryByText(/Algo correu mal|Sem ligação/)).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: 'Enviar' }));
-    expect(partilhar).toHaveBeenCalledWith({ message: 'Entra no nosso espaço na app Entre Nós e Mais Além com o código K7MQ2P' });
+    expect(partilhar).toHaveBeenCalledWith({ message: 'Entra no nosso espaço na app Between Us and Beyond com o código K7MQ2P' });
   });
 
   it('sem par, a pergunta da folha é "O que amaste hoje?"', async () => {

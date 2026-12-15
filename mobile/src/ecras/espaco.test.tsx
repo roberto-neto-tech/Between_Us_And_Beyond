@@ -58,7 +58,7 @@ describe('primeira vez: espaço', () => {
     // Ainda não recarrega: senão a app saltava para o diário antes de o código ser enviado.
     expect(mockRecarregar).not.toHaveBeenCalled();
     await fireEvent.press(screen.getByRole('button', { name: 'Enviar ao meu par' }));
-    expect(partilhar).toHaveBeenCalledWith({ message: 'Entra no nosso espaço na app Entre Nós e Mais Além com o código K7MQ2P' });
+    expect(partilhar).toHaveBeenCalledWith({ message: 'Entra no nosso espaço na app Between Us and Beyond com o código K7MQ2P' });
     await fireEvent.press(screen.getByRole('button', { name: 'Continuar sem esperar' }));
     expect(mockRecarregar).toHaveBeenCalledTimes(1);
   });

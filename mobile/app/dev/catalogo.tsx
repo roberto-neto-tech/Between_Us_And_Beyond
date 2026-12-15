@@ -261,7 +261,7 @@ function Conteudo({ defeito }: { defeito: boolean }) {
   const nomeTema = temas.find((t) => t.id === temaId)?.nome ?? temaId;
   return (
     <Ecra>
-      <Cabecalho nome="Entre Nós e Mais Além" acao={{ icone: 'mais', rotulo: 'Escrever', aoPremir: nada }} />
+      <Cabecalho nome="Between Us and Beyond" acao={{ icone: 'mais', rotulo: 'Escrever', aoPremir: nada }} />
       <Titulo titulo="Catálogo" subtitulo={`${nomeTema} · ${escuro ? 'escuro' : 'claro'}`} />
 
       <Secao titulo="Botões">

@@ -21,7 +21,7 @@ describe('Entrar', () => {
   it('título da app, subtítulo, Google e email', async () => {
     const p = base();
     await montar(<Entrar {...p} />);
-    expect(screen.getByText('Entre Nós e Mais Além')).toBeTruthy();
+    expect(screen.getByText('Between Us and Beyond')).toBeTruthy();
     expect(screen.getByText('O vosso espaço a dois.')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Continuar com o Google' }));
     expect(p.aoGoogle).toHaveBeenCalled();

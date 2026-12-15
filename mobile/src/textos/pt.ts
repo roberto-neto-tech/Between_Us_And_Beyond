@@ -1,6 +1,6 @@
 export const pt = {
-  nomeApp: 'Entre Nós e Mais Além',
-  nomeCurto: 'Entre Nós',
+  nomeApp: 'Between Us and Beyond',
+  nomeCurto: 'Between Us',
   carregando: 'A carregar…',
   tentarOutraVez: 'Tentar outra vez',
   terminarSessao: 'Terminar sessão',
@@ -322,7 +322,7 @@ export const pt = {
   espaco_criado_subtitulo: 'Envia este código ao teu par. Quando o teu par entrar, ficam ligados.',
   espaco_enviar: 'Enviar ao meu par',
   espaco_continuar: 'Continuar sem esperar',
-  espaco_partilha: 'Entra no nosso espaço na app Entre Nós e Mais Além com o código {codigo}',
+  espaco_partilha: 'Entra no nosso espaço na app Between Us and Beyond com o código {codigo}',
 
   erro_email_invalido: 'Escreve um email válido.',
   erro_codigo_email_incompleto: 'O código tem 6 dígitos. Confirma no teu email.',
