@@ -2,17 +2,8 @@
 
 **Entre Nós e Mais Além** (em inglês, *Between Us and Beyond*)
 
-Última atualização: [data de publicação]
+Última atualização: 15 de dezembro de 2026
 
-<!--
-POR PREENCHER ANTES DE PUBLICAR. Apagar este bloco depois.
-- [nome do responsável], [email de contacto], [data de publicação]
-- [serviço de email]: o serviço que envia os códigos de entrada (SMTP configurado no Supabase)
-- Confirmar os 7 dias das cópias de segurança (depende do plano do Supabase)
-- Confirmar a idade mínima (13 anos)
-- Confirmar a frase sobre quem gere a app ter acesso técnico aos dados ("Quem vê")
-Ver docs/lancamento.md.
--->
 
 A Entre Nós e Mais Além é uma app para duas pessoas guardarem o que vivem juntas: um diário a
 dois e os vossos momentos, com fotos. Esta página diz que dados a app guarda, para quê, onde
@@ -28,8 +19,8 @@ Em resumo:
 
 ## Quem é responsável
 
-O responsável pelo tratamento dos dados é [nome do responsável].
-Para qualquer pergunta ou pedido sobre os teus dados: [email de contacto].
+O responsável pelo tratamento dos dados é Roberto Batista Neto.
+Para qualquer pergunta ou pedido sobre os teus dados: roberto.neto.tech@gmail.com.
 
 ## Que dados guardamos e para quê
 
@@ -79,7 +70,8 @@ Para a app funcionar, alguns dados passam por outros serviços, que trabalham po
   escrito no diário. Estes três serviços tratam esses dados **fora da União Europeia**, incluindo
   nos Estados Unidos.
 - **Apple e Google** (entrar na app): só se escolheres entrar com uma dessas contas.
-- **[serviço de email]** (envio do código de entrada): o teu email.
+- **Google (Gmail)** (envio do código de entrada por email): o teu email. Pode ser tratado **fora
+  da União Europeia**.
 
 Não vendemos nem cedemos os teus dados a mais ninguém.
 
@@ -157,12 +149,12 @@ noite. Se já estavas sem par, é na noite a seguir a apagares a conta.
 Não se pode desfazer. As cópias de segurança do alojamento podem guardar os dados apagados durante
 mais alguns dias (até 7), e depois desaparecem também.
 
-Se não conseguires entrar na app, pede-nos para apagar a conta por email: [email de contacto].
+Se não conseguires entrar na app, pede-nos para apagar a conta por email: roberto.neto.tech@gmail.com.
 
 ## Os teus direitos
 
 Podes pedir para ver, corrigir, apagar ou receber os teus dados, limitar o tratamento ou opor-te a
-ele. Quase tudo se faz na própria app; para o resto, escreve para [email de contacto] e
+ele. Quase tudo se faz na própria app; para o resto, escreve para roberto.neto.tech@gmail.com e
 respondemos no prazo de um mês. Se achares que os teus dados não estão a ser bem tratados, podes
 apresentar queixa à Comissão Nacional de Proteção de Dados (CNPD), em www.cnpd.pt.
 
@@ -176,4 +168,4 @@ Se esta política mudar, a data no topo muda e, quando a alteração for importa
 
 ## Contacto
 
-[nome do responsável] · [email de contacto]
+Roberto Batista Neto · roberto.neto.tech@gmail.com
