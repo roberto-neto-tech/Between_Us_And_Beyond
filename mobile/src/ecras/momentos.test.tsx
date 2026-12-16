@@ -103,6 +103,24 @@ describe('Lista de momentos', () => {
     expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/momentos/[id]', params: { id: 'm2' } });
   });
 
+  it('play/pausa das fotos no cabeçalho (começa nos Parâmetros); toque longo abre os Parâmetros', async () => {
+    await comEstado(<MomentosRota />);
+    await screen.findByText('2 momentos guardados');
+    // Parâmetros por defeito: slides desligados.
+    await fireEvent.press(screen.getByRole('button', { name: 'Pôr as fotos a passar' }));
+    expect(screen.getByRole('button', { name: 'Pôr as fotos em pausa' })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Pôr as fotos em pausa' }));
+    await fireEvent(screen.getByRole('button', { name: 'Pôr as fotos a passar' }), 'longPress');
+    expect(mockRouter.push).toHaveBeenCalledWith('/nos/parametros');
+  });
+
+  it('sem momentos com mais de uma foto, não há play/pausa', async () => {
+    api.momentos.mockResolvedValue([LISTA[1]]);
+    await comEstado(<MomentosRota />);
+    await screen.findByText('1 momento guardado');
+    expect(screen.queryByTestId('botao-slides')).toBeNull();
+  });
+
   it('sem momentos: convite para o primeiro', async () => {
     api.momentos.mockResolvedValue([]);
     await comEstado(<MomentosRota />);

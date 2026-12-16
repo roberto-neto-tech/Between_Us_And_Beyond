@@ -15,9 +15,15 @@ export default function MomentosRota() {
   const { espaco } = useEspaco();
   const { momentos, urls, primeiraCarga, erro, recarregar, pedirUrls } = useMomentos();
   const { parametros } = useParametros();
-  const slides = parametros.momentosSlides;
+  // Play/pausa só deste ecrã: ao entrar (e se os Parâmetros mudarem) volta ao que lá está.
+  const [slides, setSlides] = useState(parametros.momentosSlides);
+  useFocusEffect(
+    useCallback(() => {
+      setSlides(parametros.momentosSlides);
+    }, [parametros.momentosSlides]),
+  );
 
-  // Com as fotos em slide, a lista precisa dos URLs de todas as fotos (sem slides, só da 1.ª).
+  // Com as fotos a passar, a lista precisa dos URLs de todas as fotos (sem slides, só da 1.ª).
   useEffect(() => {
     if (slides) pedirUrls(momentos.flatMap((m) => m.fotos));
   }, [slides, momentos, pedirUrls]);
@@ -51,7 +57,10 @@ export default function MomentosRota() {
       momentos={momentos}
       hoje={hojeLocal()}
       fonteDe={fonteDe}
-      slidesSegundos={slides ? parametros.momentosSlidesSegundos : null}
+      slidesSegundos={parametros.momentosSlidesSegundos}
+      slidesLigados={slides}
+      aoAlternarSlides={() => setSlides((v) => !v)}
+      aoParametros={() => router.push('/nos/parametros')}
       fechado={espaco?.fechado ?? false}
       primeiraCarga={primeiraCarga}
       aRecarregar={aPuxar}

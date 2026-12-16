@@ -15,7 +15,7 @@ type Props = {
   /** A 1.ª foto (null: ainda sem URL; não se usa se o momento não tiver fotos). */
   capa: ImageSourcePropType | null;
   /** Fotos em slide (Parâmetros): as fontes de todas as fotos e os segundos de cada uma. */
-  slides?: { fontes: (ImageSourcePropType | null)[]; segundos: number } | null;
+  slides?: { fontes: (ImageSourcePropType | null)[]; segundos: number; pausa?: boolean } | null;
   /** Sem ele, o cartão só se vê (ex.: momentos de um espaço anterior). */
   aoAbrir?: (id: string) => void;
   testID?: string;
@@ -31,7 +31,7 @@ function CartaoMomentoBase({ momento: m, hoje, capa, slides, aoAbrir, testID }: 
   const conteudo = (
     <>
       {m.fotos.length > 1 && slides ? (
-        <SlidesFotos fontes={slides.fontes} proporcao={d.proporcao.capa} segundos={slides.segundos} testID="slides" />
+        <SlidesFotos fontes={slides.fontes} proporcao={d.proporcao.capa} segundos={slides.segundos} pausa={slides.pausa} testID="slides" />
       ) : m.fotos.length > 0 ? (
         <Foto fonte={capa} proporcao={d.proporcao.capa} raio={0} testID="capa" />
       ) : null}

@@ -1,5 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useTema } from '../tema';
 import { fundoAcao } from './cores';
 import { Icone, type NomeIcone } from './Icone';
@@ -9,13 +9,17 @@ type Props = {
   /** Obrigatório: é o que os leitores de ecrã dizem. */
   rotulo: string;
   aoPremir: () => void;
+  /** Toque longo (e clique direito no web): um atalho, ex.: abrir os Parâmetros. */
+  aoPremirLongo?: () => void;
+  /** O que o toque longo faz, para os leitores de ecrã (ex.: "Abrir os parâmetros"). */
+  rotuloLongo?: string;
   /** `destaque` para a ação principal (cabeçalho); `suave` para ações secundárias. */
   variante?: 'destaque' | 'suave';
   testID?: string;
 };
 
 /** Botão quadrado 40×40 com um ícone de 22 centrado pela caixa (flex). Alvo de toque 44×44. */
-export function BotaoIcone({ icone, rotulo, aoPremir, variante = 'destaque', testID }: Props) {
+export function BotaoIcone({ icone, rotulo, aoPremir, aoPremirLongo, rotuloLongo, variante = 'destaque', testID }: Props) {
   const { c, d } = useTema();
   const { alt, raio } = d;
   const acao = fundoAcao(c);
@@ -27,6 +31,17 @@ export function BotaoIcone({ icone, rotulo, aoPremir, variante = 'destaque', tes
       accessibilityRole="button"
       accessibilityLabel={rotulo}
       onPress={aoPremir}
+      onLongPress={aoPremirLongo}
+      accessibilityActions={aoPremirLongo ? [{ name: 'longpress', label: rotuloLongo }] : undefined}
+      onAccessibilityAction={aoPremirLongo ? (e) => e.nativeEvent.actionName === 'longpress' && aoPremirLongo() : undefined}
+      {...(Platform.OS === 'web' && aoPremirLongo
+        ? {
+            onContextMenu: (e: { preventDefault: () => void }) => {
+              e.preventDefault();
+              aoPremirLongo();
+            },
+          }
+        : {})}
       // A área de toque (44) ultrapassa a caixa (40) sem mudar o espaço que ocupa.
       style={({ pressed }) => ({
         width: alt.toque,

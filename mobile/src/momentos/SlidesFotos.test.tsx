@@ -1,4 +1,6 @@
-import { act, screen, within } from '@testing-library/react-native';
+import { act, fireEvent, screen, within } from '@testing-library/react-native';
+import { useState } from 'react';
+import { Pressable } from 'react-native';
 import { montar } from '../ui/testUtil';
 import { SlidesFotos } from './SlidesFotos';
 
@@ -18,6 +20,24 @@ describe('SlidesFotos', () => {
     expect(atual()).toEqual(F(3));
     await act(async () => jest.advanceTimersByTime(3000));
     expect(atual()).toEqual(F(1));
+  });
+
+  it('em pausa, fica na foto em que está', async () => {
+    function ComPausa() {
+      const [pausa, setPausa] = useState(false);
+      return (
+        <>
+          <Pressable testID="pausar" onPress={() => setPausa(true)} />
+          <SlidesFotos fontes={[F(1), F(2)]} proporcao={2} segundos={3} pausa={pausa} />
+        </>
+      );
+    }
+    await montar(<ComPausa />);
+    await act(async () => jest.advanceTimersByTime(3000));
+    expect(atual()).toEqual(F(2));
+    await fireEvent.press(screen.getByTestId('pausar'));
+    await act(async () => jest.advanceTimersByTime(9000));
+    expect(atual()).toEqual(F(2));
   });
 
   it('só passam as fotos que já têm URL; com uma só pronta, fica parada e sem pontos', async () => {

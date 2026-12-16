@@ -38,6 +38,9 @@ export const pt = {
   semLigacaoRascunho: 'Sem ligação. O teu texto ficou guardado; tenta outra vez.',
 
   momentos_novo: 'Novo momento',
+  momentos_slides_pausar: 'Pôr as fotos em pausa',
+  momentos_slides_passar: 'Pôr as fotos a passar',
+  momentos_slides_parametros: 'Abrir os parâmetros',
   momentos_n: '{n} momentos guardados',
   momentos_um: '1 momento guardado',
   momentos_zero: 'Os vossos dias especiais, guardados a dois.',

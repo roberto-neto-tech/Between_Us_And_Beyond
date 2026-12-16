@@ -12,13 +12,15 @@ type Props = {
   proporcao: number;
   /** Segundos de cada foto. */
   segundos: number;
+  /** Em pausa: fica na foto em que está. */
+  pausa?: boolean;
   testID?: string;
 };
 
 /** Duração do esbatimento entre duas fotos (ms). */
 const ESBATER = 600;
 
-export function SlidesFotos({ fontes, proporcao, segundos, testID }: Props) {
+export function SlidesFotos({ fontes, proporcao, segundos, pausa = false, testID }: Props) {
   const { d } = useTema();
   const prontas = fontes.filter((f): f is ImageSourcePropType => f !== null);
   const n = prontas.length;
@@ -39,10 +41,10 @@ export function SlidesFotos({ fontes, proporcao, segundos, testID }: Props) {
 
   // Uma foto a cada `segundos`.
   useEffect(() => {
-    if (n < 2) return;
+    if (n < 2 || pausa) return;
     const id = setInterval(() => setAtual((k) => (k + 1) % n), segundos * 1000);
     return () => clearInterval(id);
-  }, [n, segundos]);
+  }, [n, segundos, pausa]);
 
   // A foto que sai fica por baixo enquanto a nova aparece; com "Reduzir movimento" muda sem esbater.
   const ultima = useRef(atual);
