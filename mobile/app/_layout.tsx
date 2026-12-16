@@ -14,6 +14,7 @@ import {
 import { Caveat_500Medium, Caveat_600SemiBold } from '@expo-google-fonts/caveat';
 import { StatusBar } from 'expo-status-bar';
 import { EspacoProvider, useEspaco } from '../src/estado/espaco';
+import { ParametrosProvider } from '../src/estado/parametros';
 import { redirecionar } from '../src/estado/rota';
 import { SessaoProvider, useSessao } from '../src/estado/sessao';
 import { DEV_ATIVO } from '../src/lib/dev';
@@ -79,7 +80,9 @@ export default function RootLayout() {
       <TemaProvider>
         <SessaoProvider>
           <EspacoProvider>
-            <Raiz fontesProntas={pronto} />
+            <ParametrosProvider>
+              <Raiz fontesProntas={pronto} />
+            </ParametrosProvider>
           </EspacoProvider>
         </SessaoProvider>
       </TemaProvider>

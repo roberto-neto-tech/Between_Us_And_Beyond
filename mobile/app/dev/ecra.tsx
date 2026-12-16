@@ -418,6 +418,7 @@ function NosExemplo({ ecra, estado }: { ecra: string; estado: string }) {
         aoGuardarPerfil={async () => {}}
         aoMudarLembrete={async () => {}}
         aoAparencia={nada}
+        aoParametros={nada}
         aoTerminarSessao={async () => {}}
         aoSairEspaco={nada}
         aoApagarConta={nada}

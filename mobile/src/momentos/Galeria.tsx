@@ -23,7 +23,7 @@ export function Galeria({ fontes, testID }: Props) {
   if (n === 1) return <View testID={testID}>{foto(fontes[0], 0)}</View>;
   return (
     <View testID={testID} accessibilityLabel={t('momentos_galeria')} style={{ gap: d.esp.m }}>
-      <View onLayout={(e) => setLargura(e.nativeEvent.layout.width)} style={{ borderRadius: d.raio.cartao, overflow: 'hidden' }}>
+      <View onLayout={(e) => setLargura(e.nativeEvent.layout.width)} style={{ borderRadius: d.raio.cartao, borderCurve: 'continuous', overflow: 'hidden' }}>
         <ScrollView
           horizontal
           pagingEnabled

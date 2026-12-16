@@ -25,7 +25,7 @@ export function Cabecalho({ nome, acao, icone, testID }: Props) {
           style={{
             width: alt.iconeEspaco,
             height: alt.iconeEspaco,
-            borderRadius: raio.icone,
+            borderRadius: raio.icone, borderCurve: 'continuous',
             alignItems: 'center',
             justifyContent: 'center',
             backgroundColor: c.destaqueSuave,

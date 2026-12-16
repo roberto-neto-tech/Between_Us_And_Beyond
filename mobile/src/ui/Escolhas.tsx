@@ -55,7 +55,7 @@ function Celula({ item, sim, aoPremir }: { item: Item; sim: boolean; aoPremir: (
         {
           aspectRatio: 1,
           minHeight: d.alt.toque,
-          borderRadius: d.raio.botao,
+          borderRadius: d.raio.botao, borderCurve: 'continuous',
           borderWidth: borda,
           borderColor: sim ? c.destaqueTexto : c.linha,
           backgroundColor: sim ? c.destaqueSuave : c.cartao,

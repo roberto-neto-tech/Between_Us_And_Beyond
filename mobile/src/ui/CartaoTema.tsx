@@ -38,9 +38,9 @@ function Mini({ textos, testID }: { textos: TextosMini; testID?: string }) {
       testID={testID}
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      style={{ backgroundColor: c.fundo, borderRadius: raio.mini, padding: esp.s, gap: esp.s, borderWidth: 1, borderColor: c.linha }}
+      style={{ backgroundColor: c.fundo, borderRadius: raio.mini, borderCurve: 'continuous', padding: esp.s, gap: esp.s, borderWidth: 1, borderColor: c.linha }}
     >
-      <View style={{ backgroundColor: c.cartao, borderRadius: raio.miniCartao, borderWidth: 1, borderColor: c.linha, padding: esp.s, gap: esp.xs }}>
+      <View style={{ backgroundColor: c.cartao, borderRadius: d.concentrico(raio.mini, esp.s), borderCurve: 'continuous', borderWidth: 1, borderColor: c.linha, padding: esp.s, gap: esp.xs }}>
         <Text style={{ ...tipo.mini, color: c.texto }}>{textos.dia}</Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: esp.xs }}>
           {ponto(c.eu)}
@@ -54,7 +54,7 @@ function Mini({ textos, testID }: { textos: TextosMini; testID?: string }) {
       <View
         style={{
           height: alt.miniBotao,
-          borderRadius: raio.miniBotao,
+          borderRadius: d.concentrico(raio.mini, esp.s), borderCurve: 'continuous',
           overflow: 'hidden',
           alignItems: 'center',
           justifyContent: 'center',
@@ -97,7 +97,7 @@ export function CartaoTema({ tema, modo, textos, ativo, aoEscolher, acoes = [], 
   return (
     <View
       testID={testID}
-      style={{ flex: 1, backgroundColor: c.cartao, borderRadius: raio.cartao, borderWidth: borda, borderColor: ativo ? c.destaqueTexto : c.linha }}
+      style={{ flex: 1, backgroundColor: c.cartao, borderRadius: raio.cartao, borderCurve: 'continuous', borderWidth: borda, borderColor: ativo ? c.destaqueTexto : c.linha }}
     >
       <Pressable
         accessibilityRole="radio"
@@ -105,7 +105,7 @@ export function CartaoTema({ tema, modo, textos, ativo, aoEscolher, acoes = [], 
         accessibilityState={{ checked: ativo }}
         onPress={aoEscolher}
         {...foco.props}
-        style={({ pressed }) => [{ flex: 1, padding: recheio, gap: esp.s, borderRadius: raio.cartao - borda, opacity: pressed ? 0.85 : 1 }, foco.anel]}
+        style={({ pressed }) => [{ flex: 1, padding: recheio, gap: esp.s, borderRadius: d.concentrico(raio.cartao, borda), borderCurve: 'continuous', opacity: pressed ? 0.85 : 1 }, foco.anel]}
       >
         <View>
           <MiniTema tema={tema} modo={modo} textos={textos} />

@@ -14,7 +14,7 @@ export function Chip({ texto, variante = 'destaque', icone, testID }: Props) {
       testID={testID}
       style={{
         height: d.alt.chip,
-        borderRadius: d.raio.chip,
+        borderRadius: d.raio.chip, borderCurve: 'continuous',
         paddingHorizontal: d.esp.s,
         flexDirection: 'row',
         alignItems: 'center',

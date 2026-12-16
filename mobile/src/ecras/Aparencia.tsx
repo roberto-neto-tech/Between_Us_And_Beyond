@@ -54,7 +54,7 @@ export function Aparencia(p: PropsAparencia) {
   );
 
   return (
-    <View style={{ flex: 1, backgroundColor: c.fundo }}>
+    <>
       <Ecra>
         <BarraVoltar rotuloVoltar={t('def_voltar')} aoVoltar={p.aoVoltar} titulo={t('def_titulo')} />
         <Titulo titulo={t('ap_titulo')} subtitulo={t('ap_subtitulo')} />
@@ -92,7 +92,7 @@ export function Aparencia(p: PropsAparencia) {
         />
         <Botao titulo={t('ap_cancelar')} variante="neutro" aoPremir={() => setAApagar(null)} />
       </Folha>
-    </View>
+    </>
   );
 }
 

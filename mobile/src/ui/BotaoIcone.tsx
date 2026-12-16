@@ -42,7 +42,7 @@ export function BotaoIcone({ icone, rotulo, aoPremir, variante = 'destaque', tes
         style={{
           width: alt.botaoIcone,
           height: alt.botaoIcone,
-          borderRadius: raio.botao,
+          borderRadius: raio.botao, borderCurve: 'continuous',
           boxShadow: destaque ? `0px 6px 16px ${c.destaqueSombra}` : undefined,
         }}
       >
@@ -51,7 +51,7 @@ export function BotaoIcone({ icone, rotulo, aoPremir, variante = 'destaque', tes
           style={{
             width: alt.botaoIcone,
             height: alt.botaoIcone,
-            borderRadius: raio.botao,
+            borderRadius: raio.botao, borderCurve: 'continuous',
             overflow: 'hidden',
             alignItems: 'center',
             justifyContent: 'center',

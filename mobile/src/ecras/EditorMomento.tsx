@@ -131,7 +131,7 @@ export function EditorMomento(p: PropsEditor) {
   const ajudaFotos = aviso ?? (cheio ? t('momentos_fotos_limite') : null);
 
   return (
-    <View style={{ flex: 1, backgroundColor: c.fundo }}>
+    <>
       <Ecra>
         <BarraVoltar rotuloVoltar={t('momentos_fechar')} aoVoltar={p.aoFechar} icone="fechar" />
         <Titulo titulo={p.editar ? t('momentos_editar_titulo') : t('momentos_novo')} />
@@ -230,7 +230,7 @@ export function EditorMomento(p: PropsEditor) {
         <Botao titulo={t('momentos_sair')} variante="perigo" aoPremir={() => p.aoSair?.()} testID="confirmar-sair" />
         <Botao titulo={t('momentos_continuar')} variante="neutro" aoPremir={() => p.aoContinuar?.()} />
       </Folha>
-    </View>
+    </>
   );
 }
 

@@ -16,6 +16,8 @@ export type PropsMomentos = {
   hoje: string;
   /** Fonte da foto de um caminho (null enquanto não há URL). */
   fonteDe: (caminho: string) => ImageSourcePropType | null;
+  /** Fotos em slide nos cartões (Parâmetros): segundos de cada foto; null = só a 1.ª foto. */
+  slidesSegundos?: number | null;
   /** Espaço só para leitura: sem "Novo momento". */
   fechado: boolean;
   primeiraCarga: boolean;
@@ -35,17 +37,26 @@ function subtitulo(n: number): string {
 
 export function Momentos(p: PropsMomentos) {
   const { c, d } = useTema();
-  const { hoje, fonteDe, aoAbrir } = p;
+  const { hoje, fonteDe, aoAbrir, slidesSegundos } = p;
   // Uma só secção, sem título: a data de cada momento já está no cartão.
   const secoes = useMemo<Secao<Momento>[]>(() => (p.momentos.length > 0 ? [{ chave: 'todos', titulo: null, dados: p.momentos }] : []), [p.momentos]);
   const item = useCallback(
-    (m: Momento) => <CartaoMomento momento={m} hoje={hoje} capa={m.fotos[0] ? fonteDe(m.fotos[0]) : null} aoAbrir={aoAbrir} testID={`momento-${m.id}`} />,
-    [hoje, fonteDe, aoAbrir],
+    (m: Momento) => (
+      <CartaoMomento
+        momento={m}
+        hoje={hoje}
+        capa={m.fotos[0] ? fonteDe(m.fotos[0]) : null}
+        slides={slidesSegundos ? { fontes: m.fotos.map(fonteDe), segundos: slidesSegundos } : null}
+        aoAbrir={aoAbrir}
+        testID={`momento-${m.id}`}
+      />
+    ),
+    [hoje, fonteDe, aoAbrir, slidesSegundos],
   );
   const vazio = !p.primeiraCarga && p.momentos.length === 0 && !p.erro;
 
   return (
-    <View style={{ flex: 1, backgroundColor: c.fundo }}>
+    <>
       <EcraLista<Momento>
         secoes={secoes}
         chave={(m) => m.id}
@@ -68,7 +79,7 @@ export function Momentos(p: PropsMomentos) {
         }
       />
       {p.children}
-    </View>
+    </>
   );
 }
 

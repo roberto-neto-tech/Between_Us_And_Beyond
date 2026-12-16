@@ -79,7 +79,7 @@ export function Sair(p: PropsSair) {
 
   const aCopiar = copia === 'a-preparar';
   return (
-    <View style={{ flex: 1, backgroundColor: c.fundo }}>
+    <>
       <Ecra espaco={esp.xl}>
         <View style={{ gap: esp.l }}>
           <BarraVoltar rotuloVoltar={t('def_voltar')} aoVoltar={p.aoVoltar} titulo={t('def_titulo')} />
@@ -159,7 +159,7 @@ export function Sair(p: PropsSair) {
           </View>
         </View>
       </Ecra>
-    </View>
+    </>
   );
 }
 

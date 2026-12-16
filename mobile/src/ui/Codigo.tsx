@@ -22,7 +22,7 @@ export function Codigo({ codigo, testID }: Props) {
           style={{
             width: alt.caixaCodigo,
             height: alt.campoCodigo,
-            borderRadius: raio.botao,
+            borderRadius: raio.botao, borderCurve: 'continuous',
             borderWidth: 1,
             borderColor: c.linhaForte,
             backgroundColor: c.cartao,

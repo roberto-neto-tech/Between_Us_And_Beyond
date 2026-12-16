@@ -4,7 +4,7 @@ import NomeRota from '../../app/(tabs)/nos/nome';
 import NosRota from '../../app/(tabs)/nos/index';
 import type { Espaco, Perfil } from '../api';
 import { nomeDoEspaco } from '../lib/espaco';
-import { montar } from '../ui/testUtil';
+import { escolherData, montar } from '../ui/testUtil';
 
 jest.mock('../api', () => {
   const real = jest.requireActual('../api');
@@ -79,7 +79,7 @@ describe('Nós', () => {
   it('sem início pergunta quando começou e grava a data escrita', async () => {
     await montar(<NosRota />);
     await fireEvent.press(screen.getByRole('button', { name: 'Quando começou a vossa história?' }));
-    await fireEvent.changeText(screen.getByLabelText('Data'), '13112025');
+    await escolherData('Data', '13/11/2025');
     await fireEvent.press(screen.getByRole('button', { name: 'Guardar a data' }));
     await waitFor(() => expect(api.definirInicioRelacao).toHaveBeenCalledWith('2025-11-13'));
     expect(mockEspaco.recarregar).toHaveBeenCalled();

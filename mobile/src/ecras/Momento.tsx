@@ -76,7 +76,7 @@ export function Momento(p: PropsMomento) {
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: c.fundo }}>
+    <>
       <Ecra>
         {barra}
         <Galeria fontes={p.fontes} testID="galeria" />
@@ -115,7 +115,7 @@ export function Momento(p: PropsMomento) {
         <Botao titulo={t('momentos_cancelar')} variante="neutro" desativado={aApagar} aoPremir={() => setConfirmar(false)} />
         <ErroGeral texto={erro} />
       </Folha>
-    </View>
+    </>
   );
 }
 

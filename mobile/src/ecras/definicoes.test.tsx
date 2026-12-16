@@ -80,6 +80,7 @@ describe('Definições', () => {
       aoGuardarPerfil: async () => {},
       aoMudarLembrete: async () => {},
       aoAparencia: () => {},
+      aoParametros: () => {},
       aoTerminarSessao: async () => {},
       aoSairEspaco: () => {},
       aoApagarConta: () => {},

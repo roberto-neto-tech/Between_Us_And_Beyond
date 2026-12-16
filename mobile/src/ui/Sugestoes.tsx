@@ -39,7 +39,7 @@ function Pilula({ texto, sim, aoPremir }: { texto: string; sim: boolean; aoPremi
         {
           height: d.alt.toque,
           paddingHorizontal: d.esp.l,
-          borderRadius: d.raio.chip,
+          borderRadius: d.raio.chip, borderCurve: 'continuous',
           borderWidth: 1,
           borderColor: sim ? c.destaqueTexto : c.linhaForte,
           backgroundColor: sim ? c.destaqueSuave : c.cartao,

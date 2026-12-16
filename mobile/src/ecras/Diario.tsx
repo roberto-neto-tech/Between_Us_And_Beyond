@@ -107,7 +107,7 @@ export function Diario(p: PropsDiario) {
   const semHistoria = !p.procura && !p.primeiraCarga && p.dias.length <= 1 && !p.erro;
 
   return (
-    <View style={{ flex: 1, backgroundColor: c.fundo }}>
+    <>
       <EcraLista<DiaDiario>
         secoes={secoes}
         chave={(dia) => dia.dia}
@@ -157,7 +157,7 @@ export function Diario(p: PropsDiario) {
         }
       />
       {p.children}
-    </View>
+    </>
   );
 }
 

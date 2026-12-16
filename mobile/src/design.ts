@@ -17,7 +17,18 @@ export const raio = {
   /** Cantos de cima da folha que sobe de baixo. */
   folha: 24,
   telefone: 40,
+  /** Raio mais pequeno que um canto concêntrico pode ter (abaixo disto parece um erro). */
+  minimo: 4,
 } as const;
+
+/**
+ * Concentricidade dos cantos (regra da Apple, também boa no Android): um elemento encostado à
+ * borda de um contentor, a `folga` pt dela, tem raio = raio do contentor − folga. Assim as duas
+ * curvas ficam paralelas. Usar sempre com `borderCurve: 'continuous'` (curva contínua no iOS).
+ */
+export function concentrico(exterior: number, folga: number, minimo: number = raio.minimo): number {
+  return Math.max(exterior - folga, minimo);
+}
 
 export const alt = {
   botao: 48,
@@ -133,4 +144,4 @@ export const tipo = {
 /** Intensidade do desfoque (expo-blur, 1–100) sobre o texto ainda por revelar. */
 export const desfoque = { intensidade: 24 } as const;
 
-export const design = { esp, raio, alt, largura, icone, tipo, fontes, desfoque, proporcao, grelha };
+export const design = { concentrico, esp, raio, alt, largura, icone, tipo, fontes, desfoque, proporcao, grelha };

@@ -1,8 +1,9 @@
 // Lista dos momentos: liga o useMomentos ao ecrã (src/ecras/Momentos.tsx).
 import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Momentos } from '../../../src/ecras/Momentos';
 import { useEspaco } from '../../../src/estado/espaco';
+import { useParametros } from '../../../src/estado/parametros';
 import { hojeLocal } from '../../../src/lib/datas';
 import { fonteDoCaminho } from '../../../src/momentos/fontes';
 import { useMomentos } from '../../../src/momentos/useMomentos';
@@ -12,7 +13,14 @@ import { IconeDoEspaco } from '../../../src/nos/IconeEspaco';
 export default function MomentosRota() {
   const router = useRouter();
   const { espaco } = useEspaco();
-  const { momentos, urls, primeiraCarga, erro, recarregar } = useMomentos();
+  const { momentos, urls, primeiraCarga, erro, recarregar, pedirUrls } = useMomentos();
+  const { parametros } = useParametros();
+  const slides = parametros.momentosSlides;
+
+  // Com as fotos em slide, a lista precisa dos URLs de todas as fotos (sem slides, só da 1.ª).
+  useEffect(() => {
+    if (slides) pedirUrls(momentos.flatMap((m) => m.fotos));
+  }, [slides, momentos, pedirUrls]);
   const [aPuxar, setAPuxar] = useState(false);
 
   // Ao voltar a este ecrã (ex.: de outro separador), procura momentos novos do par, sem roda.
@@ -43,6 +51,7 @@ export default function MomentosRota() {
       momentos={momentos}
       hoje={hojeLocal()}
       fonteDe={fonteDe}
+      slidesSegundos={slides ? parametros.momentosSlidesSegundos : null}
       fechado={espaco?.fechado ?? false}
       primeiraCarga={primeiraCarga}
       aRecarregar={aPuxar}

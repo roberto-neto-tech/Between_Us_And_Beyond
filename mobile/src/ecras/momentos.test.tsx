@@ -6,7 +6,7 @@ import EditarMomentoRota from '../../app/(tabs)/momentos/editar';
 import MomentosRota from '../../app/(tabs)/momentos/index';
 import type { Espaco, Momento, Perfil } from '../api';
 import { MomentosProvider } from '../momentos/useMomentos';
-import { montar } from '../ui/testUtil';
+import { dataEscolhida, escolherData, montar } from '../ui/testUtil';
 
 jest.mock('../api', () => {
   const real = jest.requireActual('../api');
@@ -193,14 +193,12 @@ describe('Detalhe do momento', () => {
 describe('Editor de momentos', () => {
   const fotos = (n: number) => Array.from({ length: n }, (_, i) => ({ chave: `f${i}`, tipo: 'nova' as const, uri: `file:///${i}.heic`, largura: 4032 }));
 
-  it('título e data obrigatórios (a data começa em hoje)', async () => {
+  it('título obrigatório (a data começa em hoje, no calendário)', async () => {
     await comEstado(<EditarMomentoRota />);
     expect(await screen.findByRole('header', { name: 'Novo momento' })).toBeTruthy();
-    expect(screen.getByLabelText('Data').props.value).toMatch(/^\d{2}\/\d{2}\/\d{4}$/);
-    await fireEvent.changeText(screen.getByLabelText('Data'), '');
+    expect(dataEscolhida('Data')).toMatch(/^\d{2}\/\d{2}\/\d{4}$/);
     await fireEvent.press(screen.getByRole('button', { name: 'Guardar' }));
     expect(screen.getByText('Dá um título a este momento.')).toBeTruthy();
-    expect(screen.getByText('Escreve a data do momento.')).toBeTruthy();
     expect(screen.getByText('Corrige o título ou a data lá em cima.')).toBeTruthy();
     expect(api.guardarMomento).not.toHaveBeenCalled();
   });
@@ -209,7 +207,7 @@ describe('Editor de momentos', () => {
     mockEscolher.mockResolvedValue(fotos(2));
     await comEstado(<EditarMomentoRota />);
     await fireEvent.changeText(await screen.findByLabelText('Título'), '  Praia da Luz ');
-    await fireEvent.changeText(screen.getByLabelText('Data'), '15082025');
+    await escolherData('Data', '15/08/2025');
     await fireEvent.press(screen.getByRole('radio', { name: 'Passeio' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Adicionar fotos' }));
     expect(mockEscolher).toHaveBeenCalledWith(10);
@@ -279,7 +277,7 @@ describe('Editor de momentos', () => {
     await comEstado(<EditarMomentoRota />);
     expect(await screen.findByRole('header', { name: 'Editar momento' })).toBeTruthy();
     expect(screen.getByLabelText('Título').props.value).toBe('Jantar no Alameda 10');
-    expect(screen.getByLabelText('Data').props.value).toBe('28/11/2026');
+    expect(dataEscolhida('Data')).toBe('28/11/2026');
     expect(screen.getByText('2/10')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Remover a foto 1' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Guardar' }));

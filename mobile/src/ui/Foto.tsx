@@ -29,7 +29,7 @@ export function Foto({ fonte, proporcao, raio, rotulo, testID }: Props) {
       accessible={!!rotulo}
       accessibilityRole={rotulo ? 'image' : undefined}
       accessibilityLabel={rotulo}
-      style={{ width: '100%', aspectRatio: proporcao, borderRadius: raio ?? d.raio.cartao, overflow: 'hidden', backgroundColor: c.linha }}
+      style={{ width: '100%', aspectRatio: proporcao, borderRadius: raio ?? d.raio.cartao, borderCurve: 'continuous', overflow: 'hidden', backgroundColor: c.linha }}
     >
       <LinearGradient testID="foto-fundo" colors={c.foto} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
       {mostrar ? (

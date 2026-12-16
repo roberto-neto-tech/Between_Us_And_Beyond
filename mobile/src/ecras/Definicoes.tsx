@@ -27,6 +27,7 @@ export type PropsDefinicoes = {
   aoGuardarPerfil: (nome: string, tratamento: Tratamento) => Promise<void>;
   aoMudarLembrete: (ativo: boolean, hora: string) => Promise<void>;
   aoAparencia: () => void;
+  aoParametros: () => void;
   aoTerminarSessao: () => Promise<void>;
   aoSairEspaco: () => void;
   aoApagarConta: () => void;
@@ -39,7 +40,7 @@ export type PropsDefinicoes = {
 type Folhas = 'perfil' | 'hora' | null;
 
 export function Definicoes(p: PropsDefinicoes) {
-  const { c, d } = useTema();
+  const { d } = useTema();
   const { esp } = d;
   const [folha, setFolha] = useState<Folhas>(p.folhaInicial ?? null);
   // O interruptor muda logo (valor pendente enquanto grava); se falhar, volta atrás e diz o que fazer.
@@ -77,7 +78,7 @@ export function Definicoes(p: PropsDefinicoes) {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: c.fundo }}>
+    <>
       <Ecra>
         <BarraVoltar rotuloVoltar={t('nos_voltar')} aoVoltar={p.aoVoltar} titulo={t('nos_titulo')} />
         <Titulo titulo={t('def_titulo')} />
@@ -99,6 +100,7 @@ export function Definicoes(p: PropsDefinicoes) {
         <Secao titulo={t('def_app')}>
           <Cartao semPadding estilo={{ paddingHorizontal: esp.l }}>
             <Linha titulo={t('def_aparencia')} valor={p.tema} aoPremir={p.aoAparencia} testID="linha-aparencia" />
+            <Linha titulo={t('def_parametros')} aoPremir={p.aoParametros} separador testID="linha-parametros" />
           </Cartao>
         </Secao>
 
@@ -126,7 +128,7 @@ export function Definicoes(p: PropsDefinicoes) {
         aoGuardar={(h) => p.aoMudarLembrete(true, h)}
         erroDe={p.erroDe}
       />
-    </View>
+    </>
   );
 }
 

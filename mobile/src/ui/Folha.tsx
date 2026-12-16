@@ -35,6 +35,7 @@ export function FolhaPainel({ titulo, texto, icone, children, testID }: PainelPr
         backgroundColor: c.cartao,
         borderTopLeftRadius: raio.folha,
         borderTopRightRadius: raio.folha,
+        borderCurve: 'continuous',
         // No escuro, o véu e o cartão ficam muito próximos: uma linha de 1 marca o recorte da folha.
         ...(escuro ? { borderWidth: borda, borderBottomWidth: 0, borderColor: c.linhaForte } : null),
         paddingTop: esp.s,
