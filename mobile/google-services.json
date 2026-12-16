@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "1034238696733",
+    "project_id": "between-us-and-beyond",
+    "storage_bucket": "between-us-and-beyond.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1034238696733:android:67a6e00671c4d3ecaa55f4",
+        "android_client_info": {
+          "package_name": "com.betweenusandbeyond.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1034238696733-d5dn7rclf4t6mqc8t31nasetnulnqk0p.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCwIXUg-LBi81f3qfNym2eyhcsObdKFEXU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1034238696733-d5dn7rclf4t6mqc8t31nasetnulnqk0p.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
