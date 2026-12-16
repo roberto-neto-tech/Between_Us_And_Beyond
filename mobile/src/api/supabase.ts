@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import type { FunctionsHttpError } from '@supabase/supabase-js';
+import { FunctionRegion, type FunctionsHttpError } from '@supabase/supabase-js';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import * as Crypto from 'expo-crypto';
 import { File } from 'expo-file-system';
@@ -87,7 +87,9 @@ async function espacoAtivoId(): Promise<string> {
 }
 
 async function chamarFuncao(nome: string, corpo?: Record<string, unknown>): Promise<void> {
-  const { error } = await supabase.functions.invoke(nome, corpo ? { method: 'POST', body: corpo } : { method: 'POST' });
+  // Sempre em Frankfurt: sem `region`, a função corre na região mais perto do telemóvel.
+  const base = { method: 'POST' as const, region: FunctionRegion.EuCentral1 };
+  const { error } = await supabase.functions.invoke(nome, corpo ? { ...base, body: corpo } : base);
   if (!error) return;
   // Erros HTTP das funções trazem `{error: codigo}` no corpo.
   const resp = (error as FunctionsHttpError).context;

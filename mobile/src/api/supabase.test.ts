@@ -132,11 +132,21 @@ describe('entrarEspaco', () => {
   });
 });
 
+describe('funções Edge', () => {
+  it('correm sempre em Frankfurt (region: eu-central-1), não na região mais perto do telemóvel', async () => {
+    await abrirApp().sairDoEspaco();
+    expect(mockInvocar).toHaveBeenLastCalledWith('leave-space', { method: 'POST', region: 'eu-central-1' });
+    await abrirApp().apagarConta();
+    expect(mockInvocar).toHaveBeenLastCalledWith('delete-account', { method: 'POST', region: 'eu-central-1' });
+    for (const chamada of mockInvocar.mock.calls) expect(chamada[1]).toMatchObject({ region: 'eu-central-1' });
+  });
+});
+
 describe('apagarConta', () => {
   it('conta por email: apaga sem pedir nada à Apple', async () => {
     await abrirApp().apagarConta();
     expect(mockApple).not.toHaveBeenCalled();
-    expect(mockInvocar).toHaveBeenCalledWith('delete-account', { method: 'POST' });
+    expect(mockInvocar).toHaveBeenCalledWith('delete-account', { method: 'POST', region: 'eu-central-1' });
     expect(mockSair).toHaveBeenCalledWith({ scope: 'local' });
   });
 
@@ -144,24 +154,24 @@ describe('apagarConta', () => {
     mockSessao.mockResolvedValue(sessaoCom({ provider: 'apple', providers: ['apple'] }));
     mockApple.mockResolvedValue({ authorizationCode: 'codigo-novo' });
     await abrirApp().apagarConta();
-    expect(mockInvocar).toHaveBeenCalledWith('delete-account', { method: 'POST', body: { apple_code: 'codigo-novo' } });
+    expect(mockInvocar).toHaveBeenCalledWith('delete-account', { method: 'POST', region: 'eu-central-1', body: { apple_code: 'codigo-novo' } });
   });
 
   it('conta com email e Apple ligados também revoga', async () => {
     mockSessao.mockResolvedValue(sessaoCom({ provider: 'email', providers: ['email', 'apple'] }));
     mockApple.mockResolvedValue({ authorizationCode: 'codigo-novo' });
     await abrirApp().apagarConta();
-    expect(mockInvocar).toHaveBeenCalledWith('delete-account', { method: 'POST', body: { apple_code: 'codigo-novo' } });
+    expect(mockInvocar).toHaveBeenCalledWith('delete-account', { method: 'POST', region: 'eu-central-1', body: { apple_code: 'codigo-novo' } });
   });
 
   it('se a pessoa fechar a folha da Apple (ou não vier código), apaga a conta na mesma', async () => {
     mockSessao.mockResolvedValue(sessaoCom({ provider: 'apple', providers: ['apple'] }));
     mockApple.mockRejectedValueOnce(Object.assign(new Error('cancelado'), { code: 'ERR_REQUEST_CANCELED' }));
     await abrirApp().apagarConta();
-    expect(mockInvocar).toHaveBeenLastCalledWith('delete-account', { method: 'POST' });
+    expect(mockInvocar).toHaveBeenLastCalledWith('delete-account', { method: 'POST', region: 'eu-central-1' });
     mockApple.mockResolvedValueOnce({ authorizationCode: null });
     await abrirApp().apagarConta();
-    expect(mockInvocar).toHaveBeenLastCalledWith('delete-account', { method: 'POST' });
+    expect(mockInvocar).toHaveBeenLastCalledWith('delete-account', { method: 'POST', region: 'eu-central-1' });
     expect(mockInvocar).toHaveBeenCalledTimes(2);
   });
 
@@ -170,7 +180,7 @@ describe('apagarConta', () => {
     mockSessao.mockResolvedValue(sessaoCom({ provider: 'apple', providers: ['apple'] }));
     await abrirApp().apagarConta();
     expect(mockApple).not.toHaveBeenCalled();
-    expect(mockInvocar).toHaveBeenCalledWith('delete-account', { method: 'POST' });
+    expect(mockInvocar).toHaveBeenCalledWith('delete-account', { method: 'POST', region: 'eu-central-1' });
   });
 
   it('apagarPedeApple: só é verdade para uma conta com a Apple ligada, no iPhone', async () => {
