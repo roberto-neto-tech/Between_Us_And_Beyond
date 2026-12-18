@@ -34,6 +34,14 @@ export async function escolherData(rotulo: string, texto: string) {
   await fireEvent(screen.getByLabelText(rotulo), 'change', { nativeEvent: { timestamp: new Date(a, m - 1, d, 12).getTime() } });
 }
 
+/** Escolhe uma hora ("HH:MM") na roda de um `CampoHora` nativo. */
+export async function escolherHora(rotulo: string, texto: string) {
+  const [h, m] = texto.split(':').map(Number);
+  const x = new Date();
+  x.setHours(h, m, 0, 0);
+  await fireEvent(screen.getByLabelText(rotulo), 'change', { nativeEvent: { timestamp: x.getTime() } });
+}
+
 /** A data (DD/MM/AAAA) mostrada no calendário de um `CampoData` nativo. */
 export function dataEscolhida(rotulo: string): string {
   const ms = screen.getByLabelText(rotulo).props.date as number;
