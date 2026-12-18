@@ -7,8 +7,9 @@ import { Image, type ImageSourcePropType } from 'react-native';
 import { hojeLocal, podeEscrever } from '../lib/datas';
 import type { Api } from './api';
 import { ErroApp } from './erros';
-import { baralhoParaBd, tratamentoParaBd } from './mapeadores';
-import type { Baralho, DiaDiario, Espaco, Momento, Perfil, Pergunta, RespostaPergunta } from './tipos';
+import { limparContagem, limparObjetivo } from '../objetivos/validar';
+import { baralhoParaBd, categoriaParaBd, tratamentoParaBd } from './mapeadores';
+import type { Baralho, CategoriaObjetivo, Contagem, DiaDiario, Espaco, Momento, Objetivo, Perfil, Pergunta, RespostaPergunta } from './tipos';
 
 export const DEMO_EU = 'demo-rita';
 export const DEMO_PAR = 'demo-tiago';
@@ -168,6 +169,31 @@ const RESPOSTAS: [string, string | null, string | null, number][] = [
   ],
 ];
 
+// [id, quem criou, título, categoria, nota, criado há quantos dias, data alvo daqui a quantos dias,
+// cumprido há quantos dias, por quem]. Oito, dos dois; três cumpridos, um deles da Rita e cumprido
+// pelo Tiago.
+const OBJETIVOS: [string, string, string, CategoriaObjetivo, string | null, number, number | null, number | null, string | null][] = [
+  ['demo-o-1', DEMO_EU, 'Ir a Roma', 'viagem', 'Comer gelado na Piazza Navona e perdermo-nos em Trastevere.', 2, 23, null, null],
+  ['demo-o-2', DEMO_PAR, 'Ver o nascer do sol na praia', 'encontros', null, 5, null, null, null],
+  ['demo-o-3', DEMO_EU, 'Pintar a sala de verde', 'casa', 'Aquele verde do café da esquina.', 9, null, null, null],
+  ['demo-o-4', DEMO_PAR, 'Correr juntos os 10 km de Lisboa', 'marcos', null, 12, 120, null, null],
+  ['demo-o-5', DEMO_EU, 'Aprender a fazer pão', 'outros', null, 15, null, null, null],
+  ['demo-o-6', DEMO_EU, 'Jantar no sítio do primeiro encontro', 'encontros', 'A mesma mesa, se der.', 18, null, 6, DEMO_PAR],
+  ['demo-o-7', DEMO_PAR, 'Fim de semana na Serra da Estrela', 'viagem', null, 21, null, 14, DEMO_PAR],
+  ['demo-o-8', DEMO_EU, 'Montar a estante nova', 'casa', null, 22, null, 11, DEMO_EU],
+];
+
+// [id, quem criou, título, emoji, anual, dia]: uma viagem daqui a 23 dias, os anos do Tiago (todos
+// os anos, daqui a 40 dias) e um concerto que já passou. O dia é "daqui a quantos dias" (negativo =
+// já passou); nos anos do Tiago conta-se a partir do dia de anos deste ano.
+const CONTAGENS: [string, string, string, string | null, boolean, number][] = [
+  ['demo-c-1', DEMO_EU, 'Roma', '✈️', false, 23],
+  ['demo-c-2', DEMO_EU, 'Anos do Tiago', '🎂', true, 40],
+  ['demo-c-3', DEMO_PAR, 'Concerto no Coliseu', '🎶', false, -15],
+];
+/** Há quantos anos nasceu o Tiago (a contagem anual guarda o dia em que nasceu). */
+const IDADE_DO_TIAGO = 33;
+
 type LinhaResposta = { perguntaId: string; eu: string | null; euEm: string | null; par: string | null; parEm: string | null };
 
 const copia = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
@@ -221,6 +247,26 @@ export function criarApiDemo(hoje: () => string = hojeLocal): Api {
     euEm: e === null ? null : `${haDias(criadoEm, n)}T21:10:00.000Z`,
     par: p,
     parEm: p === null ? null : `${haDias(criadoEm, n)}T08:40:00.000Z`,
+  }));
+  let objetivos: Objetivo[] = OBJETIVOS.map(([id, autorId, titulo, categoria, nota, criado, alvo, cumprido, por]) => ({
+    id,
+    autorId,
+    titulo,
+    categoria,
+    nota,
+    dataAlvo: alvo === null ? null : haDias(criadoEm, -alvo),
+    cumpridoEm: cumprido === null ? null : `${haDias(criadoEm, cumprido)}T19:30:00.000Z`,
+    cumpridoPor: por,
+    criadoEm: `${haDias(criadoEm, criado)}T09:00:00.000Z`,
+  }));
+  let contagens: Contagem[] = CONTAGENS.map(([id, autorId, titulo, emoji, anual, daqui]) => ({
+    id,
+    autorId,
+    titulo,
+    // Por anos de calendário, como `inicioRelacao`: a próxima ocorrência calha no dia certo.
+    dia: anual ? anosAntes(haDias(criadoEm, -daqui), IDADE_DO_TIAGO) : haDias(criadoEm, -daqui),
+    emoji,
+    anual,
   }));
   // Hora das respostas dadas agora: sempre depois das iniciais e a crescer, para a ordem ser estável.
   let respondidas = 0;
@@ -394,13 +440,69 @@ export function criarApiDemo(hoje: () => string = hojeLocal): Api {
       if (!p || p.baralho !== 'nossas' || p.autorId !== DEMO_EU || comRespostas) throw new ErroApp('pergunta_com_respostas');
       perguntas = perguntas.filter((x) => x.id !== id);
     },
-    // Objetivos e cápsulas ainda não existem na demonstração.
+    // As cápsulas ainda não existem na demonstração.
     resumoNos: async () => ({
       perguntasPorResponder: respostas.filter((l) => l.par !== null && l.eu === null).length,
-      objetivosCumpridos: 0,
-      objetivosTotal: 0,
+      objetivosCumpridos: objetivos.filter((o) => o.cumpridoEm !== null).length,
+      objetivosTotal: objetivos.length,
       capsulasParaAbrir: 0,
     }),
+
+    // --- objetivos e contagens ---
+    // Pela ordem do servidor: do mais recente para o mais antigo.
+    objetivos: async () => copia([...objetivos].sort((a, b) => b.criadoEm.localeCompare(a.criadoEm))),
+    async guardarObjetivo({ id, ...campos }) {
+      const limpo = limparObjetivo(campos);
+      if (id) {
+        const atual = objetivos.find((o) => o.id === id);
+        // Como a api a sério: um objetivo que já não existe dá o erro geral. Qualquer um dos dois edita.
+        if (!atual) throw new ErroApp('desconhecido');
+        const novo = { ...atual, ...limpo };
+        objetivos = objetivos.map((o) => (o.id === id ? novo : o));
+        return copia(novo);
+      }
+      const novo: Objetivo = { ...limpo, id: `demo-o-novo-${seguinte++}`, autorId: DEMO_EU, cumpridoEm: null, cumpridoPor: null, criadoEm: agora() };
+      objetivos = [...objetivos, novo];
+      return copia(novo);
+    },
+    async marcarObjetivo(id, cumprido) {
+      const atual = objetivos.find((o) => o.id === id);
+      if (!atual) throw new ErroApp('desconhecido');
+      // Como o trigger no servidor: quem cumpre fica guardado na passagem; desmarcar limpa.
+      const jaEstava = atual.cumpridoEm !== null;
+      const novo: Objetivo = {
+        ...atual,
+        cumpridoEm: cumprido ? agora() : null,
+        cumpridoPor: cumprido ? (jaEstava ? atual.cumpridoPor : DEMO_EU) : null,
+      };
+      objetivos = objetivos.map((o) => (o.id === id ? novo : o));
+      return copia(novo);
+    },
+    async apagarObjetivo(id) {
+      const atual = objetivos.find((o) => o.id === id);
+      if (!atual || atual.autorId !== DEMO_EU) throw new ErroApp('nao_autorizado');
+      objetivos = objetivos.filter((o) => o.id !== id);
+    },
+    // Pela ordem do servidor: a data guardada.
+    contagens: async () => copia([...contagens].sort((a, b) => a.dia.localeCompare(b.dia))),
+    async guardarContagem({ id, ...campos }) {
+      const limpa = limparContagem(campos);
+      if (id) {
+        const atual = contagens.find((c) => c.id === id);
+        if (!atual) throw new ErroApp('desconhecido');
+        const nova = { ...atual, ...limpa };
+        contagens = contagens.map((c) => (c.id === id ? nova : c));
+        return copia(nova);
+      }
+      const nova: Contagem = { ...limpa, id: `demo-c-nova-${seguinte++}`, autorId: DEMO_EU };
+      contagens = [...contagens, nova];
+      return copia(nova);
+    },
+    async apagarContagem(id) {
+      const atual = contagens.find((c) => c.id === id);
+      if (!atual || atual.autorId !== DEMO_EU) throw new ErroApp('nao_autorizado');
+      contagens = contagens.filter((c) => c.id !== id);
+    },
 
     // --- conta ---
     registarDispositivo: async () => {},
@@ -420,6 +522,13 @@ export function criarApiDemo(hoje: () => string = hojeLocal): Api {
       custom_questions: perguntas
         .filter((p) => p.baralho === 'nossas' && p.autorId === DEMO_EU)
         .map((p) => ({ id: p.id, space_id: espaco.id, body: p.texto, created_at: p.criadaEm })),
+      goals: copia(objetivos.filter((o) => o.autorId === DEMO_EU)).map((o) => ({
+        id: o.id, space_id: espaco.id, title: o.titulo, category: categoriaParaBd(o.categoria), note: o.nota,
+        target_date: o.dataAlvo, done_at: o.cumpridoEm, created_at: o.criadoEm,
+      })),
+      countdowns: copia(contagens.filter((c) => c.autorId === DEMO_EU)).map((c) => ({
+        id: c.id, space_id: espaco.id, title: c.titulo, day: c.dia, emoji: c.emoji, yearly: c.anual,
+      })),
     }),
     sairDoEspaco: async () => indisponivel(),
     apagarConta: async () => indisponivel(),

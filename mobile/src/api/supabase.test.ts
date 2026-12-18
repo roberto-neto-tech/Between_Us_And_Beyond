@@ -4,6 +4,10 @@ import { Platform } from 'react-native';
 const mockRpc = jest.fn();
 const mockApagar = jest.fn();
 const mockApagarLinhas = jest.fn();
+const mockLer = jest.fn();
+const mockOrdem = jest.fn();
+const mockInserir = jest.fn();
+const mockAtualizar = jest.fn();
 const mockInvocar = jest.fn();
 const mockSessao = jest.fn();
 const mockSair = jest.fn();
@@ -13,6 +17,22 @@ jest.mock('../lib/supabase', () => ({
   supabase: {
     rpc: (...a: unknown[]) => mockRpc(...a),
     from: (tabela: string) => ({
+      // `select('*').eq(...).order(...)`: a lista de uma tabela; `.maybeSingle()`: uma linha só.
+      select: (colunas: string) => {
+        const pedido: Record<string, unknown> = {};
+        const fim = () => mockLer(tabela, colunas);
+        Object.assign(pedido, {
+          eq: () => pedido,
+          order: (coluna: string, opc?: unknown) => (mockOrdem(tabela, coluna, opc), pedido),
+          maybeSingle: fim,
+          then: (res: (v: unknown) => unknown, rej: (e: unknown) => unknown) => Promise.resolve(fim()).then(res, rej),
+        });
+        return pedido;
+      },
+      insert: (valores: unknown) => ({ select: () => ({ single: () => mockInserir(tabela, valores) }) }),
+      update: (valores: unknown) => ({
+        eq: (coluna: string, valor: string) => ({ select: () => ({ single: () => mockAtualizar(tabela, valores, coluna, valor) }) }),
+      }),
       delete: () => ({
         eq: (coluna: string, valor: string) =>
           // `await ...eq()` (sem linhas de volta) ou `...eq().select('id')` (com as linhas apagadas)
@@ -61,6 +81,9 @@ beforeEach(async () => {
   mockRpc.mockResolvedValue({ data: null, error: null });
   mockApagar.mockResolvedValue({ error: null });
   mockApagarLinhas.mockResolvedValue({ data: [], error: null });
+  mockLer.mockImplementation(async (tabela: string) => ({ data: tabela === 'members' ? { space_id: 'e1' } : [], error: null }));
+  mockInserir.mockResolvedValue({ data: null, error: null });
+  mockAtualizar.mockResolvedValue({ data: null, error: null });
   mockInvocar.mockResolvedValue({ data: { ok: true }, error: null });
   mockSair.mockResolvedValue({ error: null });
   mockSessao.mockResolvedValue(sessaoCom({ provider: 'email', providers: ['email'] }));
@@ -187,6 +210,105 @@ describe('perguntas às cegas', () => {
   it('resumoNos lê a primeira linha de nos_summary', async () => {
     mockRpc.mockResolvedValue({ data: [{ questions_waiting: 2, goals_done: 1, goals_total: 4, capsules_to_open: 3 }], error: null });
     expect(await abrirApp().resumoNos()).toEqual({ perguntasPorResponder: 2, objetivosCumpridos: 1, objetivosTotal: 4, capsulasParaAbrir: 3 });
+  });
+});
+
+describe('objetivos e contagens', () => {
+  const objetivo = {
+    id: 'g1', space_id: 'e1', author_id: 'u1', title: 'Ir a Roma', category: 'travel', note: null, target_date: null,
+    done_at: null, done_by: null, created_at: '2026-12-01T09:00:00Z', updated_at: '2026-12-01T09:00:00Z',
+  };
+  const contagem = { id: 'c1', space_id: 'e1', author_id: 'u1', title: 'Roma', day: '2027-01-05', emoji: '✈️', yearly: false, created_at: '2026-12-01T09:00:00Z' };
+
+  it('marcarObjetivo(id, false) envia done_at: null; (id, true) envia a hora de agora', async () => {
+    mockAtualizar.mockResolvedValue({ data: objetivo, error: null });
+    const api = abrirApp();
+    expect(await api.marcarObjetivo('g1', false)).toMatchObject({ id: 'g1', cumpridoEm: null, cumpridoPor: null });
+    expect(mockAtualizar).toHaveBeenLastCalledWith('goals', { done_at: null }, 'id', 'g1');
+
+    const antes = Date.now();
+    mockAtualizar.mockResolvedValue({ data: { ...objetivo, done_at: '2026-12-18T10:00:00Z', done_by: 'u1' }, error: null });
+    expect(await api.marcarObjetivo('g1', true)).toMatchObject({ cumpridoEm: '2026-12-18T10:00:00Z', cumpridoPor: 'u1' });
+    const [, valores] = mockAtualizar.mock.calls[1] as [string, { done_at: string }];
+    // Só `done_at`: quem cumpriu é o servidor que escreve.
+    expect(Object.keys(valores)).toEqual(['done_at']);
+    expect(valores.done_at).toBe(new Date(valores.done_at).toISOString());
+    expect(Date.parse(valores.done_at)).toBeGreaterThanOrEqual(antes);
+    expect(Date.parse(valores.done_at)).toBeLessThanOrEqual(Date.now());
+  });
+
+  it('guardarObjetivo novo: apara o título e a nota e grava no meu espaço, em meu nome', async () => {
+    mockInserir.mockResolvedValue({ data: objetivo, error: null });
+    const o = await abrirApp().guardarObjetivo({ titulo: '  Ir a Roma  ', categoria: 'viagem', nota: '  Em maio.\n', dataAlvo: '2027-05-01' });
+    expect(mockInserir).toHaveBeenCalledWith('goals', {
+      title: 'Ir a Roma', category: 'travel', note: 'Em maio.', target_date: '2027-05-01', space_id: 'e1', author_id: 'u1',
+    });
+    expect(o).toMatchObject({ id: 'g1', titulo: 'Ir a Roma', categoria: 'viagem' });
+    await abrirApp().guardarObjetivo({ titulo: 'Ir a Roma', categoria: 'outros', nota: '   ', dataAlvo: null });
+    expect(mockInserir).toHaveBeenLastCalledWith('goals', expect.objectContaining({ category: 'other', note: null }));
+  });
+
+  it('guardarObjetivo com id: atualiza só as colunas editáveis, aparadas', async () => {
+    mockAtualizar.mockResolvedValue({ data: objetivo, error: null });
+    await abrirApp().guardarObjetivo({ id: 'g1', titulo: ' Ir a Roma ', categoria: 'encontros', nota: ' ', dataAlvo: null });
+    expect(mockAtualizar).toHaveBeenCalledWith('goals', { title: 'Ir a Roma', category: 'dates', note: null, target_date: null }, 'id', 'g1');
+    expect(mockInserir).not.toHaveBeenCalled();
+  });
+
+  it('título vazio ou longo não chega ao servidor', async () => {
+    const api = abrirApp();
+    const base = { categoria: 'outros' as const, nota: null, dataAlvo: null };
+    expect(await codigoDoErro(api.guardarObjetivo({ ...base, titulo: '   ' }))).toBe('texto_vazio');
+    expect(await codigoDoErro(api.guardarObjetivo({ ...base, id: 'g1', titulo: 'a'.repeat(121) }))).toBe('texto_longo');
+    expect(await codigoDoErro(api.guardarObjetivo({ ...base, titulo: 'a', nota: 'a'.repeat(1001) }))).toBe('texto_longo');
+    expect(await codigoDoErro(api.guardarContagem({ titulo: ' ', dia: '2027-01-05', emoji: null, anual: false }))).toBe('texto_vazio');
+    expect(await codigoDoErro(api.guardarContagem({ id: 'c1', titulo: 'a'.repeat(61), dia: '2027-01-05', emoji: null, anual: false }))).toBe('texto_longo');
+    expect(mockInserir).not.toHaveBeenCalled();
+    expect(mockAtualizar).not.toHaveBeenCalled();
+  });
+
+  it('guardarContagem: apara o título e o emoji, ao criar e ao editar', async () => {
+    mockInserir.mockResolvedValue({ data: contagem, error: null });
+    mockAtualizar.mockResolvedValue({ data: contagem, error: null });
+    const api = abrirApp();
+    expect(await api.guardarContagem({ titulo: '  Roma ', dia: '2027-01-05', emoji: ' ✈️ ', anual: false }))
+      .toEqual({ id: 'c1', autorId: 'u1', titulo: 'Roma', dia: '2027-01-05', emoji: '✈️', anual: false });
+    expect(mockInserir).toHaveBeenCalledWith('countdowns', { title: 'Roma', day: '2027-01-05', emoji: '✈️', yearly: false, space_id: 'e1', author_id: 'u1' });
+    await api.guardarContagem({ id: 'c1', titulo: ' Anos do Tiago ', dia: '1993-12-20', emoji: '  ', anual: true });
+    expect(mockAtualizar).toHaveBeenCalledWith('countdowns', { title: 'Anos do Tiago', day: '1993-12-20', emoji: null, yearly: true }, 'id', 'c1');
+  });
+
+  it('o erro do servidor ao gravar vira o código da app', async () => {
+    mockInserir.mockResolvedValue({ data: null, error: { message: 'space_closed' } });
+    expect(await codigoDoErro(abrirApp().guardarObjetivo({ titulo: 'Ir a Roma', categoria: 'viagem', nota: null, dataAlvo: null }))).toBe('espaco_fechado');
+    mockAtualizar.mockResolvedValue({ data: null, error: { message: 'space_closed' } });
+    expect(await codigoDoErro(abrirApp().marcarObjetivo('g1', true))).toBe('espaco_fechado');
+  });
+
+  it('objetivos e contagens leem do meu espaço, ou do que for pedido', async () => {
+    mockLer.mockImplementation(async (tabela: string) => ({
+      data: tabela === 'members' ? { space_id: 'e1' } : tabela === 'goals' ? [objetivo] : [contagem],
+      error: null,
+    }));
+    const api = abrirApp();
+    expect((await api.objetivos()).map((o) => o.id)).toEqual(['g1']);
+    expect(mockOrdem).toHaveBeenCalledWith('goals', 'created_at', { ascending: false });
+    expect((await api.contagens('e-antigo')).map((c) => c.id)).toEqual(['c1']);
+    expect(mockOrdem).toHaveBeenCalledWith('countdowns', 'day', undefined);
+    mockLer.mockResolvedValue({ data: null, error: null });
+    expect(await api.objetivos('e-antigo')).toEqual([]);
+    expect(await api.contagens('e-antigo')).toEqual([]);
+  });
+
+  it('apagar sem linhas (não fui eu que criei) dá nao_autorizado', async () => {
+    const api = abrirApp();
+    expect(await codigoDoErro(api.apagarObjetivo('g1'))).toBe('nao_autorizado');
+    expect(mockApagarLinhas).toHaveBeenLastCalledWith('goals', 'id', 'g1', 'id');
+    expect(await codigoDoErro(api.apagarContagem('c1'))).toBe('nao_autorizado');
+    expect(mockApagarLinhas).toHaveBeenLastCalledWith('countdowns', 'id', 'c1', 'id');
+    mockApagarLinhas.mockResolvedValue({ data: [{ id: 'x' }], error: null });
+    expect(await codigoDoErro(api.apagarObjetivo('g1'))).toBe('nao_falhou');
+    expect(await codigoDoErro(api.apagarContagem('c1'))).toBe('nao_falhou');
   });
 });
 

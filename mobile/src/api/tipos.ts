@@ -99,3 +99,36 @@ export type ResumoNos = {
   objetivosTotal: number;
   capsulasParaAbrir: number;
 };
+
+export type CategoriaObjetivo = 'viagem' | 'marcos' | 'encontros' | 'casa' | 'outros';
+
+export type Objetivo = {
+  id: string;
+  autorId: string;
+  titulo: string;
+  categoria: CategoriaObjetivo;
+  nota: string | null;
+  /** AAAA-MM-DD */
+  dataAlvo: string | null;
+  /** ISO 8601; nulo enquanto está por cumprir. */
+  cumpridoEm: string | null;
+  /** Quem o marcou como cumprido (escrito pelo servidor); nulo se essa pessoa já saiu. */
+  cumpridoPor: string | null;
+  /** ISO 8601 */
+  criadoEm: string;
+};
+
+export type NovoObjetivo = Pick<Objetivo, 'titulo' | 'categoria' | 'nota' | 'dataAlvo'>;
+
+export type Contagem = {
+  id: string;
+  autorId: string;
+  titulo: string;
+  /** AAAA-MM-DD; numa contagem anual, a primeira data (ex.: o dia em que nasceu). */
+  dia: string;
+  emoji: string | null;
+  /** Repete-se todos os anos. */
+  anual: boolean;
+};
+
+export type NovaContagem = Omit<Contagem, 'id' | 'autorId'>;

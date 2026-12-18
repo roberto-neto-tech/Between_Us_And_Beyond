@@ -1,5 +1,6 @@
 import { criarApiDemo, DEMO_EU, DEMO_PAR } from './demo';
 import { ErroApp, traduzirErro } from './erros';
+import { ordenarContagens } from '../objetivos/contagens';
 import { t } from '../textos';
 
 const HOJE = '2026-12-13';
@@ -142,8 +143,10 @@ describe('api de demonstração', () => {
       moments: (Record<string, unknown> & { photos: string[] })[];
       question_answers: Record<string, unknown>[];
       custom_questions: Record<string, unknown>[];
+      goals: Record<string, unknown>[];
+      countdowns: Record<string, unknown>[];
     };
-    expect(Object.keys(dados)).toEqual(['profile', 'diary', 'moments', 'question_answers', 'custom_questions']);
+    expect(Object.keys(dados)).toEqual(['profile', 'diary', 'moments', 'question_answers', 'custom_questions', 'goals', 'countdowns']);
     expect(dados.profile).toEqual({ name: expect.any(String), pronoun: expect.stringMatching(/^(he|she|neutral)$/) });
     expect(Object.keys(dados.diary[0])).toEqual(['space_id', 'day', 'body']);
     const meus = (await api.momentos()).filter((m) => m.autorId === DEMO_EU);
@@ -155,6 +158,14 @@ describe('api de demonstração', () => {
     expect(dados.question_answers.map((a) => a.body).sort()).toEqual(minhas.map((r) => r.minha).sort());
     expect(Object.keys(dados.question_answers[0])).toEqual(['question_id', 'deck', 'question', 'body', 'created_at', 'updated_at']);
     expect(dados.custom_questions).toEqual([]);
+    // Só os objetivos e as contagens que a Rita criou, com as chaves e os valores da base de dados.
+    const meusObjetivos = (await api.objetivos()).filter((o) => o.autorId === DEMO_EU);
+    expect(dados.goals.map((g) => g.id).sort()).toEqual(meusObjetivos.map((o) => o.id).sort());
+    expect(Object.keys(dados.goals[0])).toEqual(['id', 'space_id', 'title', 'category', 'note', 'target_date', 'done_at', 'created_at']);
+    for (const g of dados.goals) expect(['travel', 'milestones', 'dates', 'home', 'other']).toContain(g.category);
+    const minhasContagens = (await api.contagens()).filter((c) => c.autorId === DEMO_EU);
+    expect(dados.countdowns.map((c) => c.id).sort()).toEqual(minhasContagens.map((c) => c.id).sort());
+    expect(Object.keys(dados.countdowns[0])).toEqual(['id', 'space_id', 'title', 'day', 'emoji', 'yearly']);
   });
 
   it('não deixa sair nem apagar a conta', async () => {
@@ -240,9 +251,111 @@ describe('api de demonstração', () => {
 
   it('demo_resumo', async () => {
     const api = nova();
-    expect(await api.resumoNos()).toEqual({ perguntasPorResponder: 1, objetivosCumpridos: 0, objetivosTotal: 0, capsulasParaAbrir: 0 });
+    expect(await api.resumoNos()).toEqual({ perguntasPorResponder: 1, objetivosCumpridos: 3, objetivosTotal: 8, capsulasParaAbrir: 0 });
     const cega = (await api.respostasPerguntas()).find((r) => r.minha === null);
     await api.responderPergunta(cega?.perguntaId ?? '', 'Já está.');
     expect((await api.resumoNos()).perguntasPorResponder).toBe(0);
+  });
+  it('demo_objetivos', async () => {
+    const api = nova();
+    const os = await api.objetivos();
+    expect(os).toHaveLength(8);
+    const cumpridos = os.filter((o) => o.cumpridoEm !== null);
+    expect(cumpridos).toHaveLength(3);
+    for (const o of cumpridos) expect(o.cumpridoPor).toEqual(expect.any(String));
+    for (const o of os.filter((x) => x.cumpridoEm === null)) expect(o.cumpridoPor).toBeNull();
+    // Categorias variadas, dos dois, e um da Rita cumprido pelo Tiago.
+    expect(new Set(os.map((o) => o.categoria))).toEqual(new Set(['viagem', 'marcos', 'encontros', 'casa', 'outros']));
+    expect(new Set(os.map((o) => o.autorId))).toEqual(new Set([DEMO_EU, DEMO_PAR]));
+    expect(cumpridos.some((o) => o.autorId === DEMO_EU && o.cumpridoPor === DEMO_PAR)).toBe(true);
+    expect(new Set(os.map((o) => o.id)).size).toBe(8);
+    // Do mais recente para o mais antigo, como no servidor.
+    expect(os.map((o) => o.criadoEm)).toEqual([...os.map((o) => o.criadoEm)].sort().reverse());
+    expect((await api.resumoNos()).objetivosCumpridos).toBe(3);
+    expect((await api.resumoNos()).objetivosTotal).toBe(8);
+  });
+
+  it('objetivos: criar, editar, marcar e desmarcar, com o resumo a acompanhar', async () => {
+    const api = nova();
+    const novo = await api.guardarObjetivo({ titulo: '  Aprender a dançar  ', categoria: 'encontros', nota: '   ', dataAlvo: null });
+    expect(novo).toMatchObject({ titulo: 'Aprender a dançar', categoria: 'encontros', nota: null, autorId: DEMO_EU, cumpridoEm: null, cumpridoPor: null });
+    expect((await api.objetivos())[0].id).toBe(novo.id);
+    expect((await api.resumoNos()).objetivosTotal).toBe(9);
+
+    const editado = await api.guardarObjetivo({ id: novo.id, titulo: 'Aprender a dançar tango', categoria: 'encontros', nota: ' Às quintas. ', dataAlvo: '2027-03-01' });
+    expect(editado).toMatchObject({ id: novo.id, titulo: 'Aprender a dançar tango', nota: 'Às quintas.', dataAlvo: '2027-03-01', criadoEm: novo.criadoEm });
+
+    // Qualquer um dos dois cumpre: um objetivo do Tiago, cumprido pela Rita.
+    const doPar = (await api.objetivos()).find((o) => o.autorId === DEMO_PAR && o.cumpridoEm === null);
+    if (!doPar) throw new Error('falta um objetivo do par por cumprir');
+    const cumprido = await api.marcarObjetivo(doPar.id, true);
+    expect(cumprido.cumpridoEm).toEqual(expect.any(String));
+    expect(cumprido.cumpridoPor).toBe(DEMO_EU);
+    expect((await api.resumoNos()).objetivosCumpridos).toBe(4);
+    expect(await api.marcarObjetivo(doPar.id, false)).toMatchObject({ cumpridoEm: null, cumpridoPor: null });
+    expect((await api.resumoNos()).objetivosCumpridos).toBe(3);
+
+    // Editar não mexe em quem cumpriu.
+    const feito = (await api.objetivos()).find((o) => o.cumpridoPor === DEMO_PAR);
+    if (!feito) throw new Error('falta um objetivo cumprido pelo par');
+    expect(await api.guardarObjetivo({ id: feito.id, titulo: feito.titulo, categoria: feito.categoria, nota: 'Foi tão bom.', dataAlvo: feito.dataAlvo }))
+      .toMatchObject({ cumpridoEm: feito.cumpridoEm, cumpridoPor: DEMO_PAR, nota: 'Foi tão bom.' });
+  });
+
+  it('objetivos: limites e apagar só o que criei', async () => {
+    const api = nova();
+    const base = { categoria: 'outros' as const, nota: null, dataAlvo: null };
+    expect(await codigo(api.guardarObjetivo({ ...base, titulo: '  ' }))).toBe('texto_vazio');
+    expect(await codigo(api.guardarObjetivo({ ...base, titulo: 'a'.repeat(121) }))).toBe('texto_longo');
+    expect(await codigo(api.guardarObjetivo({ ...base, titulo: 'a', nota: 'a'.repeat(1001) }))).toBe('texto_longo');
+    expect(await codigo(api.guardarObjetivo({ ...base, id: 'nao-existe', titulo: 'a' }))).toBe('desconhecido');
+    expect(await codigo(api.marcarObjetivo('nao-existe', true))).toBe('desconhecido');
+    expect(await api.objetivos()).toHaveLength(8);
+
+    const os = await api.objetivos();
+    const doPar = os.find((o) => o.autorId === DEMO_PAR);
+    const meu = os.find((o) => o.autorId === DEMO_EU);
+    expect(await codigo(api.apagarObjetivo(doPar?.id ?? ''))).toBe('nao_autorizado');
+    await api.apagarObjetivo(meu?.id ?? '');
+    expect((await api.objetivos()).map((o) => o.id)).not.toContain(meu?.id);
+    expect(await api.objetivos()).toHaveLength(7);
+  });
+
+  it('demo_contagens: uma viagem a 23 dias, um aniversário anual e uma que já passou', async () => {
+    const api = nova();
+    const cs = await api.contagens();
+    expect(cs).toHaveLength(3);
+    const { proximas, passadas } = ordenarContagens(cs, HOJE);
+    expect(proximas.map((p) => [p.c.titulo, p.c.emoji, p.dias, p.c.anual])).toEqual([
+      ['Roma', '✈️', 23, false],
+      [expect.any(String), expect.any(String), expect.any(Number), true],
+    ]);
+    expect(passadas).toHaveLength(1);
+    expect(passadas[0].anual).toBe(false);
+    expect(new Set(cs.map((c) => c.autorId))).toEqual(new Set([DEMO_EU, DEMO_PAR]));
+    // Pela data, como no servidor.
+    expect(cs.map((c) => c.dia)).toEqual([...cs.map((c) => c.dia)].sort());
+  });
+
+  it('contagens: criar, editar, limites e apagar só o que criei', async () => {
+    const api = nova();
+    const nova1 = await api.guardarContagem({ titulo: '  Concerto ', dia: '2027-02-14', emoji: ' 🎶 ', anual: false });
+    expect(nova1).toMatchObject({ titulo: 'Concerto', dia: '2027-02-14', emoji: '🎶', anual: false, autorId: DEMO_EU });
+    expect(await api.guardarContagem({ id: nova1.id, titulo: 'Concerto no Coliseu', dia: '2027-02-15', emoji: '  ', anual: false }))
+      .toEqual({ id: nova1.id, autorId: DEMO_EU, titulo: 'Concerto no Coliseu', dia: '2027-02-15', emoji: null, anual: false });
+    expect(await api.contagens()).toHaveLength(4);
+
+    const base = { dia: '2027-02-14', emoji: null, anual: false };
+    expect(await codigo(api.guardarContagem({ ...base, titulo: ' ' }))).toBe('texto_vazio');
+    expect(await codigo(api.guardarContagem({ ...base, titulo: 'a'.repeat(61) }))).toBe('texto_longo');
+    expect(await codigo(api.guardarContagem({ ...base, id: 'nao-existe', titulo: 'a' }))).toBe('desconhecido');
+
+    // Qualquer um edita; apagar, só quem criou.
+    const doPar = (await api.contagens()).find((c) => c.autorId === DEMO_PAR);
+    if (!doPar) throw new Error('falta uma contagem do par');
+    expect((await api.guardarContagem({ ...doPar, titulo: 'Outro título' })).autorId).toBe(DEMO_PAR);
+    expect(await codigo(api.apagarContagem(doPar.id))).toBe('nao_autorizado');
+    await api.apagarContagem(nova1.id);
+    expect(await api.contagens()).toHaveLength(3);
   });
 });

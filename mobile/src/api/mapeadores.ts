@@ -1,4 +1,4 @@
-import type { Baralho, DiaDiario, Espaco, Membro, Momento, Perfil, Pergunta, RespostaPergunta, ResumoNos, Tratamento } from './tipos';
+import type { Baralho, CategoriaObjetivo, Contagem, DiaDiario, Espaco, Membro, Momento, NovaContagem, NovoObjetivo, Objetivo, Perfil, Pergunta, RespostaPergunta, ResumoNos, Tratamento } from './tipos';
 
 // Linhas tal como o PostgREST as devolve (snake_case, nomes e valores em inglês: ver
 // docs/base-de-dados-nomes.md). A app continua a usar os seus tipos em português (`tipos.ts`);
@@ -68,6 +68,26 @@ export type LinhaResposta = {
 /** Linha de `nos_summary`. */
 export type LinhaResumoNos = { questions_waiting: number; goals_done: number; goals_total: number; capsules_to_open: number };
 
+export type LinhaObjetivo = {
+  id: string;
+  author_id: string;
+  title: string;
+  category: string;
+  note: string | null;
+  target_date: string | null;
+  done_at: string | null;
+  done_by: string | null;
+  created_at: string;
+};
+export type LinhaContagem = {
+  id: string;
+  author_id: string;
+  title: string;
+  day: string;
+  emoji: string | null;
+  yearly: boolean;
+};
+
 function inverter<K extends string, V extends string>(m: Record<K, V>): Record<V, K> {
   return Object.fromEntries(Object.entries(m).map(([k, v]) => [v, k])) as Record<V, K>;
 }
@@ -85,6 +105,10 @@ const BARALHO_DA_BD: Record<string, Baralho> = {
   proust: 'proust', daily: 'hoje', custom: 'nossas',
 };
 const BARALHO_PARA_BD = inverter(BARALHO_DA_BD);
+const CATEGORIA_DA_BD: Record<string, CategoriaObjetivo> = {
+  travel: 'viagem', milestones: 'marcos', dates: 'encontros', home: 'casa', other: 'outros',
+};
+const CATEGORIA_PARA_BD = inverter(CATEGORIA_DA_BD);
 
 /** `profiles.pronoun` → tratamento da app; um valor desconhecido passa como está (como antes). */
 export const tratamentoDaBd = (v: string): Tratamento => TRATAMENTO_DA_BD[v] ?? (v as Tratamento);
@@ -98,6 +122,10 @@ export const corParaBd = (v: string | null): string | null => (v === null ? null
 export const baralhoDaBd = (v: string): Baralho => BARALHO_DA_BD[v] ?? (v as Baralho);
 /** Baralho da app → valor de `questions.deck`. */
 export const baralhoParaBd = (v: string): string => BARALHO_PARA_BD[v as Baralho] ?? v;
+/** `goals.category` → categoria da app; um valor que a app não conheça fica em "outros". */
+export const categoriaDaBd = (v: string): CategoriaObjetivo => CATEGORIA_DA_BD[v] ?? 'outros';
+/** Categoria da app → valor de `goals.category`. */
+export const categoriaParaBd = (v: string): string => CATEGORIA_PARA_BD[v as CategoriaObjetivo] ?? v;
 
 export const perfilDe = (r: LinhaPerfil): Perfil => ({
   userId: r.user_id,
@@ -175,6 +203,43 @@ export const resumoNosDe = (r: LinhaResumoNos | undefined): ResumoNos => ({
   objetivosCumpridos: r?.goals_done ?? 0,
   objetivosTotal: r?.goals_total ?? 0,
   capsulasParaAbrir: r?.capsules_to_open ?? 0,
+});
+
+export const objetivoDe = (r: LinhaObjetivo): Objetivo => ({
+  id: r.id,
+  autorId: r.author_id,
+  titulo: r.title,
+  categoria: categoriaDaBd(r.category),
+  nota: r.note,
+  dataAlvo: r.target_date,
+  cumpridoEm: r.done_at,
+  cumpridoPor: r.done_by,
+  criadoEm: r.created_at,
+});
+
+export const contagemDe = (r: LinhaContagem): Contagem => ({
+  id: r.id,
+  autorId: r.author_id,
+  titulo: r.title,
+  dia: r.day,
+  emoji: r.emoji,
+  anual: r.yearly,
+});
+
+/** Campos de um objetivo prontos para insert/update (só as colunas que a app pode escrever). */
+export const linhaDeObjetivo = (o: NovoObjetivo) => ({
+  title: o.titulo,
+  category: categoriaParaBd(o.categoria),
+  note: o.nota,
+  target_date: o.dataAlvo,
+});
+
+/** Campos de uma contagem prontos para insert/update. */
+export const linhaDeContagem = (c: NovaContagem) => ({
+  title: c.titulo,
+  day: c.dia,
+  emoji: c.emoji,
+  yearly: c.anual,
 });
 
 /** Campos de um momento prontos para insert/update. */

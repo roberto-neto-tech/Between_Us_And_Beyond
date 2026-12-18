@@ -10,24 +10,31 @@ import { Platform } from 'react-native';
 
 import { supabase } from '../lib/supabase';
 import { LARGURA_ICONE, LARGURA_MAX, prepararFoto } from '../momentos/fotos';
+import { limparContagem, limparObjetivo } from '../objetivos/validar';
 import type { Api } from './api';
 import { criarCacheUrls } from './cacheUrls';
 import { ErroApp, codigoDaBd, codigoDe, eErroDeRede } from './erros';
 import { erroAoConfirmarCodigo, erroAoEnviarCodigo } from './errosAuth';
 import {
   colunasDeEspaco,
+  contagemDe,
   diaDiarioDe,
   espacoDe,
+  linhaDeContagem,
   linhaDeMomento,
+  linhaDeObjetivo,
   momentoDe,
+  objetivoDe,
   perfilDe,
   perguntaDe,
   respostaDe,
   resumoNosDe,
   tratamentoParaBd,
+  type LinhaContagem,
   type LinhaDia,
   type LinhaEspaco,
   type LinhaMomento,
+  type LinhaObjetivo,
   type LinhaPerfil,
   type LinhaPergunta,
   type LinhaResposta,
@@ -422,6 +429,66 @@ export const apiSupabase: Api = {
   async resumoNos() {
     const linhas = (ok(await supabase.rpc('nos_summary')) ?? []) as LinhaResumoNos[];
     return resumoNosDe(linhas[0]);
+  },
+
+  // --- objetivos e contagens ---
+  async objetivos(espacoId) {
+    const id = espacoId ?? (await espacoAtivoId());
+    const r = await supabase.from('goals').select('*').eq('space_id', id).order('created_at', { ascending: false });
+    return ((ok(r) ?? []) as LinhaObjetivo[]).map(objetivoDe);
+  },
+  async guardarObjetivo({ id, ...campos }) {
+    // A base de dados guarda o texto como chega: é aqui que o título e a nota ficam aparados.
+    const linha = linhaDeObjetivo(limparObjetivo(campos));
+    if (id) {
+      const r = await supabase.from('goals').update(linha).eq('id', id).select('*').single();
+      return objetivoDe(ok(r) as LinhaObjetivo);
+    }
+    const [uid, espacoId] = await Promise.all([userId(), espacoAtivoId()]);
+    const r = await supabase
+      .from('goals')
+      .insert({ ...linha, space_id: espacoId, author_id: uid })
+      .select('*')
+      .single();
+    return objetivoDe(ok(r) as LinhaObjetivo);
+  },
+  async marcarObjetivo(id, cumprido) {
+    // Só `done_at`: `done_by` é o servidor que escreve (e limpa), para ninguém cumprir em nome do outro.
+    const r = await supabase
+      .from('goals')
+      .update({ done_at: cumprido ? new Date().toISOString() : null })
+      .eq('id', id)
+      .select('*')
+      .single();
+    return objetivoDe(ok(r) as LinhaObjetivo);
+  },
+  async apagarObjetivo(id) {
+    // A RLS só deixa apagar a quem criou: sem linhas, ficou.
+    const apagados = ok(await supabase.from('goals').delete().eq('id', id).select('id'));
+    if (!apagados || apagados.length === 0) throw new ErroApp('nao_autorizado');
+  },
+  async contagens(espacoId) {
+    const id = espacoId ?? (await espacoAtivoId());
+    const r = await supabase.from('countdowns').select('*').eq('space_id', id).order('day').order('created_at');
+    return ((ok(r) ?? []) as LinhaContagem[]).map(contagemDe);
+  },
+  async guardarContagem({ id, ...campos }) {
+    const linha = linhaDeContagem(limparContagem(campos));
+    if (id) {
+      const r = await supabase.from('countdowns').update(linha).eq('id', id).select('*').single();
+      return contagemDe(ok(r) as LinhaContagem);
+    }
+    const [uid, espacoId] = await Promise.all([userId(), espacoAtivoId()]);
+    const r = await supabase
+      .from('countdowns')
+      .insert({ ...linha, space_id: espacoId, author_id: uid })
+      .select('*')
+      .single();
+    return contagemDe(ok(r) as LinhaContagem);
+  },
+  async apagarContagem(id) {
+    const apagadas = ok(await supabase.from('countdowns').delete().eq('id', id).select('id'));
+    if (!apagadas || apagadas.length === 0) throw new ErroApp('nao_autorizado');
   },
 
   // --- conta ---

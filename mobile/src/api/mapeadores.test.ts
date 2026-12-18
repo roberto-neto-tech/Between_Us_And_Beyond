@@ -1,4 +1,4 @@
-import { baralhoDaBd, baralhoParaBd, colunasDeEspaco, corDaBd, corParaBd, diaDiarioDe, espacoDe, linhaDeMomento, membroDe, momentoDe, perfilDe, perguntaDe, respostaDe, resumoNosDe, tratamentoDaBd, tratamentoParaBd } from './mapeadores';
+import { baralhoDaBd, baralhoParaBd, categoriaDaBd, categoriaParaBd, colunasDeEspaco, contagemDe, linhaDeContagem, linhaDeObjetivo, objetivoDe, corDaBd, corParaBd, diaDiarioDe, espacoDe, linhaDeMomento, membroDe, momentoDe, perfilDe, perguntaDe, respostaDe, resumoNosDe, tratamentoDaBd, tratamentoParaBd } from './mapeadores';
 import { criarCacheUrls } from './cacheUrls';
 
 describe('mapeadores', () => {
@@ -92,6 +92,37 @@ describe('mapeadores', () => {
     expect(resumoNosDe(undefined)).toEqual(zeros);
     expect(resumoNosDe({ questions_waiting: 1, goals_done: 2, goals_total: 5, capsules_to_open: 1 }))
       .toEqual({ perguntasPorResponder: 1, objetivosCumpridos: 2, objetivosTotal: 5, capsulasParaAbrir: 1 });
+  });
+
+  it('categorias_ida_e_volta', () => {
+    const bd = ['travel', 'milestones', 'dates', 'home', 'other'];
+    const app = ['viagem', 'marcos', 'encontros', 'casa', 'outros'];
+    expect(bd.map(categoriaDaBd)).toEqual(app);
+    expect(app.map(categoriaParaBd)).toEqual(bd);
+    expect(bd.map((c) => categoriaParaBd(categoriaDaBd(c)))).toEqual(bd);
+    // Um valor que a app ainda não conhece não parte a lista: fica em "outros".
+    expect(categoriaDaBd('pets')).toBe('outros');
+  });
+
+  it('objetivoDe e linhaDeObjetivo', () => {
+    const linha = {
+      id: 'g1', space_id: 'e1', author_id: 'u1', title: 'Ir a Roma', category: 'travel', note: null, target_date: '2027-05-01',
+      done_at: '2026-12-18T10:00:00Z', done_by: 'u2', created_at: '2026-12-01T09:00:00Z', updated_at: '2026-12-18T10:00:00Z',
+    };
+    expect(objetivoDe(linha)).toEqual({
+      id: 'g1', autorId: 'u1', titulo: 'Ir a Roma', categoria: 'viagem', nota: null, dataAlvo: '2027-05-01',
+      cumpridoEm: '2026-12-18T10:00:00Z', cumpridoPor: 'u2', criadoEm: '2026-12-01T09:00:00Z',
+    });
+    // Só as colunas que a app pode escrever: quem cumpriu é do servidor.
+    expect(linhaDeObjetivo({ titulo: 'Ir a Roma', categoria: 'encontros', nota: 'Em maio.', dataAlvo: null }))
+      .toEqual({ title: 'Ir a Roma', category: 'dates', note: 'Em maio.', target_date: null });
+  });
+
+  it('contagemDe e linhaDeContagem', () => {
+    const linha = { id: 'c1', space_id: 'e1', author_id: 'u1', title: 'Roma', day: '2027-01-05', emoji: '✈️', yearly: false, created_at: '2026-12-01T09:00:00Z' };
+    expect(contagemDe(linha)).toEqual({ id: 'c1', autorId: 'u1', titulo: 'Roma', dia: '2027-01-05', emoji: '✈️', anual: false });
+    expect(linhaDeContagem({ titulo: 'Anos', dia: '1993-12-20', emoji: null, anual: true }))
+      .toEqual({ title: 'Anos', day: '1993-12-20', emoji: null, yearly: true });
   });
 
   it('colunasDeEspaco só inclui o que foi passado', () => {

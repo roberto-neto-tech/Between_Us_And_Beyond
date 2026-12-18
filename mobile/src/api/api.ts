@@ -1,4 +1,4 @@
-import type { DiaDiario, Espaco, Momento, NovoMomento, Perfil, Pergunta, Plataforma, RespostaPergunta, ResumoNos, Sessao, Tratamento } from './tipos';
+import type { Contagem, DiaDiario, Espaco, Momento, NovaContagem, NovoMomento, NovoObjetivo, Objetivo, Perfil, Pergunta, Plataforma, RespostaPergunta, ResumoNos, Sessao, Tratamento } from './tipos';
 
 export interface Api {
   sessao(): Promise<Sessao | null>;
@@ -56,6 +56,21 @@ export interface Api {
   /** Só quem a criou, e só enquanto ninguém respondeu; senão `pergunta_com_respostas`. */
   apagarPergunta(id: string): Promise<void>;
   resumoNos(): Promise<ResumoNos>;
+
+  /** Os objetivos do espaço (o meu, ou um anterior, só para ler), do mais recente para o mais antigo. */
+  objetivos(espacoId?: string): Promise<Objetivo[]>;
+  /** Cria (sem `id`) ou edita; qualquer um dos dois edita. O título e a nota vão aparados. */
+  guardarObjetivo(o: NovoObjetivo & { id?: string }): Promise<Objetivo>;
+  /** Marca como cumprido (agora) ou volta a pôr por cumprir; quem cumpriu é o servidor que escreve. */
+  marcarObjetivo(id: string, cumprido: boolean): Promise<Objetivo>;
+  /** Só quem o criou; senão `nao_autorizado`. */
+  apagarObjetivo(id: string): Promise<void>;
+  /** As contagens do espaço (o meu, ou um anterior, só para ler), pela data guardada. */
+  contagens(espacoId?: string): Promise<Contagem[]>;
+  /** Cria (sem `id`) ou edita; qualquer um dos dois edita. O título e o emoji vão aparados. */
+  guardarContagem(c: NovaContagem & { id?: string }): Promise<Contagem>;
+  /** Só quem a criou; senão `nao_autorizado`. */
+  apagarContagem(id: string): Promise<void>;
 
   registarDispositivo(token: string, plataforma: Plataforma): Promise<void>;
   exportarMeusDados(): Promise<unknown>;
