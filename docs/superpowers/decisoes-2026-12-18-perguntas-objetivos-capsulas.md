@@ -47,3 +47,9 @@ Registo das decisões tomadas em nome do Roberto durante a execução do plano, 
 - Task 13: minor (deferred): Vazio imported from Objetivos.tsx (screens depend on each other)
 - Task 13: minor (deferred): SemEditor carries objetivos_fechar label; full visual run not repeated after fix round (216 pages only) — rerun at final review
 - Task 14: minor (deferred): textos-pt notes-en at 3975/4000 — recheck when real codes/phone replace placeholders
+
+## Decididas pelo Roberto (18/12/2026)
+
+- Espaço anterior (só de leitura) sem as respostas, objetivos, contagens e cápsulas: fica para uma próxima versão.
+- Cápsulas do tempo declaradas como mensagens nas etiquetas de privacidade (Apple: Emails or Text Messages; Google: Outras mensagens na app).
+- Manter nas notas para a revisão da Apple a oferta de a conta do par escrever uma cápsula para o dia seguinte.
