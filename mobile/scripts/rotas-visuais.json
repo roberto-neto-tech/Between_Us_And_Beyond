@@ -45,6 +45,8 @@
   "/dev/ecra?nome=nos&estado=sem-par",
   "/dev/ecra?nome=nos&estado=sem-data",
   "/dev/ecra?nome=nos&estado=data",
+  "/dev/ecra?nome=nos&estado=para-os-dois",
+  "/dev/ecra?nome=nos&estado=para-os-dois-hoje",
   "/dev/ecra?nome=nome&estado=sugestoes",
   "/dev/ecra?nome=nome&estado=outro-longo",
   "/dev/ecra?nome=nome&estado=emoji",

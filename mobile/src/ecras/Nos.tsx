@@ -1,11 +1,12 @@
 // Ecrã Nós (só apresentação): a rota app/(tabs)/nos/index.tsx liga-o ao espaço, ao tema e à api.
 import { useState, type ReactNode } from 'react';
 import { Text, View } from 'react-native';
+import type { ResumoNos } from '../api';
 import { diaPorExtenso, lerData, paraCampoData } from '../lib/datas';
 import { diasJuntosDesde } from '../lib/espaco';
 import { t } from '../textos';
 import { useTema } from '../tema';
-import { Avatar, Botao, Cartao, CampoData, Ecra, Folha, Icone, IconeCaixa, Linha } from '../ui';
+import { Avatar, Botao, Cartao, CampoData, Chip, Ecra, Folha, Icone, IconeCaixa, Linha } from '../ui';
 import { Convite } from './Diario';
 
 type Pessoa = { nome: string };
@@ -35,6 +36,13 @@ export type PropsNos = {
   /** Grava a data do início (null tira-a); rejeita se falhar. */
   aoGuardarInicio: (dia: string | null) => Promise<void>;
   erroDe: (e: unknown) => string;
+  /** Os números do bloco "Para os dois" (null: ainda não chegaram, ou falharam; o bloco aparece sem eles). */
+  resumo?: ResumoNos | null;
+  /** A pergunta de hoje, na data do telemóvel (null: não há). */
+  perguntaHoje?: { id: string; texto: string } | null;
+  /** Sem isto (ecrãs de exemplo antigos), o bloco "Para os dois" não aparece. */
+  aoPerguntas?: () => void;
+  aoPerguntaHoje?: (id: string) => void;
   /** Só para os estados de exemplo (/dev/ecra): a folha da data já aberta. */
   folhaInicial?: boolean;
 };
@@ -43,6 +51,8 @@ export function Nos(p: PropsNos) {
   const { c, d } = useTema();
   const { esp, tipo } = d;
   const [folha, setFolha] = useState(!!p.folhaInicial);
+  const perguntaHoje = p.perguntaHoje ?? null;
+  const porResponder = p.resumo?.perguntasPorResponder ?? 0;
 
   return (
     <View style={{ flex: 1, backgroundColor: c.fundo }}>
@@ -79,6 +89,32 @@ export function Nos(p: PropsNos) {
             </View>
           </Cartao>
         )}
+
+        {perguntaHoje ? (
+          <Cartao
+            aoPremir={() => p.aoPerguntaHoje?.(perguntaHoje.id)}
+            rotulo={`${t('perguntas_hoje')}: ${perguntaHoje.texto}`}
+            estilo={{ borderColor: c.linhaForte }}
+            testID="nos-pergunta-hoje"
+          >
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: esp.m }}>
+              <View style={{ flex: 1, gap: esp.m }}>
+                <Chip texto={t('perguntas_hoje')} />
+                <Text style={{ ...tipo.secao, color: c.texto }}>{perguntaHoje.texto}</Text>
+              </View>
+              <Icone nome="seta" tamanho={d.icone.p} cor={c.suave} />
+            </View>
+          </Cartao>
+        ) : null}
+
+        {p.aoPerguntas ? (
+          <Cartao semPadding estilo={{ paddingHorizontal: esp.l, paddingTop: esp.l }} testID="nos-para-os-dois">
+            <Text accessibilityRole="header" style={{ ...tipo.cabecalho, color: c.suave }}>
+              {t('nos_para_os_dois')}
+            </Text>
+            <Linha titulo={t('nos_perguntas')} valor={porResponder > 0 ? t('nos_por_responder', { n: porResponder }) : undefined} aoPremir={p.aoPerguntas} testID="linha-perguntas" />
+          </Cartao>
+        ) : null}
 
         <Cartao semPadding estilo={{ paddingHorizontal: esp.l }}>
           <Linha titulo={t('nos_nome_icone')} aoPremir={p.aoNomeIcone} testID="linha-nome" />

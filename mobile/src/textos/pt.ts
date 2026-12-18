@@ -116,6 +116,9 @@ export const pt = {
   nos_anterior: 'Espaço anterior',
   nos_sobre: 'Sobre',
   nos_voltar: 'Voltar a Nós',
+  nos_para_os_dois: 'Para os dois',
+  nos_perguntas: 'Perguntas',
+  nos_por_responder: '{n} por responder',
   erro_data_futura: 'Essa data ainda não chegou. Escolhe um dia até hoje.',
 
   perguntas_titulo: 'Perguntas às cegas',

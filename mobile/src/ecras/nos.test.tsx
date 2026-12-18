@@ -1,8 +1,9 @@
 // Rotas de app/(tabs)/nos com a `api` falsa (o teste fica fora de app/ para não virar rota).
-import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import NomeRota from '../../app/(tabs)/nos/nome';
 import NosRota from '../../app/(tabs)/nos/index';
-import type { Espaco, Perfil } from '../api';
+import type { Espaco, Perfil, Pergunta } from '../api';
+import { hojeLocal } from '../lib/datas';
 import { nomeDoEspaco } from '../lib/espaco';
 import { montar } from '../ui/testUtil';
 
@@ -17,6 +18,8 @@ jest.mock('../api', () => {
       enviarIconeEspaco: jest.fn(),
       apagarFotos: jest.fn(),
       urlsFotos: jest.fn(),
+      resumoNos: jest.fn(),
+      perguntas: jest.fn(),
     },
   };
 });
@@ -24,8 +27,13 @@ const mockRouter = { push: jest.fn(), back: jest.fn(), replace: jest.fn(), canGo
 jest.mock('expo-router', () => ({
   useRouter: () => mockRouter,
   useLocalSearchParams: () => ({}),
-  useFocusEffect: () => {},
+  // Nos testes, ganhar foco é montar; `mockFoco.atual()` volta a dar foco ao ecrã montado.
+  useFocusEffect: (f: () => void) => {
+    mockFoco.atual = f;
+    jest.requireActual('react').useEffect(f, [f]);
+  },
 }));
+const mockFoco: { atual: (() => void) | null } = { atual: null };
 
 const perfil = (userId: string, nome: string): Perfil => ({ userId, nome, tratamento: 'ele', fuso: 'Europe/Lisbon', lembreteAtivo: true, lembreteHora: '21:00' });
 const ESPACO: Espaco = { id: 'e1', codigo: 'K7MQ2P', inicioRelacao: null, fechado: false, plano: 'gratis', nome: null, iconeEmoji: null, iconeCor: null, iconeFoto: null };
@@ -33,6 +41,17 @@ const mockEspaco = { espaco: ESPACO as Espaco, eu: perfil('u-roberto', 'Roberto'
 jest.mock('../estado/espaco', () => ({ useEspaco: () => mockEspaco }));
 
 const { api } = jest.requireMock('../api') as { api: Record<string, jest.Mock> };
+
+const SEM_NUMEROS = { perguntasPorResponder: 0, objetivosCumpridos: 0, objetivosTotal: 0, capsulasParaAbrir: 0 };
+const pergunta = (id: string, texto: string, publicarEm: string | null): Pergunta => ({
+  id,
+  baralho: 'hoje',
+  texto,
+  posicao: 0,
+  publicarEm,
+  autorId: null,
+  criadaEm: '2026-12-01T09:00:00.000Z',
+});
 
 /** AAAA-MM-DD de há `n` dias (na data local). */
 function haDias(n: number): string {
@@ -49,6 +68,8 @@ beforeEach(() => {
   api.definirInicioRelacao.mockResolvedValue(undefined);
   api.atualizarEspaco.mockImplementation(async (campos: Partial<Espaco>) => ({ ...ESPACO, ...campos }));
   api.urlsFotos.mockResolvedValue({});
+  api.resumoNos.mockResolvedValue(SEM_NUMEROS);
+  api.perguntas.mockResolvedValue([]);
 });
 
 describe('nomeDoEspaco', () => {
@@ -104,6 +125,76 @@ describe('Nós', () => {
     api.espacosAnteriores.mockResolvedValue([{ ...ESPACO, id: 'e0', fechado: true }]);
     await montar(<NosRota />);
     expect(await screen.findByRole('button', { name: 'Espaço anterior' })).toBeTruthy();
+  });
+});
+
+describe('Nós → Para os dois', () => {
+  it('para_os_dois_perguntas', async () => {
+    api.resumoNos.mockResolvedValue({ ...SEM_NUMEROS, perguntasPorResponder: 2 });
+    await montar(<NosRota />);
+    expect(screen.getByRole('header', { name: 'Para os dois' })).toBeTruthy();
+    expect(await screen.findByText('2 por responder')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Perguntas: 2 por responder' }));
+    expect(mockRouter.push).toHaveBeenCalledWith('/nos/perguntas');
+  });
+
+  it('sem perguntas por responder, a linha Perguntas não leva número', async () => {
+    await montar(<NosRota />);
+    await waitFor(() => expect(api.resumoNos).toHaveBeenCalled());
+    expect(screen.getByRole('button', { name: 'Perguntas' })).toBeTruthy();
+    expect(screen.queryByText(/por responder/)).toBeNull();
+    // As linhas das outras fases ainda não existem.
+    expect(screen.queryByText('Objetivos')).toBeNull();
+    expect(screen.queryByText('Cápsulas')).toBeNull();
+  });
+
+  it('pergunta_de_hoje_em_nos', async () => {
+    api.perguntas.mockResolvedValue([pergunta('h1', 'A pergunta de amanhã', haDias(-1)), pergunta('h0', 'O que te fez sorrir hoje?', hojeLocal())]);
+    await montar(<NosRota />);
+    expect(await screen.findByText('O que te fez sorrir hoje?')).toBeTruthy();
+    // Vale a data do telemóvel: a de amanhã, que o servidor já manda, não aparece.
+    expect(screen.queryByText('A pergunta de amanhã')).toBeNull();
+    await fireEvent.press(screen.getByTestId('nos-pergunta-hoje'));
+    expect(mockRouter.push).toHaveBeenCalledWith('/nos/perguntas/h0');
+  });
+
+  it('sem pergunta para hoje, não há cartão', async () => {
+    api.perguntas.mockResolvedValue([pergunta('h-1', 'A de ontem', haDias(1)), pergunta('h1', 'A pergunta de amanhã', haDias(-1))]);
+    await montar(<NosRota />);
+    await waitFor(() => expect(api.perguntas).toHaveBeenCalled());
+    expect(screen.queryByTestId('nos-pergunta-hoje')).toBeNull();
+  });
+
+  it('a ordem é: dias juntos, pergunta de hoje, Para os dois', async () => {
+    mockEspaco.espaco = { ...ESPACO, inicioRelacao: haDias(390) };
+    api.perguntas.mockResolvedValue([pergunta('h0', 'O que te fez sorrir hoje?', hojeLocal())]);
+    await montar(<NosRota />);
+    await screen.findByTestId('nos-pergunta-hoje');
+    const ordem = screen.getAllByTestId(/^(nos-dias|nos-pergunta-hoje|nos-para-os-dois|linha-nome)$/).map((x) => x.props.testID);
+    expect(ordem).toEqual(['nos-dias', 'nos-pergunta-hoje', 'nos-para-os-dois', 'linha-nome']);
+  });
+
+  it('resumo_falha_nao_bloqueia', async () => {
+    api.resumoNos.mockRejectedValue(new TypeError('Network request failed'));
+    api.perguntas.mockRejectedValue(new TypeError('Network request failed'));
+    await montar(<NosRota />);
+    await waitFor(() => expect(api.resumoNos).toHaveBeenCalled());
+    expect(screen.getByRole('button', { name: 'Perguntas' })).toBeTruthy();
+    expect(screen.queryByText(/por responder/)).toBeNull();
+    expect(screen.queryByTestId('nos-pergunta-hoje')).toBeNull();
+    // O resto de Nós continua lá, sem erro.
+    expect(screen.getByRole('button', { name: 'Definições' })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Perguntas' }));
+    expect(mockRouter.push).toHaveBeenCalledWith('/nos/perguntas');
+  });
+
+  it('ao voltar a Nós os números são pedidos outra vez; se falharem, ficam os que havia', async () => {
+    api.resumoNos.mockResolvedValueOnce({ ...SEM_NUMEROS, perguntasPorResponder: 1 }).mockRejectedValue(new TypeError('Network request failed'));
+    await montar(<NosRota />);
+    expect(await screen.findByText('1 por responder')).toBeTruthy();
+    await act(async () => mockFoco.atual?.());
+    expect(api.resumoNos).toHaveBeenCalledTimes(2);
+    expect(screen.getByText('1 por responder')).toBeTruthy();
   });
 });
 

@@ -6,7 +6,7 @@
 //   |escrever-vazio|escrever-rascunho|escrever-limite|escrever-erro (Diário a dois, com a barra).
 // · momentos lista|lista-vazia|detalhe-meu|detalhe-par|apagar|editor-vazio|editor-preenchido|editor-limite
 //   |editor-erro|editor-falha-envio|editor-sair (Momentos, com a barra; fotos de assets/dev, sem rede).
-// · nos par|sem-par|sem-data|data · nome sugestoes|outro-longo|emoji|foto · definicoes inicial|hora
+// · nos par|sem-par|sem-data|data|para-os-dois|para-os-dois-hoje · nome sugestoes|outro-longo|emoji|foto · definicoes inicial|hora
 //   · aparencia prontos|cinco|apagar · tema vazio|preenchido|hex-invalido|escurecido · sobre inicial
 //   · anterior diario|momentos (Nós e as páginas de dentro, com a barra).
 // · sair inicial|palavra|copia|copia-erro|erro · apagar inicial|palavra|apple (sair do espaço e apagar a conta).
@@ -370,6 +370,7 @@ function NosExemplo({ ecra, estado }: { ecra: string; estado: string }) {
   let corpo;
   if (ecra === 'nos') {
     const semPar = estado === 'sem-par';
+    const paraOsDois = estado.startsWith('para-os-dois');
     corpo = (
       <Nos
         nome={semPar ? t('nomeApp') : 'Nosso Caminho'}
@@ -377,7 +378,7 @@ function NosExemplo({ ecra, estado }: { ecra: string; estado: string }) {
         eu={ROBERTO}
         par={semPar ? null : MARINA}
         codigo="K7MQ2P"
-        inicioRelacao={estado === 'par' || estado === 'data' ? haDias(390) : null}
+        inicioRelacao={estado === 'par' || estado === 'data' || paraOsDois ? haDias(390) : null}
         hoje={hojeLocal()}
         lembrete="21:00"
         tema={nomeTema}
@@ -391,6 +392,10 @@ function NosExemplo({ ecra, estado }: { ecra: string; estado: string }) {
         aoGuardarInicio={async () => {}}
         erroDe={traduzirErro}
         folhaInicial={estado === 'data'}
+        resumo={paraOsDois ? { perguntasPorResponder: estado === 'para-os-dois-hoje' ? 2 : 0, objetivosCumpridos: 0, objetivosTotal: 0, capsulasParaAbrir: 0 } : undefined}
+        perguntaHoje={estado === 'para-os-dois-hoje' ? { id: 'h0', texto: 'Qual foi o momento do dia em que mais te lembraste de mim?' } : undefined}
+        aoPerguntas={paraOsDois ? nada : undefined}
+        aoPerguntaHoje={nada}
       />
     );
   } else if (ecra === 'nome') {
