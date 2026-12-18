@@ -60,3 +60,42 @@ export type NovoMomento = Omit<Momento, 'id' | 'autorId'>;
 export type Sessao = { userId: string };
 
 export type Plataforma = 'ios' | 'android' | 'web';
+
+export type Baralho = 'divertidas' | 'romanticas' | 'profundas' | 'futuro' | 'viagens' | 'proust' | 'hoje' | 'nossas';
+
+export type Pergunta = {
+  id: string;
+  baralho: Baralho;
+  texto: string;
+  posicao: number;
+  /** AAAA-MM-DD; só nas perguntas de "hoje". O servidor já mostra a de amanhã (UTC): a app filtra pela data local. */
+  publicarEm: string | null;
+  /** Só nas perguntas nossas; nulo se quem a criou já saiu. */
+  autorId: string | null;
+  /** ISO 8601 */
+  criadaEm: string;
+};
+
+/** Uma pergunta com alguma resposta no espaço. */
+export type RespostaPergunta = {
+  perguntaId: string;
+  baralho: Baralho;
+  pergunta: string;
+  /** Falso se a pergunta foi retirada entretanto: lê-se, mas já não se responde. */
+  ativa: boolean;
+  minha: string | null;
+  /** ISO 8601 */
+  minhaEm: string | null;
+  parRespondeu: boolean;
+  /** Só vêm preenchidos (resposta e hora) depois de eu ter respondido. */
+  parResposta: string | null;
+  parEm: string | null;
+};
+
+/** Só números, para o bloco "Para os dois" em Nós. */
+export type ResumoNos = {
+  perguntasPorResponder: number;
+  objetivosCumpridos: number;
+  objetivosTotal: number;
+  capsulasParaAbrir: number;
+};

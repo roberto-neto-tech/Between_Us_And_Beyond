@@ -21,16 +21,24 @@ import {
   linhaDeMomento,
   momentoDe,
   perfilDe,
+  perguntaDe,
+  respostaDe,
+  resumoNosDe,
   tratamentoParaBd,
   type LinhaDia,
   type LinhaEspaco,
   type LinhaMomento,
   type LinhaPerfil,
+  type LinhaPergunta,
+  type LinhaResposta,
+  type LinhaResumoNos,
 } from './mapeadores';
 
 WebBrowser.maybeCompleteAuthSession();
 
 const VALIDADE_URL_S = 3600;
+/** O mesmo limite de `questions` no servidor para uma pergunta nossa. */
+const MAX_PERGUNTA_NOSSA = 200;
 
 const cacheUrls = criarCacheUrls();
 
@@ -378,6 +386,42 @@ export const apiSupabase: Api = {
       }
     }
     return res;
+  },
+
+  // --- perguntas às cegas ---
+  async perguntas() {
+    // A RLS já deixa passar só o catálogo ativo e publicado e as perguntas nossas.
+    const r = await supabase.from('questions').select('*').order('deck').order('position').order('created_at');
+    return ((ok(r) ?? []) as LinhaPergunta[]).map(perguntaDe);
+  },
+  async respostasPerguntas(espacoId) {
+    const r = await supabase.rpc('question_answers_list', { p_space: espacoId });
+    return ((ok(r) ?? []) as LinhaResposta[]).map(respostaDe);
+  },
+  async responderPergunta(perguntaId, texto) {
+    ok(await supabase.rpc('answer_question', { p_question: perguntaId, p_text: texto }));
+  },
+  async criarPergunta(texto) {
+    // O servidor também apara e verifica; aqui é para o erro dizer o que fazer.
+    const limpo = texto.trim();
+    if (limpo.length === 0) throw new ErroApp('texto_vazio');
+    if (limpo.length > MAX_PERGUNTA_NOSSA) throw new ErroApp('texto_longo');
+    const [uid, espacoId] = await Promise.all([userId(), espacoAtivoId()]);
+    const r = await supabase
+      .from('questions')
+      .insert({ deck: 'custom', body: limpo, space_id: espacoId, author_id: uid })
+      .select('*')
+      .single();
+    return perguntaDe(ok(r) as LinhaPergunta);
+  },
+  async apagarPergunta(id) {
+    // A RLS só deixa apagar a quem a criou e enquanto ninguém respondeu: sem linhas, ficou.
+    const apagadas = ok(await supabase.from('questions').delete().eq('id', id).select('id'));
+    if (!apagadas || apagadas.length === 0) throw new ErroApp('pergunta_com_respostas');
+  },
+  async resumoNos() {
+    const linhas = (ok(await supabase.rpc('nos_summary')) ?? []) as LinhaResumoNos[];
+    return resumoNosDe(linhas[0]);
   },
 
   // --- conta ---

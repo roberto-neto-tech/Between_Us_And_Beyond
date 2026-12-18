@@ -8,7 +8,7 @@ describe('traduzirErro', () => {
     ['ja_tem_par', 'Já estás num espaço com o teu par.'],
     ['dia_fora_do_limite', 'Só dá para escrever até 7 dias para trás.'],
     ['texto_vazio', 'Escreve pelo menos uma palavra.'],
-    ['texto_longo', 'Texto demasiado longo (máx. 2000 caracteres).'],
+    ['texto_longo', 'Texto demasiado longo para este campo.'],
     ['espaco_fechado', 'Este espaço está só para leitura.'],
     ['codigo_errado', 'Esse código não está certo ou já expirou. Pede um novo.'],
     ['muitos_pedidos', 'Já pediste vários códigos. Espera um minuto e tenta outra vez.'],
@@ -26,8 +26,9 @@ describe('traduzirErro', () => {
     ['already_paired', 'Já estás num espaço com o teu par.'],
     ['day_out_of_range', 'Só dá para escrever até 7 dias para trás.'],
     ['empty_text', 'Escreve pelo menos uma palavra.'],
-    ['text_too_long', 'Texto demasiado longo (máx. 2000 caracteres).'],
+    ['text_too_long', 'Texto demasiado longo para este campo.'],
     ['space_closed', 'Este espaço está só para leitura.'],
+    ['question_not_found', 'Esta pergunta já não está disponível.'],
   ];
   it.each(daBd)('traduz o código da base de dados %s', (codigo, texto) => {
     expect(traduzirErro({ message: codigo })).toBe(texto);
@@ -59,6 +60,10 @@ describe('traduzirErro', () => {
 
   it.each(['fuso_invalido', 'oauth_falhou', 'falhou', 'nao_autorizado'])('traduz %s (não é o genérico)', (c) => {
     expect(traduzirErro(new ErroApp(c))).not.toBe('Algo correu mal. Tenta outra vez.');
+  });
+
+  it('traduz pergunta_com_respostas', () => {
+    expect(traduzirErro(new ErroApp('pergunta_com_respostas'))).toBe('Já há respostas a esta pergunta; por isso fica.');
   });
 
   it('traduz demo_indisponivel', () => {

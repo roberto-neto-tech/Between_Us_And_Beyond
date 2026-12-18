@@ -140,14 +140,21 @@ describe('api de demonstração', () => {
       profile: Record<string, unknown>;
       diary: Record<string, unknown>[];
       moments: (Record<string, unknown> & { photos: string[] })[];
+      question_answers: Record<string, unknown>[];
+      custom_questions: Record<string, unknown>[];
     };
-    expect(Object.keys(dados)).toEqual(['profile', 'diary', 'moments']);
+    expect(Object.keys(dados)).toEqual(['profile', 'diary', 'moments', 'question_answers', 'custom_questions']);
     expect(dados.profile).toEqual({ name: expect.any(String), pronoun: expect.stringMatching(/^(he|she|neutral)$/) });
     expect(Object.keys(dados.diary[0])).toEqual(['space_id', 'day', 'body']);
     const meus = (await api.momentos()).filter((m) => m.autorId === DEMO_EU);
     expect(dados.moments.map((m) => m.id)).toEqual(meus.map((m) => m.id));
     expect(Object.keys(dados.moments[0])).toEqual(['id', 'space_id', 'title', 'day', 'category', 'location', 'body', 'photos', 'extra']);
     expect(dados.moments.flatMap((m) => m.photos)).toEqual(meus.flatMap((m) => m.fotos));
+    // Só as respostas da Rita (2), com o texto da pergunta; nenhuma do Tiago.
+    const minhas = (await api.respostasPerguntas()).filter((r) => r.minha !== null);
+    expect(dados.question_answers.map((a) => a.body).sort()).toEqual(minhas.map((r) => r.minha).sort());
+    expect(Object.keys(dados.question_answers[0])).toEqual(['question_id', 'deck', 'question', 'body', 'created_at', 'updated_at']);
+    expect(dados.custom_questions).toEqual([]);
   });
 
   it('não deixa sair nem apagar a conta', async () => {
@@ -155,5 +162,87 @@ describe('api de demonstração', () => {
     expect(await codigo(api.sairDoEspaco())).toBe('demo_indisponivel');
     expect(await codigo(api.apagarConta())).toBe('demo_indisponivel');
     expect(await codigo(api.terminarSessao())).toBe('demo_indisponivel');
+  });
+
+  it('tem 14 perguntas: 2 por baralho e 2 de hoje (a de hoje e a de ontem)', async () => {
+    const ps = await nova().perguntas();
+    expect(ps).toHaveLength(14);
+    const por = (b: string) => ps.filter((p) => p.baralho === b);
+    for (const b of ['divertidas', 'romanticas', 'profundas', 'futuro', 'viagens', 'proust']) {
+      expect(por(b)).toHaveLength(2);
+      for (const p of por(b)) expect(p.publicarEm).toBeNull();
+    }
+    expect(por('hoje').map((p) => p.publicarEm).sort()).toEqual(['2026-12-12', HOJE]);
+    expect(por('nossas')).toHaveLength(0);
+    expect(new Set(ps.map((p) => p.id)).size).toBe(14);
+  });
+
+  it('demo_perguntas_as_cegas', async () => {
+    const api = nova();
+    const antes = await api.respostasPerguntas();
+    expect(antes).toHaveLength(3);
+    const reveladas = antes.filter((r) => r.minha !== null && r.parRespondeu);
+    const soDoPar = antes.filter((r) => r.minha === null && r.parRespondeu);
+    const soMinhas = antes.filter((r) => r.minha !== null && !r.parRespondeu);
+    expect([reveladas.length, soDoPar.length, soMinhas.length]).toEqual([1, 1, 1]);
+    expect(reveladas[0].parResposta).toEqual(expect.any(String));
+    expect(reveladas[0].parEm).toEqual(expect.any(String));
+    // A do Tiago: sabe-se que respondeu, mas nem o texto nem a hora saem antes de eu responder.
+    expect(soDoPar[0]).toMatchObject({ parRespondeu: true, parResposta: null, parEm: null, minhaEm: null });
+    expect(soMinhas[0]).toMatchObject({ parRespondeu: false, parResposta: null, parEm: null });
+    // Da mais recente para a mais antiga; todas de perguntas que existem.
+    const ids = (await api.perguntas()).map((p) => p.id);
+    for (const r of antes) expect(ids).toContain(r.perguntaId);
+
+    await api.responderPergunta(soDoPar[0].perguntaId, '  O teu bilhete no casaco.  ');
+    const depois = await api.respostasPerguntas();
+    expect(depois).toHaveLength(3);
+    // A que acabei de responder passa para o topo, já revelada.
+    expect(depois[0]).toMatchObject({ perguntaId: soDoPar[0].perguntaId, minha: 'O teu bilhete no casaco.', parRespondeu: true });
+    expect(depois[0].parResposta).toEqual(expect.any(String));
+    expect(depois[0].parEm).toEqual(expect.any(String));
+  });
+
+  it('responder: nova resposta, editar, e os mesmos erros do servidor', async () => {
+    const api = nova();
+    const livre = (await api.perguntas()).find((p) => p.baralho === 'proust');
+    if (!livre) throw new Error('falta uma pergunta');
+    await api.responderPergunta(livre.id, 'Primeira.');
+    await api.responderPergunta(livre.id, 'Segunda.');
+    const rs = await api.respostasPerguntas();
+    expect(rs).toHaveLength(4);
+    expect(rs[0]).toMatchObject({ perguntaId: livre.id, baralho: 'proust', pergunta: livre.texto, ativa: true, minha: 'Segunda.', parRespondeu: false });
+    expect(await codigo(api.responderPergunta(livre.id, '   '))).toBe('texto_vazio');
+    expect(await codigo(api.responderPergunta(livre.id, 'a'.repeat(1001)))).toBe('texto_longo');
+    expect(await codigo(api.responderPergunta(livre.id, 'a'.repeat(1000)))).toBe('sem erro');
+    expect(await codigo(api.responderPergunta('nao-existe', 'olá'))).toBe('pergunta_inexistente');
+  });
+
+  it('perguntas nossas: criar, apagar enquanto ninguém respondeu, e limites', async () => {
+    const api = nova();
+    const p = await api.criarPergunta('  Qual é o nosso cheiro de domingo?  ');
+    expect(p).toMatchObject({ baralho: 'nossas', texto: 'Qual é o nosso cheiro de domingo?', autorId: DEMO_EU, publicarEm: null });
+    expect((await api.perguntas()).filter((x) => x.baralho === 'nossas').map((x) => x.id)).toEqual([p.id]);
+    expect(await codigo(api.criarPergunta('  '))).toBe('texto_vazio');
+    expect(await codigo(api.criarPergunta('a'.repeat(201)))).toBe('texto_longo');
+
+    await api.responderPergunta(p.id, 'Café e torradas.');
+    expect(await codigo(api.apagarPergunta(p.id))).toBe('pergunta_com_respostas');
+    const outra = await api.criarPergunta('Outra?');
+    expect(outra.id).not.toBe(p.id);
+    await api.apagarPergunta(outra.id);
+    expect((await api.perguntas()).some((x) => x.id === outra.id)).toBe(false);
+    // As do catálogo não se apagam.
+    const global = (await api.perguntas()).find((x) => x.baralho === 'divertidas');
+    expect(await codigo(api.apagarPergunta(global?.id ?? ''))).toBe('pergunta_com_respostas');
+    expect(await api.perguntas()).toHaveLength(15);
+  });
+
+  it('demo_resumo', async () => {
+    const api = nova();
+    expect(await api.resumoNos()).toEqual({ perguntasPorResponder: 1, objetivosCumpridos: 0, objetivosTotal: 0, capsulasParaAbrir: 0 });
+    const cega = (await api.respostasPerguntas()).find((r) => r.minha === null);
+    await api.responderPergunta(cega?.perguntaId ?? '', 'Já está.');
+    expect((await api.resumoNos()).perguntasPorResponder).toBe(0);
   });
 });

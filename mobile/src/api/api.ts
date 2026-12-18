@@ -1,4 +1,4 @@
-import type { DiaDiario, Espaco, Momento, NovoMomento, Perfil, Plataforma, Sessao, Tratamento } from './tipos';
+import type { DiaDiario, Espaco, Momento, NovoMomento, Perfil, Pergunta, Plataforma, RespostaPergunta, ResumoNos, Sessao, Tratamento } from './tipos';
 
 export interface Api {
   sessao(): Promise<Sessao | null>;
@@ -41,6 +41,21 @@ export interface Api {
   apagarFotos(caminhos: string[]): Promise<void>;
   /** URLs assinados (1 h), em cache em memória até 50 min. */
   urlsFotos(caminhos: string[]): Promise<Record<string, string>>;
+
+  /** As perguntas a que posso responder: o catálogo já publicado e as nossas. */
+  perguntas(): Promise<Pergunta[]>;
+  /**
+   * As perguntas com alguma resposta no espaço (o meu, ou um anterior, só para ler), da mais recente
+   * para a mais antiga. A resposta do par só vem depois de eu ter respondido.
+   */
+  respostasPerguntas(espacoId?: string): Promise<RespostaPergunta[]>;
+  /** Responde (ou corrige a minha resposta). */
+  responderPergunta(perguntaId: string, texto: string): Promise<void>;
+  /** Cria uma pergunta nossa (1–200 caracteres). */
+  criarPergunta(texto: string): Promise<Pergunta>;
+  /** Só quem a criou, e só enquanto ninguém respondeu; senão `pergunta_com_respostas`. */
+  apagarPergunta(id: string): Promise<void>;
+  resumoNos(): Promise<ResumoNos>;
 
   registarDispositivo(token: string, plataforma: Plataforma): Promise<void>;
   exportarMeusDados(): Promise<unknown>;

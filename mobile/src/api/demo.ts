@@ -7,8 +7,8 @@ import { Image, type ImageSourcePropType } from 'react-native';
 import { hojeLocal, podeEscrever } from '../lib/datas';
 import type { Api } from './api';
 import { ErroApp } from './erros';
-import { tratamentoParaBd } from './mapeadores';
-import type { DiaDiario, Espaco, Momento, Perfil } from './tipos';
+import { baralhoParaBd, tratamentoParaBd } from './mapeadores';
+import type { Baralho, DiaDiario, Espaco, Momento, Perfil, Pergunta, RespostaPergunta } from './tipos';
 
 export const DEMO_EU = 'demo-rita';
 export const DEMO_PAR = 'demo-tiago';
@@ -16,6 +16,9 @@ const ESPACO_ID = 'demo-espaco';
 /** O mesmo limite de `diary_days` no servidor. */
 const POR_PAGINA = 40;
 const MAX_TEXTO = 2000;
+/** Os mesmos limites de `questions` (pergunta nossa) e `answer_question` no servidor. */
+const MAX_PERGUNTA_NOSSA = 200;
+const MAX_RESPOSTA = 1000;
 
 const FOTOS: Record<string, ImageSourcePropType> = {
   'demo/por-do-sol.jpg': require('../../assets/demo/por-do-sol.jpg'),
@@ -133,6 +136,40 @@ const MOMENTOS: [string, string, number, string, string, string, string, string[
   ],
 ];
 
+// [id, baralho, texto, há quantos dias foi publicada (só as de "hoje")]. Duas por baralho, pela ordem
+// em que aparecem, mais a pergunta de hoje e a de ontem.
+const PERGUNTAS: [string, Baralho, string, number?][] = [
+  ['demo-p-divertidas-1', 'divertidas', 'Que música cantas sempre com a letra errada?'],
+  ['demo-p-divertidas-2', 'divertidas', 'Qual foi a coisa mais disparatada que já fizemos juntos?'],
+  ['demo-p-romanticas-1', 'romanticas', 'Em que momento percebeste que gostavas de mim?'],
+  ['demo-p-romanticas-2', 'romanticas', 'Que gesto pequeno meu te faz sentir em casa?'],
+  ['demo-p-profundas-1', 'profundas', 'O que aprendeste sobre ti desde que estamos juntos?'],
+  ['demo-p-profundas-2', 'profundas', 'De que momento nosso tens medo de te esquecer?'],
+  ['demo-p-futuro-1', 'futuro', 'Onde nos imaginas daqui a dez anos?'],
+  ['demo-p-futuro-2', 'futuro', 'Que tradição gostavas que começássemos este ano?'],
+  ['demo-p-viagens-1', 'viagens', 'Que viagem ainda nos falta fazer?'],
+  ['demo-p-viagens-2', 'viagens', 'Qual foi o melhor pequeno-almoço que tomámos fora de casa?'],
+  ['demo-p-proust-1', 'proust', 'Qual é a tua ideia de felicidade perfeita?'],
+  ['demo-p-proust-2', 'proust', 'Que talento gostavas de ter?'],
+  ['demo-p-hoje-1', 'hoje', 'O que te fez sorrir hoje?', 0],
+  ['demo-p-hoje-2', 'hoje', 'Que cheiro te leva logo para a infância?', 1],
+];
+
+// [pergunta, a Rita, o Tiago, há quantos dias]. Uma revelada, uma só do Tiago (a de hoje: às cegas
+// para a Rita) e uma só da Rita (à espera do Tiago).
+const RESPOSTAS: [string, string | null, string | null, number][] = [
+  ['demo-p-hoje-1', null, 'O teu bilhete no bolso do casaco. Ainda o tenho comigo.', 0],
+  ['demo-p-viagens-1', 'Os Açores, de ilha em ilha, sem horários.', null, 2],
+  [
+    'demo-p-romanticas-1',
+    'Quando me esperaste à chuva à porta do cinema, com um guarda-chuva só para mim.',
+    'No dia em que te riste de uma piada minha que não tinha graça nenhuma.',
+    4,
+  ],
+];
+
+type LinhaResposta = { perguntaId: string; eu: string | null; euEm: string | null; par: string | null; parEm: string | null };
+
 const copia = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
 const indisponivel = (): never => {
   throw new ErroApp('demo_indisponivel');
@@ -169,6 +206,29 @@ export function criarApiDemo(hoje: () => string = hojeLocal): Api {
     extra: {},
   }));
   let seguinte = 1;
+  let perguntas: Pergunta[] = PERGUNTAS.map(([id, baralho, texto, haQuantos], i) => ({
+    id,
+    baralho,
+    texto,
+    posicao: i,
+    publicarEm: haQuantos === undefined ? null : haDias(criadoEm, haQuantos),
+    autorId: null,
+    criadaEm: `${haDias(criadoEm, 23)}T09:00:00.000Z`,
+  }));
+  const respostas: LinhaResposta[] = RESPOSTAS.map(([perguntaId, e, p, n]) => ({
+    perguntaId,
+    eu: e,
+    euEm: e === null ? null : `${haDias(criadoEm, n)}T21:10:00.000Z`,
+    par: p,
+    parEm: p === null ? null : `${haDias(criadoEm, n)}T08:40:00.000Z`,
+  }));
+  // Hora das respostas dadas agora: sempre depois das iniciais e a crescer, para a ordem ser estável.
+  let respondidas = 0;
+  const agora = () => {
+    const n = respondidas++ % 3600;
+    const dois = (x: number) => String(x).padStart(2, '0');
+    return `${criadoEm}T23:${dois(Math.floor(n / 60))}:${dois(n % 60)}.000Z`;
+  };
 
   // A regra às cegas: o texto do par só sai daqui depois de eu ter escrito nesse dia.
   const paraFora = (l: Linha): DiaDiario => ({
@@ -178,6 +238,19 @@ export function criarApiDemo(hoje: () => string = hojeLocal): Api {
     parTexto: l.eu !== null ? l.par : null,
     parApagado: false,
   });
+  // A mesma regra nas perguntas: a resposta do par (e a hora dela) só sai depois de eu responder.
+  const respostaParaFora = (l: LinhaResposta, p: Pergunta): RespostaPergunta => ({
+    perguntaId: p.id,
+    baralho: p.baralho,
+    pergunta: p.texto,
+    ativa: true,
+    minha: l.eu,
+    minhaEm: l.euEm,
+    parRespondeu: l.par !== null,
+    parResposta: l.eu !== null ? l.par : null,
+    parEm: l.eu !== null ? l.parEm : null,
+  });
+  const maisRecente = (l: LinhaResposta) => [l.euEm, l.parEm].filter((x): x is string => x !== null).sort().pop() ?? '';
   const ordenados = () => [...momentos].sort((a, b) => (a.dia < b.dia ? 1 : a.dia > b.dia ? -1 : 0));
 
   return {
@@ -266,6 +339,69 @@ export function criarApiDemo(hoje: () => string = hojeLocal): Api {
       return res;
     },
 
+    // --- perguntas às cegas ---
+    // Pela ordem do servidor: baralho (o nome guardado), posição e data de criação.
+    perguntas: async () =>
+      copia(
+        [...perguntas].sort(
+          (a, b) =>
+            baralhoParaBd(a.baralho).localeCompare(baralhoParaBd(b.baralho)) ||
+            a.posicao - b.posicao ||
+            a.criadaEm.localeCompare(b.criadaEm),
+        ),
+      ),
+    async respostasPerguntas() {
+      return [...respostas]
+        .sort((a, b) => maisRecente(b).localeCompare(maisRecente(a)))
+        .flatMap((l) => {
+          const p = perguntas.find((x) => x.id === l.perguntaId);
+          return p ? [respostaParaFora(l, p)] : [];
+        });
+    },
+    async responderPergunta(perguntaId, texto) {
+      const limpo = texto.trim();
+      if (limpo.length === 0) throw new ErroApp('texto_vazio');
+      if (limpo.length > MAX_RESPOSTA) throw new ErroApp('texto_longo');
+      if (!perguntas.some((p) => p.id === perguntaId)) throw new ErroApp('pergunta_inexistente');
+      const linha = respostas.find((l) => l.perguntaId === perguntaId);
+      if (linha) {
+        linha.eu = limpo;
+        linha.euEm = agora();
+      } else {
+        respostas.push({ perguntaId, eu: limpo, euEm: agora(), par: null, parEm: null });
+      }
+    },
+    async criarPergunta(texto) {
+      const limpo = texto.trim();
+      if (limpo.length === 0) throw new ErroApp('texto_vazio');
+      if (limpo.length > MAX_PERGUNTA_NOSSA) throw new ErroApp('texto_longo');
+      const nova: Pergunta = {
+        id: `demo-p-nossa-${seguinte++}`,
+        baralho: 'nossas',
+        texto: limpo,
+        posicao: 0,
+        publicarEm: null,
+        autorId: DEMO_EU,
+        criadaEm: agora(),
+      };
+      perguntas = [...perguntas, nova];
+      return copia(nova);
+    },
+    async apagarPergunta(id) {
+      // Como no servidor: só uma pergunta nossa, criada por mim e ainda sem respostas.
+      const p = perguntas.find((x) => x.id === id);
+      const comRespostas = respostas.some((l) => l.perguntaId === id);
+      if (!p || p.baralho !== 'nossas' || p.autorId !== DEMO_EU || comRespostas) throw new ErroApp('pergunta_com_respostas');
+      perguntas = perguntas.filter((x) => x.id !== id);
+    },
+    // Objetivos e cápsulas ainda não existem na demonstração.
+    resumoNos: async () => ({
+      perguntasPorResponder: respostas.filter((l) => l.par !== null && l.eu === null).length,
+      objetivosCumpridos: 0,
+      objetivosTotal: 0,
+      capsulasParaAbrir: 0,
+    }),
+
     // --- conta ---
     registarDispositivo: async () => {},
     // A mesma forma (chaves em inglês) que `export_my_data` devolve na base de dados.
@@ -276,6 +412,14 @@ export function criarApiDemo(hoje: () => string = hojeLocal): Api {
         id: m.id, space_id: espaco.id, title: m.titulo, day: m.dia, category: m.categoria,
         location: m.local, body: m.texto, photos: m.fotos, extra: m.extra,
       })),
+      question_answers: respostas.flatMap((l) => {
+        const p = perguntas.find((x) => x.id === l.perguntaId);
+        if (!p || l.eu === null) return [];
+        return [{ question_id: p.id, deck: baralhoParaBd(p.baralho), question: p.texto, body: l.eu, created_at: l.euEm, updated_at: l.euEm }];
+      }),
+      custom_questions: perguntas
+        .filter((p) => p.baralho === 'nossas' && p.autorId === DEMO_EU)
+        .map((p) => ({ id: p.id, space_id: espaco.id, body: p.texto, created_at: p.criadaEm })),
     }),
     sairDoEspaco: async () => indisponivel(),
     apagarConta: async () => indisponivel(),

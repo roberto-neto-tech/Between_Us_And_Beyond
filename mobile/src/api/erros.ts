@@ -40,6 +40,7 @@ const CODIGOS_DA_BD: Record<string, string> = {
   empty_text: 'texto_vazio',
   text_too_long: 'texto_longo',
   invalid_photo: 'foto_invalida',
+  question_not_found: 'pergunta_inexistente',
   invalid_token: 'token_invalido',
   invalid_platform: 'plataforma_invalida',
   failed: 'falhou',
@@ -89,6 +90,8 @@ const TEXTOS_ERRO: Record<string, true> = {
   erro_sem_perfil: true,
   erro_sem_espaco: true,
   erro_foto_invalida: true,
+  erro_pergunta_inexistente: true,
+  erro_pergunta_com_respostas: true,
   erro_demo_indisponivel: true,
   erro_copia_indisponivel: true,
 };

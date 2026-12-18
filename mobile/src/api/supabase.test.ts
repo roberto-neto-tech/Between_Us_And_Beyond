@@ -3,6 +3,7 @@ import { Platform } from 'react-native';
 
 const mockRpc = jest.fn();
 const mockApagar = jest.fn();
+const mockApagarLinhas = jest.fn();
 const mockInvocar = jest.fn();
 const mockSessao = jest.fn();
 const mockSair = jest.fn();
@@ -12,7 +13,11 @@ jest.mock('../lib/supabase', () => ({
   supabase: {
     rpc: (...a: unknown[]) => mockRpc(...a),
     from: (tabela: string) => ({
-      delete: () => ({ eq: (coluna: string, valor: string) => mockApagar(tabela, coluna, valor) }),
+      delete: () => ({
+        eq: (coluna: string, valor: string) =>
+          // `await ...eq()` (sem linhas de volta) ou `...eq().select('id')` (com as linhas apagadas)
+          Object.assign(mockApagar(tabela, coluna, valor), { select: (colunas: string) => mockApagarLinhas(tabela, coluna, valor, colunas) }),
+      }),
     }),
     functions: { invoke: (...a: unknown[]) => mockInvocar(...a) },
     auth: { getSession: () => mockSessao(), signOut: (...a: unknown[]) => mockSair(...a) },
@@ -55,6 +60,7 @@ beforeEach(async () => {
   Platform.OS = 'ios';
   mockRpc.mockResolvedValue({ data: null, error: null });
   mockApagar.mockResolvedValue({ error: null });
+  mockApagarLinhas.mockResolvedValue({ data: [], error: null });
   mockInvocar.mockResolvedValue({ data: { ok: true }, error: null });
   mockSair.mockResolvedValue({ error: null });
   mockSessao.mockResolvedValue(sessaoCom({ provider: 'email', providers: ['email'] }));
@@ -129,6 +135,58 @@ describe('entrarEspaco', () => {
     }
     mockRpc.mockResolvedValue({ data: null, error: null });
     expect(await codigoDoErro(abrirApp().entrarEspaco('ZZZZZZ'))).toBe('desconhecido');
+  });
+});
+
+describe('perguntas às cegas', () => {
+  it('responderPergunta chama answer_question', async () => {
+    await abrirApp().responderPergunta('q1', 'olá');
+    expect(mockRpc).toHaveBeenCalledWith('answer_question', { p_question: 'q1', p_text: 'olá' });
+  });
+
+  it('responderPergunta: o erro do servidor vira o código da app', async () => {
+    mockRpc.mockResolvedValue({ data: null, error: { message: 'question_not_found' } });
+    expect(await codigoDoErro(abrirApp().responderPergunta('q1', 'olá'))).toBe('pergunta_inexistente');
+  });
+
+  it('respostasPerguntas mapeia as linhas e, sem espaço, passa p_space: undefined', async () => {
+    mockRpc.mockResolvedValue({
+      data: [{
+        question_id: 'q1', deck: 'daily', question_body: 'O que te fez sorrir hoje?', question_active: true,
+        my_answer: null, my_updated_at: null, partner_answered: true, partner_answer: null, partner_updated_at: null,
+      }],
+      error: null,
+    });
+    const api = abrirApp();
+    expect(await api.respostasPerguntas()).toEqual([{
+      perguntaId: 'q1', baralho: 'hoje', pergunta: 'O que te fez sorrir hoje?', ativa: true,
+      minha: null, minhaEm: null, parRespondeu: true, parResposta: null, parEm: null,
+    }]);
+    expect(mockRpc).toHaveBeenCalledWith('question_answers_list', { p_space: undefined });
+    await api.respostasPerguntas('e-antigo');
+    expect(mockRpc).toHaveBeenLastCalledWith('question_answers_list', { p_space: 'e-antigo' });
+    mockRpc.mockResolvedValue({ data: null, error: null });
+    expect(await api.respostasPerguntas()).toEqual([]);
+  });
+
+  it('apagarPergunta sem linhas dá pergunta_com_respostas', async () => {
+    expect(await codigoDoErro(abrirApp().apagarPergunta('q1'))).toBe('pergunta_com_respostas');
+    expect(mockApagarLinhas).toHaveBeenCalledWith('questions', 'id', 'q1', 'id');
+    mockApagarLinhas.mockResolvedValue({ data: [{ id: 'q1' }], error: null });
+    expect(await codigoDoErro(abrirApp().apagarPergunta('q1'))).toBe('nao_falhou');
+  });
+
+  it('resumoNos vazio dá zeros', async () => {
+    const zeros = { perguntasPorResponder: 0, objetivosCumpridos: 0, objetivosTotal: 0, capsulasParaAbrir: 0 };
+    expect(await abrirApp().resumoNos()).toEqual(zeros);
+    mockRpc.mockResolvedValue({ data: [], error: null });
+    expect(await abrirApp().resumoNos()).toEqual(zeros);
+    expect(mockRpc).toHaveBeenLastCalledWith('nos_summary');
+  });
+
+  it('resumoNos lê a primeira linha de nos_summary', async () => {
+    mockRpc.mockResolvedValue({ data: [{ questions_waiting: 2, goals_done: 1, goals_total: 4, capsules_to_open: 3 }], error: null });
+    expect(await abrirApp().resumoNos()).toEqual({ perguntasPorResponder: 2, objetivosCumpridos: 1, objetivosTotal: 4, capsulasParaAbrir: 3 });
   });
 });
 

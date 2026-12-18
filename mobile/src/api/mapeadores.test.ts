@@ -1,4 +1,4 @@
-import { colunasDeEspaco, corDaBd, corParaBd, diaDiarioDe, espacoDe, linhaDeMomento, membroDe, momentoDe, perfilDe, tratamentoDaBd, tratamentoParaBd } from './mapeadores';
+import { baralhoDaBd, baralhoParaBd, colunasDeEspaco, corDaBd, corParaBd, diaDiarioDe, espacoDe, linhaDeMomento, membroDe, momentoDe, perfilDe, perguntaDe, respostaDe, resumoNosDe, tratamentoDaBd, tratamentoParaBd } from './mapeadores';
 import { criarCacheUrls } from './cacheUrls';
 
 describe('mapeadores', () => {
@@ -53,6 +53,45 @@ describe('mapeadores', () => {
     expect(m.autorId).toBe('u1');
     expect(linhaDeMomento({ titulo: 'Praia', dia: '2026-08-01', categoria: null, local: 'Nazaré', texto: null, fotos: ['a/b/c.jpg'], extra: {} }))
       .toEqual({ title: 'Praia', day: '2026-08-01', category: null, location: 'Nazaré', body: null, photos: ['a/b/c.jpg'], extra: {} });
+  });
+
+  it('baralho_ida_e_volta', () => {
+    const bd = ['fun', 'romantic', 'deep', 'future', 'travel', 'proust', 'daily', 'custom'];
+    const app = ['divertidas', 'romanticas', 'profundas', 'futuro', 'viagens', 'proust', 'hoje', 'nossas'];
+    expect(bd.map(baralhoDaBd)).toEqual(app);
+    expect(app.map(baralhoParaBd)).toEqual(bd);
+    expect(bd.map((b) => baralhoParaBd(baralhoDaBd(b)))).toEqual(bd);
+  });
+
+  it('perguntaDe converte as colunas', () => {
+    expect(
+      perguntaDe({ id: 'q1', deck: 'daily', body: 'O que te fez sorrir hoje?', position: 3, publish_on: '2026-12-21', active: true, space_id: null, author_id: null, created_at: '2026-12-18T10:00:00Z' }),
+    ).toEqual({ id: 'q1', baralho: 'hoje', texto: 'O que te fez sorrir hoje?', posicao: 3, publicarEm: '2026-12-21', autorId: null, criadaEm: '2026-12-18T10:00:00Z' });
+    expect(
+      perguntaDe({ id: 'q2', deck: 'custom', body: 'Nossa', position: 0, publish_on: null, active: true, space_id: 'e1', author_id: 'u1', created_at: '2026-12-18T10:00:00Z' }),
+    ).toMatchObject({ baralho: 'nossas', publicarEm: null, autorId: 'u1' });
+  });
+
+  it('respostaDe: às cegas (partner_answer nulo) e revelada', () => {
+    const linha = {
+      question_id: 'q1', deck: 'romantic', question_body: 'Onde foi?', question_active: false,
+      my_answer: null, my_updated_at: null, partner_answered: true, partner_answer: null, partner_updated_at: null,
+    };
+    expect(respostaDe(linha)).toEqual({
+      perguntaId: 'q1', baralho: 'romanticas', pergunta: 'Onde foi?', ativa: false,
+      minha: null, minhaEm: null, parRespondeu: true, parResposta: null, parEm: null,
+    });
+    expect(
+      respostaDe({ ...linha, my_answer: 'Na praia.', my_updated_at: '2026-12-18T10:00:00Z', partner_answer: 'No comboio.', partner_updated_at: '2026-12-17T09:00:00Z' }),
+    ).toMatchObject({ minha: 'Na praia.', minhaEm: '2026-12-18T10:00:00Z', parResposta: 'No comboio.', parEm: '2026-12-17T09:00:00Z' });
+    expect(respostaDe({ ...linha, partner_answered: null }).parRespondeu).toBe(false);
+  });
+
+  it('resumoNosDe: sem linha dá zeros', () => {
+    const zeros = { perguntasPorResponder: 0, objetivosCumpridos: 0, objetivosTotal: 0, capsulasParaAbrir: 0 };
+    expect(resumoNosDe(undefined)).toEqual(zeros);
+    expect(resumoNosDe({ questions_waiting: 1, goals_done: 2, goals_total: 5, capsules_to_open: 1 }))
+      .toEqual({ perguntasPorResponder: 1, objetivosCumpridos: 2, objetivosTotal: 5, capsulasParaAbrir: 1 });
   });
 
   it('colunasDeEspaco só inclui o que foi passado', () => {
