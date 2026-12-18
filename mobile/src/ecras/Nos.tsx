@@ -51,6 +51,8 @@ export type PropsNos = {
   aoContagens?: () => void;
   /** Com isto, "Para os dois" ganha a linha Objetivos. */
   aoObjetivos?: () => void;
+  /** Com isto, "Para os dois" ganha a linha Cápsulas. */
+  aoCapsulas?: () => void;
   /** Só para os estados de exemplo (/dev/ecra): a folha da data já aberta. */
   folhaInicial?: boolean;
 };
@@ -62,6 +64,7 @@ export function Nos(p: PropsNos) {
   const perguntaHoje = p.perguntaHoje ?? null;
   const porResponder = p.resumo?.perguntasPorResponder ?? 0;
   const objetivos = p.resumo?.objetivosTotal ?? 0;
+  const capsulasParaAbrir = p.resumo?.capsulasParaAbrir ?? 0;
   const contagem = p.proximaContagem ?? null;
   // "Faltam 23 dias · Roma": o emoji escolhido vai ao lado, na sua caixa (e no que o leitor de ecrã diz).
   const textoDaContagem = contagem ? t('nos_contagem', { quando: textoContagem(contagem.dias), titulo: contagem.titulo }) : '';
@@ -145,6 +148,16 @@ export function Nos(p: PropsNos) {
                 aoPremir={p.aoObjetivos}
                 separador
                 testID="linha-objetivos"
+              />
+            ) : null}
+            {/* Aparece sempre (é por ela que se escreve a primeira); o número só quando há alguma para abrir. */}
+            {p.aoCapsulas ? (
+              <Linha
+                titulo={t('nos_capsulas')}
+                valor={capsulasParaAbrir > 0 ? t('nos_capsulas_para_abrir', { n: capsulasParaAbrir }) : undefined}
+                aoPremir={p.aoCapsulas}
+                separador
+                testID="linha-capsulas"
               />
             ) : null}
             {/* Com uma contagem por chegar, o cartão lá em cima já leva às contagens. */}

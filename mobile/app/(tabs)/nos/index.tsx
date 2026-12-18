@@ -97,6 +97,7 @@ export default function NosRota() {
       proximaContagem={proximaContagemDe(contagens, espaco?.inicioRelacao ?? null, hojeLocal())}
       aoContagens={() => router.push('/nos/contagens')}
       aoObjetivos={() => router.push('/nos/objetivos')}
+      aoCapsulas={() => router.push('/nos/capsulas')}
     />
   );
 }

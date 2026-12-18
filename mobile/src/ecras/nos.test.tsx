@@ -146,8 +146,6 @@ describe('Nós → Para os dois', () => {
     await waitFor(() => expect(api.resumoNos).toHaveBeenCalled());
     expect(screen.getByRole('button', { name: 'Perguntas' })).toBeTruthy();
     expect(screen.queryByText(/por responder/)).toBeNull();
-    // A linha da fase seguinte ainda não existe.
-    expect(screen.queryByText('Cápsulas')).toBeNull();
   });
 
   it('pergunta_de_hoje_em_nos', async () => {
@@ -286,6 +284,28 @@ describe('Nós → objetivos e contagens', () => {
     expect(await screen.findByText('3 de 8 cumpridos')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Objetivos: 3 de 8 cumpridos' }));
     expect(mockRouter.push).toHaveBeenCalledWith('/nos/objetivos');
+  });
+
+  it('nos_linha_capsulas', async () => {
+    api.resumoNos.mockResolvedValue({ ...SEM_NUMEROS, capsulasParaAbrir: 1 });
+    await montar(<NosRota />);
+    expect(await screen.findByText('1 para abrir')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Cápsulas: 1 para abrir' }));
+    expect(mockRouter.push).toHaveBeenCalledWith('/nos/capsulas');
+  });
+
+  it('sem cápsulas para abrir, a linha fica sem números (é por ela que se escreve a primeira)', async () => {
+    await montar(<NosRota />);
+    await waitFor(() => expect(api.resumoNos).toHaveBeenCalled());
+    expect(screen.getByRole('button', { name: 'Cápsulas' })).toBeTruthy();
+    expect(screen.queryByText(/para abrir/)).toBeNull();
+  });
+
+  it('"Para os dois": Perguntas, Objetivos e Cápsulas, por esta ordem', async () => {
+    await montar(<NosRota />);
+    await waitFor(() => expect(api.resumoNos).toHaveBeenCalled());
+    const linhas = within(screen.getByTestId('nos-para-os-dois')).getAllByTestId(/^linha-(perguntas|objetivos|capsulas)$/).map((x) => x.props.testID);
+    expect(linhas).toEqual(['linha-perguntas', 'linha-objetivos', 'linha-capsulas']);
   });
 
   it('sem objetivos, a linha fica sem números (é por ela que se cria o primeiro)', async () => {

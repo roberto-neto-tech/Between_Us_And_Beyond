@@ -91,5 +91,14 @@
   "/dev/ecra?nome=contagens&estado=lista",
   "/dev/ecra?nome=contagens&estado=hoje",
   "/dev/ecra?nome=contagens&estado=vazia",
-  "/dev/ecra?nome=contagens&estado=editor"
+  "/dev/ecra?nome=contagens&estado=editor",
+  "/dev/ecra?nome=capsulas&estado=lista",
+  "/dev/ecra?nome=capsulas&estado=vazia",
+  "/dev/ecra?nome=capsulas&estado=sem-par",
+  "/dev/ecra?nome=capsulas&estado=fechada",
+  "/dev/ecra?nome=capsulas&estado=por-abrir",
+  "/dev/ecra?nome=capsulas&estado=aberta",
+  "/dev/ecra?nome=capsulas&estado=minha",
+  "/dev/ecra?nome=capsulas&estado=escrever",
+  "/dev/ecra?nome=capsulas&estado=escrever-erro"
 ]

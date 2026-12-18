@@ -193,7 +193,7 @@ export function Objetivos(p: PropsObjetivos) {
 }
 
 /** Lista ainda vazia: ícone, convite curto e o atalho para o primeiro. */
-export function Vazio({ icone, titulo, texto, botao, aoNovo }: { icone: 'bandeira' | 'calendario'; titulo: string; texto: string; botao: string; aoNovo: () => void }) {
+export function Vazio({ icone, titulo, texto, botao, aoNovo }: { icone: 'bandeira' | 'calendario' | 'envelope'; titulo: string; texto: string; botao: string; aoNovo: () => void }) {
   const { c, d } = useTema();
   const { esp, tipo } = d;
   return (
