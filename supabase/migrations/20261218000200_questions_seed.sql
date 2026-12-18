@@ -200,8 +200,8 @@ from (values
     'Que objeto teu tem mais história?',
     'Qual é o teu cantinho preferido ao ar livre?',
     'Que frase te fez bem ouvir ultimamente?',
-    'Que sabor de gelado és tu hoje?',
-    'O que mais gostas em nós neste Dia dos Namorados?',              -- 14/02
+    'Que sabor de gelado serias hoje?',
+    'De que mais gostas em nós neste Dia dos Namorados?',              -- 14/02
     'Que pequeno plano fazíamos esta semana, só os dois?',
     'Qual foi a melhor surpresa deste mês?',
     'O que te dá energia logo de manhã?',
