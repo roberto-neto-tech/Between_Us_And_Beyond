@@ -73,8 +73,9 @@ Para a app funcionar, alguns dados passam por outros serviços, que trabalham po
 - **Supabase** (alojamento da base de dados, das fotos e das contas): tudo o que está na tabela
   acima, guardado na União Europeia.
 - **Expo (serviço de avisos), Apple (APNs) e Google (Firebase Cloud Messaging)**, para entregar os
-  avisos no telemóvel: o identificador do aparelho para avisos e o texto do aviso, que pode
-  incluir o nome a mostrar do teu par (por exemplo, "A Rita já escreveu a dela"). Nunca o que foi
+  avisos no telemóvel: o identificador do aparelho para avisos, o texto do aviso, que pode
+  incluir o nome a mostrar do teu par (por exemplo, "A Rita já escreveu a dela"), e o identificador
+  da pergunta a que o aviso diz respeito (um código interno, sem o texto dela). Nunca o que foi
   escrito no diário, numa resposta ou numa cápsula. Estes três serviços tratam esses dados **fora
   da União Europeia**, incluindo nos Estados Unidos.
 - **Apple e Google** (entrar na app): só se escolheres entrar com uma dessas contas.
@@ -92,8 +93,8 @@ Não vendemos nem cedemos os teus dados a mais ninguém.
   escondida dele até ele responder.
 - **Objetivos e contagens.** Os dois veem tudo, logo.
 - **Nas cápsulas, só no dia.** De uma cápsula que escreveste, o teu par vê o título, a data e que
-  é tua. A carta só lhe chega a partir da data de abertura (no fuso horário dele) e quando ele
-  tocar em "Abrir". Nessa altura recebes um aviso de que foi aberta.
+  é tua. A carta só chega ao telemóvel dele a partir da data de abertura (no fuso horário dele) e
+  só aparece quando ele tocar em "Abrir". Nessa altura recebes um aviso de que foi aberta.
 - **Quem gere a app.** Os dados não são cifrados de ponta a ponta. Quem gere a app tem acesso
   técnico à base de dados, e só o usa para a manter a funcionar ou quando pedes ajuda.
 
@@ -142,8 +143,8 @@ O que fica:
 - A tua conta e o teu perfil, para poderes criar ou entrar noutro espaço.
 - O que o teu par escreveu, que continua a ser dele. O espaço fica fechado: deixa de aceitar
   textos novos e fica só para ler.
-- As cápsulas que o teu par te escreveu. São dele: continuam na lista e na cópia dele, tal como
-  estavam, só para ler.
+- As cápsulas que o teu par te escreveu. São dele: continuam na lista e na cópia dele e ficam
+  como estavam: já não se editam.
 - Enquanto o teu par continuar nesse espaço: o registo do espaço (nome, ícone, data de início e
   código), as marcas "Apagado" nos dias em que tinhas escrito e o registo de que fizeste parte
   dele. Quando o teu par também sair ou apagar a conta, tudo isto é apagado pela limpeza dessa
@@ -167,7 +168,7 @@ O que fica, e só enquanto o teu par continuar no espaço:
 
 - As marcas "Apagado" nos dias em que tinhas escrito, sem texto e sem ligação a ti.
 - As cápsulas que o teu par te escreveu, sem ligação a ti. São dele: continuam na lista e na cópia
-  dele, só para ler.
+  dele e ficam como estavam: já não se editam.
 - O registo do espaço (nome, ícone, data de início e código), que também é do teu par.
 
 Quando o teu par sair ou apagar a conta, o espaço e essas marcas são apagados pela limpeza dessa
