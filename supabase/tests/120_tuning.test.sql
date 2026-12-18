@@ -12,11 +12,13 @@ begin
     assert n = 1, f || ' devia estar em private';
   end loop;
   -- mantêm o que eram: as três primeiras security definer, space_folder não
-  select count(*) into n from pg_proc where pronamespace = 'private'::regnamespace and prosecdef;
-  assert n = 3, 'esperavam-se 3 funções security definer em private, há ' || n;
-  -- e em private não há mais nada
-  select count(*) into n from pg_proc where pronamespace = 'private'::regnamespace;
-  assert n = 4, 'esperavam-se 4 funções em private, há ' || n;
+  select count(*) into n from pg_proc where pronamespace = 'private'::regnamespace and prosecdef
+    and proname in ('is_member', 'partner_of', 'photo_readable', 'space_folder');
+  assert n = 3, 'esperavam-se 3 funções security definer entre as quatro, há ' || n;
+  assert not (select prosecdef from pg_proc where pronamespace = 'private'::regnamespace and proname = 'space_folder'),
+    'space_folder não devia ser security definer';
+  -- (as migrações seguintes juntam outras auxiliares a `private`; as permissões de todas elas são
+  -- verificadas no bloco abaixo)
 end $$;
 
 -- permissões: anon não chega ao esquema nem às funções; authenticated executa (a RLS precisa);
@@ -240,8 +242,10 @@ begin
   where schemaname = 'public'
     and replace(lower(coalesce(qual, '') || ' ' || coalesce(with_check, '')), 'select auth.uid() as uid', '') like '%auth.uid()%';
   assert n = 0, 'há políticas em public com auth.uid() solto';
-  select count(*) into n from pg_policies where schemaname = 'public';
-  assert n = 10, 'esperavam-se 10 políticas em public, há ' || n;
+  -- (só as tabelas que existiam nesta migração; as tabelas novas têm os seus próprios testes)
+  select count(*) into n from pg_policies where schemaname = 'public'
+    and tablename in ('profiles', 'spaces', 'members', 'devices', 'diary_entries', 'moments', 'notifications', 'code_attempts');
+  assert n = 10, 'esperavam-se 10 políticas nas tabelas de então, há ' || n;
   select count(*) into n from pg_policies where schemaname = 'storage' and tablename = 'objects';
   assert n = 4, 'esperavam-se 4 políticas das fotos, há ' || n;
   -- as que não foram recriadas seguiram a função para o esquema novo

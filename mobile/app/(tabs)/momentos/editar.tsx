@@ -1,4 +1,5 @@
 // Editor de momentos (novo, ou ?id= para editar um meu): ImagePicker → prepararFoto/enviarTodas → guardarMomento.
+// Um momento novo pode vir com ?titulo=&categoria= já preenchidos (de um objetivo cumprido); a data é sempre hoje.
 import { useLocalSearchParams, usePreventRemove, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { EditorMomento } from '../../../src/ecras/EditorMomento';
@@ -15,7 +16,11 @@ import { formDe, formVazio } from '../../../src/momentos/validar';
 import { SUGESTOES_CATEGORIA, t } from '../../../src/textos';
 
 export default function EditarMomentoRota() {
-  const { id } = useLocalSearchParams<{ id?: string }>();
+  const p = useLocalSearchParams<{ id?: string; titulo?: string | string[]; categoria?: string | string[] }>();
+  const { id } = p;
+  // Um parâmetro repetido no endereço chega como lista: vale o primeiro.
+  const titulo = Array.isArray(p.titulo) ? p.titulo[0] : p.titulo;
+  const categoria = Array.isArray(p.categoria) ? p.categoria[0] : p.categoria;
   const router = useRouter();
   const { userId } = useSessao();
   const { espaco } = useEspaco();
@@ -70,7 +75,7 @@ export default function EditarMomentoRota() {
       key={m?.id ?? 'novo'}
       editar={!!m}
       categorias={categoriasSugeridas(momentos, SUGESTOES_CATEGORIA)}
-      inicial={m ? formDe(m) : formVazio(hojeLocal())}
+      inicial={m ? formDe(m) : formVazio(hojeLocal(), { titulo, categoria })}
       fonteDe={fonteDe}
       aoEscolherFotos={escolherFotos}
       aoGuardar={async (dados, fotos, aoProgresso) => {

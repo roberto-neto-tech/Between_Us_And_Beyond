@@ -39,6 +39,7 @@ import {
   Opcoes,
   PaletaCores,
   Sugestoes,
+  TextoEscondido,
   Titulo,
 } from '../../src/ui';
 import { veu } from '../../src/ui/cores';
@@ -321,7 +322,7 @@ function Conteudo({ defeito }: { defeito: boolean }) {
             <Avatar nome="Marina" quem="par" />
             <View style={{ flex: 1 }}>
               <Text style={{ ...tipo.meta, color: c.suave, lineHeight: 24 }}>Marina</Text>
-              <Text style={{ ...tipo.meta, color: c.destaqueTexto }}>Já escreveu. Escreve a tua para ver.</Text>
+              <TextoEscondido linha={tipo.mao.lineHeight} texto="Já escreveu. Escreve a tua para ver." convite />
             </View>
           </View>
         </Cartao>

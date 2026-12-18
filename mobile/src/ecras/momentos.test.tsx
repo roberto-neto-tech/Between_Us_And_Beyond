@@ -27,7 +27,7 @@ jest.mock('../lib/avisos', () => ({ aoAtualizarDiario: () => () => {} }));
 const mockEscolher = jest.fn();
 jest.mock('../momentos/escolherFotos', () => ({ escolherFotos: (max: number) => mockEscolher(max) }));
 const mockRouter = { push: jest.fn(), back: jest.fn(), replace: jest.fn(), canGoBack: () => true };
-const mockParams: { id?: string } = {};
+const mockParams: { id?: string; titulo?: string | string[]; categoria?: string | string[] } = {};
 // usePreventRemove falso: guarda se está a travar e a função chamada quando uma saída é travada.
 const mockTravar = { ativo: false, aoTravar: null as null | ((o: { data: { action: unknown }; repeat: () => void }) => void), libertar: jest.fn() };
 jest.mock('expo-router', () => ({
@@ -69,7 +69,7 @@ const comEstado = (ui: ReactElement) => montar(<MomentosProvider espacoId="e1">{
 
 beforeEach(() => {
   jest.clearAllMocks();
-  for (const k of Object.keys(mockParams)) delete mockParams[k as 'id'];
+  for (const k of Object.keys(mockParams)) delete mockParams[k as keyof typeof mockParams];
   mockEspaco.espaco = espaco;
   mockTravar.ativo = false;
   mockTravar.aoTravar = null;
@@ -230,6 +230,41 @@ describe('Editor de momentos', () => {
     expect(nomes).toEqual(['Concerto', 'Restaurante', 'Passeio', 'Viagem', 'Data especial', 'Casa']);
     await fireEvent.press(screen.getByRole('radio', { name: 'Concerto' }));
     expect(screen.getByTestId('campo-categoria').props.value).toBe('Concerto');
+  });
+
+  it('editor_pre_preenchido', async () => {
+    // Vem de um objetivo cumprido: /momentos/editar?titulo=Ir%20a%20Roma&categoria=Viagem
+    mockParams.titulo = 'Ir a Roma';
+    mockParams.categoria = 'Viagem';
+    await comEstado(<EditarMomentoRota />);
+    expect(await screen.findByRole('header', { name: 'Novo momento' })).toBeTruthy();
+    expect(screen.getByLabelText('Título').props.value).toBe('Ir a Roma');
+    expect(screen.getByLabelText('Categoria').props.value).toBe('Viagem');
+    const hoje = new Date();
+    const dd = String(hoje.getDate()).padStart(2, '0');
+    const mm = String(hoje.getMonth() + 1).padStart(2, '0');
+    expect(dataEscolhida('Data')).toBe(`${dd}/${mm}/${hoje.getFullYear()}`);
+    // O que veio preenchido não conta como alteração por guardar.
+    expect(mockTravar.ativo).toBe(false);
+    await fireEvent.press(screen.getByRole('button', { name: 'Guardar' }));
+    await waitFor(() => expect(api.guardarMomento).toHaveBeenCalledWith(expect.objectContaining({ titulo: 'Ir a Roma', categoria: 'Viagem' })));
+  });
+
+  it('parâmetros repetidos no endereço: vale o primeiro', async () => {
+    mockParams.titulo = ['Ir a Roma', 'Outro'];
+    mockParams.categoria = ['Viagem', 'Casa'];
+    await comEstado(<EditarMomentoRota />);
+    expect((await screen.findByLabelText('Título')).props.value).toBe('Ir a Roma');
+    expect(screen.getByLabelText('Categoria').props.value).toBe('Viagem');
+  });
+
+  it('a editar um momento, o pré-preenchimento não conta', async () => {
+    mockParams.id = 'm1';
+    mockParams.titulo = 'Ir a Roma';
+    mockParams.categoria = 'Viagem';
+    await comEstado(<EditarMomentoRota />);
+    expect(await screen.findByDisplayValue('Jantar no Alameda 10')).toBeTruthy();
+    expect(screen.getByLabelText('Categoria').props.value).toBe('Restaurante');
   });
 
   it('guardar: envia as fotos novas, grava e abre o momento', async () => {

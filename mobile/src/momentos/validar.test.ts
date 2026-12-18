@@ -31,6 +31,9 @@ describe('validarMomento', () => {
 describe('formulários', () => {
   it('vazio começa em hoje', () => {
     expect(formVazio('2026-12-08')).toMatchObject({ titulo: '', data: '08/12/2026', fotos: [] });
+    // Pré-preenchido (de um objetivo cumprido): título e categoria, sempre com a data de hoje.
+    expect(formVazio('2026-12-08', { titulo: 'Ir a Roma', categoria: 'Viagem' })).toEqual({ titulo: 'Ir a Roma', data: '08/12/2026', categoria: 'Viagem', local: '', texto: '', fotos: [] });
+    expect(formVazio('2026-12-08', { titulo: 'a'.repeat(200) }).titulo).toHaveLength(120);
   });
   it('de um momento guardado', () => {
     const m: Momento = { id: 'm1', autorId: 'u1', titulo: 'O Castelo', dia: '2026-11-02', categoria: null, local: 'Guimarães', texto: null, fotos: ['e/u/a.jpg'], extra: {} };

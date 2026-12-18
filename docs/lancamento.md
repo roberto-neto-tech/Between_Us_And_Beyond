@@ -63,6 +63,21 @@ Ficheiros de apoio: `mobile/app.json`, `mobile/eas.json`, `store/textos-pt.md`,
 - [ ] **Claude:** correr `npm run db:test` e `npm run fn:test` antes de aplicar o que quer que seja ao projeto.
 - [ ] **Roberto (com Claude):** se der, um segundo projeto de teste (staging) para o ensaio da migração e para a prova final, antes do de produção.
 
+### Perguntas, objetivos e cápsulas (build do TestFlight de 20/12/2026)
+
+Só depois de todas as tarefas aprovadas e com `npm run db:test`, `npm run fn:test` e
+`cd mobile && npm run typecheck && npx jest && npm run visual` a passar no ramo. Por esta ordem:
+
+- [ ] **Claude:** aplicar ao projeto `hbolsyoibrzszpcizzkm` as quatro migrações, uma de cada vez e verificando cada uma antes da seguinte: `20261218000100_questions.sql`, `20261218000200_questions_seed.sql`, `20261218000300_goals_countdowns.sql`, `20261218000400_time_capsules.sql`. Depois, correr os avisos do Supabase (advisors de segurança e de desempenho) e confirmar que não há novos. Os esperados: as tabelas `question_answers` e `time_capsules` têm RLS sem políticas de propósito (só as funções lhes chegam), como `diary_entries`.
+- [ ] **Claude:** só depois das migrações, publicar `send-notifications` (textos novos e a chamada a `create_capsule_notices`) e confirmar nos registos que a corrida seguinte do cron responde `ok`.
+- [ ] **Claude:** verificação rápida com SQL: `select deck, count(*) from questions group by deck` tem de dar 15 em cada um dos cinco baralhos (`fun`, `romantic`, `deep`, `future`, `travel`), 26 em `proust` e 60 em `daily`.
+- [ ] **Claude:** regenerar o site da política (`npm run store:site`) e republicar no Netlify (`https://between-us-and-beyond.netlify.app/`). Regenerar também o PDF da política, pelo processo usado da última vez (não há script para isso no repositório).
+- [ ] **Roberto:** build iOS de domingo: `cd mobile && eas build -p ios --profile production` e depois `eas submit -p ios`.
+- [ ] **Roberto (com Claude):** nos espaços de teste da revisão, responder a perguntas e criar objetivos e contagens com as contas de par (passo 2 de "Preparar os espaços de teste" em `store/textos-pt.md`).
+
+A "pergunta de hoje" está agendada de 21/12/2026 a 18/02/2027. Para publicar mais, ver
+`docs/perguntas-admin.md`.
+
 ## 3. Expo, EAS e avisos
 
 - [ ] **Roberto (com Claude):** `cd mobile && npx eas-cli login` e `npx eas-cli init`. O `init` escreve `extra.eas.projectId` (e `owner`) em `mobile/app.json`. Sem o `projectId` a app não pede a permissão dos avisos.

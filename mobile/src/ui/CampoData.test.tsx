@@ -35,6 +35,21 @@ describe('CampoData (iOS: calendário nativo)', () => {
     expect(screen.queryByText('Escolher a data')).toBeNull();
   });
 
+  it('opcional: com data há "Tirar a data", que deixa o campo vazio; sem data não aparece', async () => {
+    const f = jest.fn();
+    const r = await montar(<CampoData rotulo="Data alvo" valor="28/11/2026" aoMudar={f} opcional testID="d" />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Tirar a data' }));
+    expect(f).toHaveBeenLastCalledWith('');
+    await r.unmount();
+    await montar(<CampoData rotulo="Data alvo" valor="" aoMudar={f} opcional testID="d" />);
+    expect(screen.queryByRole('button', { name: 'Tirar a data' })).toBeNull();
+  });
+
+  it('sem opcional, não há "Tirar a data"', async () => {
+    await montar(<CampoData rotulo="Data" valor="28/11/2026" aoMudar={() => {}} testID="d" />);
+    expect(screen.queryByRole('button', { name: 'Tirar a data' })).toBeNull();
+  });
+
   it('mostra o erro', async () => {
     await montar(<CampoData rotulo="Data" valor="" aoMudar={() => {}} erro="Escolhe a data." />);
     expect(screen.getByText('Escolhe a data.')).toBeTruthy();

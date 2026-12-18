@@ -7,8 +7,9 @@ import { Image, type ImageSourcePropType } from 'react-native';
 import { hojeLocal, podeEscrever } from '../lib/datas';
 import type { Api } from './api';
 import { ErroApp } from './erros';
-import { tratamentoParaBd } from './mapeadores';
-import type { DiaDiario, Espaco, Momento, Perfil } from './tipos';
+import { limparContagem, limparObjetivo } from '../objetivos/validar';
+import { baralhoParaBd, categoriaParaBd, tratamentoParaBd } from './mapeadores';
+import type { Baralho, Capsula, CategoriaObjetivo, Contagem, DiaDiario, Espaco, Momento, Objetivo, Perfil, Pergunta, RespostaPergunta } from './tipos';
 
 export const DEMO_EU = 'demo-rita';
 export const DEMO_PAR = 'demo-tiago';
@@ -16,6 +17,13 @@ const ESPACO_ID = 'demo-espaco';
 /** O mesmo limite de `diary_days` no servidor. */
 const POR_PAGINA = 40;
 const MAX_TEXTO = 2000;
+/** Os mesmos limites de `questions` (pergunta nossa) e `answer_question` no servidor. */
+const MAX_PERGUNTA_NOSSA = 200;
+const MAX_RESPOSTA = 1000;
+/** Os mesmos limites de `write_capsule` no servidor. */
+const MAX_TITULO_CAPSULA = 60;
+const MAX_CARTA = 5000;
+const ANOS_CAPSULA = 10;
 
 const FOTOS: Record<string, ImageSourcePropType> = {
   'demo/por-do-sol.jpg': require('../../assets/demo/por-do-sol.jpg'),
@@ -133,6 +141,92 @@ const MOMENTOS: [string, string, number, string, string, string, string, string[
   ],
 ];
 
+// [id, baralho, texto, há quantos dias foi publicada (só as de "hoje")]. Duas por baralho, pela ordem
+// em que aparecem, mais a pergunta de hoje e a de ontem.
+const PERGUNTAS: [string, Baralho, string, number?][] = [
+  ['demo-p-divertidas-1', 'divertidas', 'Que música cantas sempre com a letra errada?'],
+  ['demo-p-divertidas-2', 'divertidas', 'Qual foi a coisa mais disparatada que já fizemos juntos?'],
+  ['demo-p-romanticas-1', 'romanticas', 'Em que momento percebeste que gostavas de mim?'],
+  ['demo-p-romanticas-2', 'romanticas', 'Que gesto pequeno meu te faz sentir em casa?'],
+  ['demo-p-profundas-1', 'profundas', 'O que aprendeste sobre ti desde que estamos juntos?'],
+  ['demo-p-profundas-2', 'profundas', 'De que momento nosso tens medo de te esquecer?'],
+  ['demo-p-futuro-1', 'futuro', 'Onde nos imaginas daqui a dez anos?'],
+  ['demo-p-futuro-2', 'futuro', 'Que tradição gostavas que começássemos este ano?'],
+  ['demo-p-viagens-1', 'viagens', 'Que viagem ainda nos falta fazer?'],
+  ['demo-p-viagens-2', 'viagens', 'Qual foi o melhor pequeno-almoço que tomámos fora de casa?'],
+  ['demo-p-proust-1', 'proust', 'Qual é a tua ideia de felicidade perfeita?'],
+  ['demo-p-proust-2', 'proust', 'Que talento gostavas de ter?'],
+  ['demo-p-hoje-1', 'hoje', 'O que te fez sorrir hoje?', 0],
+  ['demo-p-hoje-2', 'hoje', 'Que cheiro te leva logo para a infância?', 1],
+];
+
+// [pergunta, a Rita, o Tiago, há quantos dias]. Uma revelada, uma só do Tiago (a de hoje: às cegas
+// para a Rita) e uma só da Rita (à espera do Tiago).
+const RESPOSTAS: [string, string | null, string | null, number][] = [
+  ['demo-p-hoje-1', null, 'O teu bilhete no bolso do casaco. Ainda o tenho comigo.', 0],
+  ['demo-p-viagens-1', 'Os Açores, de ilha em ilha, sem horários.', null, 2],
+  [
+    'demo-p-romanticas-1',
+    'Quando me esperaste à chuva à porta do cinema, com um guarda-chuva só para mim.',
+    'No dia em que te riste de uma piada minha que não tinha graça nenhuma.',
+    4,
+  ],
+];
+
+// [id, quem criou, título, categoria, nota, criado há quantos dias, data alvo daqui a quantos dias,
+// cumprido há quantos dias, por quem]. Oito, dos dois; três cumpridos, um deles da Rita e cumprido
+// pelo Tiago.
+const OBJETIVOS: [string, string, string, CategoriaObjetivo, string | null, number, number | null, number | null, string | null][] = [
+  ['demo-o-1', DEMO_EU, 'Ir a Roma', 'viagem', 'Comer gelado na Piazza Navona e perdermo-nos em Trastevere.', 2, 23, null, null],
+  ['demo-o-2', DEMO_PAR, 'Ver o nascer do sol na praia', 'encontros', null, 5, null, null, null],
+  ['demo-o-3', DEMO_EU, 'Pintar a sala de verde', 'casa', 'Aquele verde do café da esquina.', 9, null, null, null],
+  ['demo-o-4', DEMO_PAR, 'Correr juntos os 10 km de Lisboa', 'marcos', null, 12, 120, null, null],
+  ['demo-o-5', DEMO_EU, 'Aprender a fazer pão', 'outros', null, 15, null, null, null],
+  ['demo-o-6', DEMO_EU, 'Jantar no sítio do primeiro encontro', 'encontros', 'A mesma mesa, se der.', 18, null, 6, DEMO_PAR],
+  ['demo-o-7', DEMO_PAR, 'Fim de semana na Serra da Estrela', 'viagem', null, 21, null, 14, DEMO_PAR],
+  ['demo-o-8', DEMO_EU, 'Montar a estante nova', 'casa', null, 22, null, 11, DEMO_EU],
+];
+
+// [id, quem criou, título, emoji, anual, dia]: uma viagem daqui a 23 dias, os anos do Tiago (todos
+// os anos, daqui a 40 dias) e um concerto que já passou. O dia é "daqui a quantos dias" (negativo =
+// já passou); nos anos do Tiago conta-se a partir do dia de anos deste ano.
+const CONTAGENS: [string, string, string, string | null, boolean, number][] = [
+  ['demo-c-1', DEMO_EU, 'Roma', '✈️', false, 23],
+  ['demo-c-2', DEMO_EU, 'Anos do Tiago', '🎂', true, 40],
+  ['demo-c-3', DEMO_PAR, 'Concerto no Coliseu', '🎶', false, -15],
+];
+/** Há quantos anos nasceu o Tiago (a contagem anual guarda o dia em que nasceu). */
+const IDADE_DO_TIAGO = 33;
+
+// [id, quem escreveu, título, carta, escrita há quantos dias, abre daqui a quantos dias (negativo = o
+// dia já chegou), aberta há quantos dias]. Duas do Tiago para a Rita (uma pronta por abrir e uma que
+// só abre daqui a 2 meses) e duas da Rita para o Tiago (uma que ele já abriu e uma que ainda dá para
+// mudar).
+const CAPSULAS: [string, string, string, string, number, number, number | null][] = [
+  [
+    'demo-k-1',
+    DEMO_PAR,
+    'Para abrires num dia qualquer',
+    'Rita, escrevo isto na varanda, contigo a dormir lá dentro. Quando abrires, lembra-te de que hoje fui muito feliz ao teu lado. Guarda-me um abraço para quando chegar a casa.',
+    20,
+    -1,
+    null,
+  ],
+  ['demo-k-2', DEMO_PAR, 'Para o Dia dos Namorados', 'Se estás a ler isto, já é fevereiro e eu ainda gosto mais de ti do que em dezembro. O jantar hoje é por minha conta.', 3, 61, null],
+  [
+    'demo-k-3',
+    DEMO_EU,
+    'Para depois da tua entrevista',
+    'Tiago, corra como correr, eu já tenho orgulho em ti. Logo há bolo de chocolate à tua espera.',
+    21,
+    -7,
+    7,
+  ],
+  ['demo-k-4', DEMO_EU, 'Para o nosso verão', 'Quando abrires isto já devemos ter os pés na areia. Prometo não me queixar da água fria.', 2, 200, null],
+];
+
+type LinhaResposta = { perguntaId: string; eu: string | null; euEm: string | null; par: string | null; parEm: string | null };
+
 const copia = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
 const indisponivel = (): never => {
   throw new ErroApp('demo_indisponivel');
@@ -169,6 +263,61 @@ export function criarApiDemo(hoje: () => string = hojeLocal): Api {
     extra: {},
   }));
   let seguinte = 1;
+  let perguntas: Pergunta[] = PERGUNTAS.map(([id, baralho, texto, haQuantos], i) => ({
+    id,
+    baralho,
+    texto,
+    posicao: i,
+    publicarEm: haQuantos === undefined ? null : haDias(criadoEm, haQuantos),
+    autorId: null,
+    criadaEm: `${haDias(criadoEm, 23)}T09:00:00.000Z`,
+  }));
+  const respostas: LinhaResposta[] = RESPOSTAS.map(([perguntaId, e, p, n]) => ({
+    perguntaId,
+    eu: e,
+    euEm: e === null ? null : `${haDias(criadoEm, n)}T21:10:00.000Z`,
+    par: p,
+    parEm: p === null ? null : `${haDias(criadoEm, n)}T08:40:00.000Z`,
+  }));
+  let objetivos: Objetivo[] = OBJETIVOS.map(([id, autorId, titulo, categoria, nota, criado, alvo, cumprido, por]) => ({
+    id,
+    autorId,
+    titulo,
+    categoria,
+    nota,
+    dataAlvo: alvo === null ? null : haDias(criadoEm, -alvo),
+    cumpridoEm: cumprido === null ? null : `${haDias(criadoEm, cumprido)}T19:30:00.000Z`,
+    cumpridoPor: por,
+    criadoEm: `${haDias(criadoEm, criado)}T09:00:00.000Z`,
+  }));
+  let contagens: Contagem[] = CONTAGENS.map(([id, autorId, titulo, emoji, anual, daqui]) => ({
+    id,
+    autorId,
+    titulo,
+    // Por anos de calendário, como `inicioRelacao`: a próxima ocorrência calha no dia certo.
+    dia: anual ? anosAntes(haDias(criadoEm, -daqui), IDADE_DO_TIAGO) : haDias(criadoEm, -daqui),
+    emoji,
+    anual,
+  }));
+  // Guardadas com a carta sempre; é `capsulaParaFora` que a esconde.
+  type LinhaCapsula = Omit<Capsula, 'texto' | 'pronta' | 'editavel'> & { texto: string };
+  let capsulas: LinhaCapsula[] = CAPSULAS.map(([id, autorId, titulo, texto, escrita, abre, aberta]) => ({
+    id,
+    autorId,
+    destinatarioId: autorId === DEMO_EU ? DEMO_PAR : DEMO_EU,
+    titulo,
+    texto,
+    abreEm: haDias(criadoEm, -abre),
+    abertaEm: aberta === null ? null : `${haDias(criadoEm, aberta)}T09:20:00.000Z`,
+    criadaEm: `${haDias(criadoEm, escrita)}T22:15:00.000Z`,
+  }));
+  // Hora das respostas dadas agora: sempre depois das iniciais e a crescer, para a ordem ser estável.
+  let respondidas = 0;
+  const agora = () => {
+    const n = respondidas++ % 3600;
+    const dois = (x: number) => String(x).padStart(2, '0');
+    return `${criadoEm}T23:${dois(Math.floor(n / 60))}:${dois(n % 60)}.000Z`;
+  };
 
   // A regra às cegas: o texto do par só sai daqui depois de eu ter escrito nesse dia.
   const paraFora = (l: Linha): DiaDiario => ({
@@ -178,6 +327,43 @@ export function criarApiDemo(hoje: () => string = hojeLocal): Api {
     parTexto: l.eu !== null ? l.par : null,
     parApagado: false,
   });
+  // A mesma regra nas perguntas: a resposta do par (e a hora dela) só sai depois de eu responder.
+  const respostaParaFora = (l: LinhaResposta, p: Pergunta): RespostaPergunta => ({
+    perguntaId: p.id,
+    baralho: p.baralho,
+    pergunta: p.texto,
+    ativa: true,
+    minha: l.eu,
+    minhaEm: l.euEm,
+    parRespondeu: l.par !== null,
+    parResposta: l.eu !== null ? l.par : null,
+    parEm: l.eu !== null ? l.parEm : null,
+  });
+  // A regra das cápsulas, como `capsules_list` (os dois estão no mesmo fuso, por isso o dia é o mesmo):
+  // a carta só sai para quem a escreveu, ou para quem a recebe a partir do dia.
+  const capsulaParaFora = (c: LinhaCapsula): Capsula => {
+    const chegou = c.abreEm <= hoje();
+    const pronta = c.destinatarioId === DEMO_EU && chegou;
+    return {
+      ...c,
+      texto: c.autorId === DEMO_EU || pronta ? c.texto : null,
+      pronta,
+      editavel: c.autorId === DEMO_EU && c.abertaEm === null && !chegou,
+    };
+  };
+  // Os limites de `write_capsule` e `update_capsule`, pela mesma ordem; a data só quando `verData`.
+  const capsulaLimpa = (c: { titulo: string; texto: string; abreEm: string }, verData: boolean) => {
+    const titulo = c.titulo.trim();
+    const texto = c.texto.trim();
+    if (titulo.length === 0) throw new ErroApp('titulo_vazio');
+    if (titulo.length > MAX_TITULO_CAPSULA) throw new ErroApp('titulo_longo');
+    if (texto.length === 0) throw new ErroApp('texto_vazio');
+    if (texto.length > MAX_CARTA) throw new ErroApp('texto_longo');
+    // De amanhã a 10 anos.
+    if (verData && (c.abreEm < haDias(hoje(), -1) || c.abreEm > anosAntes(hoje(), -ANOS_CAPSULA))) throw new ErroApp('data_fora_do_limite');
+    return { titulo, texto, abreEm: c.abreEm };
+  };
+  const maisRecente = (l: LinhaResposta) => [l.euEm, l.parEm].filter((x): x is string => x !== null).sort().pop() ?? '';
   const ordenados = () => [...momentos].sort((a, b) => (a.dia < b.dia ? 1 : a.dia > b.dia ? -1 : 0));
 
   return {
@@ -266,6 +452,160 @@ export function criarApiDemo(hoje: () => string = hojeLocal): Api {
       return res;
     },
 
+    // --- perguntas às cegas ---
+    // Pela ordem do servidor: baralho (o nome guardado), posição e data de criação.
+    perguntas: async () =>
+      copia(
+        [...perguntas].sort(
+          (a, b) =>
+            baralhoParaBd(a.baralho).localeCompare(baralhoParaBd(b.baralho)) ||
+            a.posicao - b.posicao ||
+            a.criadaEm.localeCompare(b.criadaEm),
+        ),
+      ),
+    async respostasPerguntas() {
+      return [...respostas]
+        .sort((a, b) => maisRecente(b).localeCompare(maisRecente(a)))
+        .flatMap((l) => {
+          const p = perguntas.find((x) => x.id === l.perguntaId);
+          return p ? [respostaParaFora(l, p)] : [];
+        });
+    },
+    async responderPergunta(perguntaId, texto) {
+      const limpo = texto.trim();
+      if (limpo.length === 0) throw new ErroApp('texto_vazio');
+      if (limpo.length > MAX_RESPOSTA) throw new ErroApp('texto_longo');
+      if (!perguntas.some((p) => p.id === perguntaId)) throw new ErroApp('pergunta_inexistente');
+      const linha = respostas.find((l) => l.perguntaId === perguntaId);
+      if (linha) {
+        linha.eu = limpo;
+        linha.euEm = agora();
+      } else {
+        respostas.push({ perguntaId, eu: limpo, euEm: agora(), par: null, parEm: null });
+      }
+    },
+    async criarPergunta(texto) {
+      const limpo = texto.trim();
+      if (limpo.length === 0) throw new ErroApp('texto_vazio');
+      if (limpo.length > MAX_PERGUNTA_NOSSA) throw new ErroApp('texto_longo');
+      const nova: Pergunta = {
+        id: `demo-p-nossa-${seguinte++}`,
+        baralho: 'nossas',
+        texto: limpo,
+        posicao: 0,
+        publicarEm: null,
+        autorId: DEMO_EU,
+        criadaEm: agora(),
+      };
+      perguntas = [...perguntas, nova];
+      return copia(nova);
+    },
+    async apagarPergunta(id) {
+      // Como no servidor: só uma pergunta nossa, criada por mim e ainda sem respostas.
+      const p = perguntas.find((x) => x.id === id);
+      const comRespostas = respostas.some((l) => l.perguntaId === id);
+      if (!p || p.baralho !== 'nossas' || p.autorId !== DEMO_EU || comRespostas) throw new ErroApp('pergunta_com_respostas');
+      perguntas = perguntas.filter((x) => x.id !== id);
+    },
+    resumoNos: async () => ({
+      perguntasPorResponder: respostas.filter((l) => l.par !== null && l.eu === null).length,
+      objetivosCumpridos: objetivos.filter((o) => o.cumpridoEm !== null).length,
+      objetivosTotal: objetivos.length,
+      capsulasParaAbrir: capsulas.filter((c) => c.destinatarioId === DEMO_EU && c.abertaEm === null && c.abreEm <= hoje()).length,
+    }),
+
+    // --- objetivos e contagens ---
+    // Pela ordem do servidor: do mais recente para o mais antigo.
+    objetivos: async () => copia([...objetivos].sort((a, b) => b.criadoEm.localeCompare(a.criadoEm))),
+    async guardarObjetivo({ id, ...campos }) {
+      const limpo = limparObjetivo(campos);
+      if (id) {
+        const atual = objetivos.find((o) => o.id === id);
+        // Como a api a sério: um objetivo que já não existe dá o erro geral. Qualquer um dos dois edita.
+        if (!atual) throw new ErroApp('desconhecido');
+        const novo = { ...atual, ...limpo };
+        objetivos = objetivos.map((o) => (o.id === id ? novo : o));
+        return copia(novo);
+      }
+      const novo: Objetivo = { ...limpo, id: `demo-o-novo-${seguinte++}`, autorId: DEMO_EU, cumpridoEm: null, cumpridoPor: null, criadoEm: agora() };
+      objetivos = [...objetivos, novo];
+      return copia(novo);
+    },
+    async marcarObjetivo(id, cumprido) {
+      const atual = objetivos.find((o) => o.id === id);
+      if (!atual) throw new ErroApp('desconhecido');
+      // Como o trigger no servidor: quem cumpre fica guardado na passagem; desmarcar limpa.
+      const jaEstava = atual.cumpridoEm !== null;
+      const novo: Objetivo = {
+        ...atual,
+        cumpridoEm: cumprido ? agora() : null,
+        cumpridoPor: cumprido ? (jaEstava ? atual.cumpridoPor : DEMO_EU) : null,
+      };
+      objetivos = objetivos.map((o) => (o.id === id ? novo : o));
+      return copia(novo);
+    },
+    async apagarObjetivo(id) {
+      const atual = objetivos.find((o) => o.id === id);
+      if (!atual || atual.autorId !== DEMO_EU) throw new ErroApp('nao_autorizado');
+      objetivos = objetivos.filter((o) => o.id !== id);
+    },
+    // Pela ordem do servidor: a data guardada.
+    contagens: async () => copia([...contagens].sort((a, b) => a.dia.localeCompare(b.dia))),
+    async guardarContagem({ id, ...campos }) {
+      const limpa = limparContagem(campos);
+      if (id) {
+        const atual = contagens.find((c) => c.id === id);
+        if (!atual) throw new ErroApp('desconhecido');
+        const nova = { ...atual, ...limpa };
+        contagens = contagens.map((c) => (c.id === id ? nova : c));
+        return copia(nova);
+      }
+      const nova: Contagem = { ...limpa, id: `demo-c-nova-${seguinte++}`, autorId: DEMO_EU };
+      contagens = [...contagens, nova];
+      return copia(nova);
+    },
+    async apagarContagem(id) {
+      const atual = contagens.find((c) => c.id === id);
+      if (!atual || atual.autorId !== DEMO_EU) throw new ErroApp('nao_autorizado');
+      contagens = contagens.filter((c) => c.id !== id);
+    },
+
+    // --- cápsulas do tempo ---
+    // Pela ordem do servidor: a data de abrir e depois a de criação.
+    capsulas: async () =>
+      [...capsulas].sort((a, b) => a.abreEm.localeCompare(b.abreEm) || a.criadaEm.localeCompare(b.criadaEm)).map(capsulaParaFora),
+    async escreverCapsula(c) {
+      const limpa = capsulaLimpa(c, true);
+      const nova: LinhaCapsula = { ...limpa, id: `demo-k-nova-${seguinte++}`, autorId: DEMO_EU, destinatarioId: DEMO_PAR, abertaEm: null, criadaEm: agora() };
+      capsulas = [...capsulas, nova];
+      return nova.id;
+    },
+    async editarCapsula(id, c) {
+      // Como no servidor: só o que escrevi (senão é como se não existisse) e só enquanto ninguém a
+      // abriu e não chegou o dia; a data só se verifica quando muda.
+      const atual = capsulas.find((x) => x.id === id);
+      if (!atual || atual.autorId !== DEMO_EU) throw new ErroApp('nao_encontrado');
+      if (atual.abertaEm !== null || atual.abreEm <= hoje()) throw new ErroApp('capsula_bloqueada');
+      const limpa = capsulaLimpa(c, c.abreEm !== atual.abreEm);
+      capsulas = capsulas.map((x) => (x.id === id ? { ...atual, ...limpa } : x));
+    },
+    async apagarCapsula(id) {
+      // Só o que escrevi e enquanto ninguém a abriu, mesmo que já esteja pronta para o par.
+      const atual = capsulas.find((x) => x.id === id);
+      if (!atual || atual.autorId !== DEMO_EU) throw new ErroApp('nao_encontrado');
+      if (atual.abertaEm !== null) throw new ErroApp('capsula_bloqueada');
+      capsulas = capsulas.filter((x) => x.id !== id);
+    },
+    async abrirCapsula(id) {
+      // Só quem a recebe e só a partir do dia; a primeira vez marca a hora, as seguintes só leem.
+      const atual = capsulas.find((x) => x.id === id);
+      if (!atual || atual.destinatarioId !== DEMO_EU) throw new ErroApp('nao_encontrado');
+      if (atual.abreEm > hoje()) throw new ErroApp('capsula_por_abrir');
+      const aberta = atual.abertaEm === null ? { ...atual, abertaEm: agora() } : atual;
+      capsulas = capsulas.map((x) => (x.id === id ? aberta : x));
+      return capsulaParaFora(aberta);
+    },
+
     // --- conta ---
     registarDispositivo: async () => {},
     // A mesma forma (chaves em inglês) que `export_my_data` devolve na base de dados.
@@ -276,6 +616,25 @@ export function criarApiDemo(hoje: () => string = hojeLocal): Api {
         id: m.id, space_id: espaco.id, title: m.titulo, day: m.dia, category: m.categoria,
         location: m.local, body: m.texto, photos: m.fotos, extra: m.extra,
       })),
+      question_answers: respostas.flatMap((l) => {
+        const p = perguntas.find((x) => x.id === l.perguntaId);
+        if (!p || l.eu === null) return [];
+        return [{ question_id: p.id, deck: baralhoParaBd(p.baralho), question: p.texto, body: l.eu, created_at: l.euEm, updated_at: l.euEm }];
+      }),
+      custom_questions: perguntas
+        .filter((p) => p.baralho === 'nossas' && p.autorId === DEMO_EU)
+        .map((p) => ({ id: p.id, space_id: espaco.id, body: p.texto, created_at: p.criadaEm })),
+      goals: copia(objetivos.filter((o) => o.autorId === DEMO_EU)).map((o) => ({
+        id: o.id, space_id: espaco.id, title: o.titulo, category: categoriaParaBd(o.categoria), note: o.nota,
+        target_date: o.dataAlvo, done_at: o.cumpridoEm, created_at: o.criadoEm,
+      })),
+      countdowns: copia(contagens.filter((c) => c.autorId === DEMO_EU)).map((c) => ({
+        id: c.id, space_id: espaco.id, title: c.titulo, day: c.dia, emoji: c.emoji, yearly: c.anual,
+      })),
+      // Só as cápsulas que escrevi; as que o par me escreveu são dele.
+      time_capsules: capsulas
+        .filter((c) => c.autorId === DEMO_EU)
+        .map((c) => ({ id: c.id, space_id: espaco.id, title: c.titulo, body: c.texto, open_on: c.abreEm, opened_at: c.abertaEm, created_at: c.criadaEm })),
     }),
     sairDoEspaco: async () => indisponivel(),
     apagarConta: async () => indisponivel(),

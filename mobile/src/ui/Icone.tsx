@@ -31,6 +31,10 @@ const ICONES = {
   calendario: [{ r: [4, 5.5, 16, 15, 2.5] }, { p: 'M8 3.5v4M16 3.5v4M4 11h16' }],
   pausa: [{ p: 'M9 6v12M15 6v12' }],
   play: [{ p: 'M7.5 5.5v13l11-6.5z' }],
+  pergunta: [{ c: [12, 12, 9] }, { p: 'M9.6 9.6a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.2.9-1.2 1.7M12 16.5v.01' }],
+  bandeira: [{ p: 'M6.5 20.5v-17h11l-2.5 4 2.5 4h-11' }],
+  envelope: [{ r: [3, 5, 18, 14, 2.5] }, { p: 'm3.5 7.5 8.5 6 8.5-6' }],
+  ampulheta: [{ p: 'M6 3h12M6 21h12M7.5 3v3.5c0 2.2 4.5 3.3 4.5 5.5s-4.5 3.3-4.5 5.5V21M16.5 3v3.5c0 2.2-4.5 3.3-4.5 5.5s4.5 3.3 4.5 5.5V21' }],
 } satisfies Record<string, Forma[]>;
 
 export type NomeIcone = keyof typeof ICONES;

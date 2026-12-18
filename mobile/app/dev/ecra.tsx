@@ -6,15 +6,24 @@
 //   |escrever-vazio|escrever-rascunho|escrever-limite|escrever-erro (Diário a dois, com a barra).
 // · momentos lista|lista-vazia|detalhe-meu|detalhe-par|apagar|editor-vazio|editor-preenchido|editor-limite
 //   |editor-erro|editor-falha-envio|editor-sair (Momentos, com a barra; fotos de assets/dev, sem rede).
-// · nos par|sem-par|sem-data|data · nome sugestoes|outro-longo|emoji|foto · definicoes inicial|hora
+// · nos par|sem-par|sem-data|data|para-os-dois|para-os-dois-hoje|para-os-dois-completo|contagem-hoje · nome sugestoes|outro-longo|emoji|foto · definicoes inicial|hora
 //   · aparencia prontos|cinco|apagar · tema vazio|preenchido|hex-invalido|escurecido · sobre inicial
 //   · anterior diario|momentos (Nós e as páginas de dentro, com a barra).
 // · sair inicial|palavra|copia|copia-erro|erro · apagar inicial|palavra|apple (sair do espaço e apagar a conta).
+// · perguntas lista|lista-vazia|baralho|nossas|nossas-criar|pergunta-cegas|pergunta-escrever|pergunta-revelada|respondidas
+//   (perguntas às cegas, dentro de Nós; dados em src/dev/exemplosPerguntas.tsx).
+// · objetivos lista|lista-vazia|filtro|cumprido-folha|editor-novo|editor-par · contagens lista|vazia|editor
+//   (dentro de Nós; dados em src/dev/exemplosObjetivos.tsx).
+// · capsulas lista|vazia|sem-par|fechada|por-abrir|aberta|minha|escrever|escrever-erro
+//   (cápsulas do tempo, dentro de Nós; dados em src/dev/exemplosCapsulas.tsx).
 // Os dados daqui são fictícios e só servem para ver os ecrãs.
 import { Redirect, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View, type ImageSourcePropType } from 'react-native';
 import { ErroApp, traduzirErro, type DiaDiario, type Momento as TipoMomento, type Tratamento } from '../../src/api';
+import { CapsulasExemplo } from '../../src/dev/exemplosCapsulas';
+import { ContagensExemplo, ObjetivosExemplo } from '../../src/dev/exemplosObjetivos';
+import { PerguntasExemplo } from '../../src/dev/exemplosPerguntas';
 import { FolhaEscrever, MAX_TEXTO } from '../../src/diario/FolhaEscrever';
 import { Anterior } from '../../src/ecras/Anterior';
 import { Aparencia } from '../../src/ecras/Aparencia';
@@ -319,7 +328,7 @@ function MomentosExemplo({ estado }: { estado: string }) {
         aoGuardar={async () => {}}
         erroDe={erroAoGuardar}
         aoFechar={nada}
-        errosIniciais={estado === 'editor-erro' ? { titulo: t('erro_titulo_vazio'), data: t('erro_data_inexistente') } : undefined}
+        errosIniciais={estado === 'editor-erro' ? { titulo: t('momentos_erro_titulo_vazio'), data: t('erro_data_inexistente') } : undefined}
         erroGeralInicial={
           estado === 'editor-erro' ? t('momentos_falta') : estado === 'editor-falha-envio' ? erroAoGuardar(new ErroEnvioFotos(new ErroApp('rede'))) : undefined
         }
@@ -367,6 +376,10 @@ function NosExemplo({ ecra, estado }: { ecra: string; estado: string }) {
   let corpo;
   if (ecra === 'nos') {
     const semPar = estado === 'sem-par';
+    // contagem-hoje: tudo o que o completo tem, com a próxima contagem no próprio dia.
+    const contagemHoje = estado === 'contagem-hoje';
+    const paraOsDois = estado.startsWith('para-os-dois') || contagemHoje;
+    const completo = estado === 'para-os-dois-completo' || contagemHoje;
     corpo = (
       <Nos
         nome={semPar ? t('nomeApp') : 'Nosso Caminho'}
@@ -374,7 +387,7 @@ function NosExemplo({ ecra, estado }: { ecra: string; estado: string }) {
         eu={ROBERTO}
         par={semPar ? null : MARINA}
         codigo="K7MQ2P"
-        inicioRelacao={estado === 'par' || estado === 'data' ? haDias(390) : null}
+        inicioRelacao={estado === 'par' || estado === 'data' || paraOsDois ? haDias(390) : null}
         hoje={hojeLocal()}
         lembrete="21:00"
         tema={nomeTema}
@@ -388,6 +401,16 @@ function NosExemplo({ ecra, estado }: { ecra: string; estado: string }) {
         aoGuardarInicio={async () => {}}
         erroDe={traduzirErro}
         folhaInicial={estado === 'data'}
+        resumo={
+          paraOsDois ? { perguntasPorResponder: estado === 'para-os-dois' ? 0 : 2, objetivosCumpridos: completo ? 3 : 0, objetivosTotal: completo ? 8 : 0, capsulasParaAbrir: completo ? 1 : 0 } : undefined
+        }
+        perguntaHoje={estado === 'para-os-dois-hoje' || completo ? { id: 'h0', texto: 'Qual foi o momento do dia em que mais te lembraste de mim?' } : undefined}
+        aoPerguntas={paraOsDois ? nada : undefined}
+        aoPerguntaHoje={nada}
+        proximaContagem={completo ? { titulo: 'Roma', emoji: '✈️', dias: contagemHoje ? 0 : 23 } : undefined}
+        aoContagens={completo ? nada : undefined}
+        aoObjetivos={completo ? nada : undefined}
+        aoCapsulas={completo ? nada : undefined}
       />
     );
   } else if (ecra === 'nome') {
@@ -464,6 +487,14 @@ function NosExemplo({ ecra, estado }: { ecra: string; estado: string }) {
     );
   } else if (ecra === 'sobre') {
     corpo = <Sobre versao="1.0.0" aoPrivacidade={null} aoVoltar={nada} />;
+  } else if (ecra === 'perguntas') {
+    corpo = <PerguntasExemplo estado={estado} />;
+  } else if (ecra === 'objetivos') {
+    corpo = <ObjetivosExemplo estado={estado} />;
+  } else if (ecra === 'contagens') {
+    corpo = <ContagensExemplo estado={estado} />;
+  } else if (ecra === 'capsulas') {
+    corpo = <CapsulasExemplo estado={estado} />;
   } else {
     const dias = [
       dia(400, { meuTexto: 'O abraço à chegada do comboio.', parEscreveu: true, parTexto: 'Guardaste-me o último pastel de nata.' }),
@@ -506,7 +537,7 @@ export default function EcraExemplo() {
       <DiarioExemplo estado={estado} />
     ) : p.nome === 'momentos' ? (
       <MomentosExemplo estado={estado} />
-    ) : ['nos', 'nome', 'definicoes', 'aparencia', 'tema', 'sobre', 'anterior', 'sair', 'apagar'].includes(p.nome ?? '') ? (
+    ) : ['nos', 'nome', 'definicoes', 'aparencia', 'tema', 'sobre', 'anterior', 'sair', 'apagar', 'perguntas', 'objetivos', 'contagens', 'capsulas'].includes(p.nome ?? '') ? (
       <NosExemplo ecra={p.nome ?? ''} estado={estado} />
     ) : p.nome === 'avisos' ? (
       <SeparadoresExemplo estado="diario" folha />

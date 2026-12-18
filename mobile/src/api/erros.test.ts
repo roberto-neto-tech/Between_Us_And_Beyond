@@ -8,7 +8,7 @@ describe('traduzirErro', () => {
     ['ja_tem_par', 'Já estás num espaço com o teu par.'],
     ['dia_fora_do_limite', 'Só dá para escrever até 7 dias para trás.'],
     ['texto_vazio', 'Escreve pelo menos uma palavra.'],
-    ['texto_longo', 'Texto demasiado longo (máx. 2000 caracteres).'],
+    ['texto_longo', 'Texto demasiado longo para este campo.'],
     ['espaco_fechado', 'Este espaço está só para leitura.'],
     ['codigo_errado', 'Esse código não está certo ou já expirou. Pede um novo.'],
     ['muitos_pedidos', 'Já pediste vários códigos. Espera um minuto e tenta outra vez.'],
@@ -26,8 +26,9 @@ describe('traduzirErro', () => {
     ['already_paired', 'Já estás num espaço com o teu par.'],
     ['day_out_of_range', 'Só dá para escrever até 7 dias para trás.'],
     ['empty_text', 'Escreve pelo menos uma palavra.'],
-    ['text_too_long', 'Texto demasiado longo (máx. 2000 caracteres).'],
+    ['text_too_long', 'Texto demasiado longo para este campo.'],
     ['space_closed', 'Este espaço está só para leitura.'],
+    ['question_not_found', 'Esta pergunta já não está disponível.'],
   ];
   it.each(daBd)('traduz o código da base de dados %s', (codigo, texto) => {
     expect(traduzirErro({ message: codigo })).toBe(texto);
@@ -59,6 +60,32 @@ describe('traduzirErro', () => {
 
   it.each(['fuso_invalido', 'oauth_falhou', 'falhou', 'nao_autorizado'])('traduz %s (não é o genérico)', (c) => {
     expect(traduzirErro(new ErroApp(c))).not.toBe('Algo correu mal. Tenta outra vez.');
+  });
+
+  it('traduz pergunta_com_respostas', () => {
+    expect(traduzirErro(new ErroApp('pergunta_com_respostas'))).toBe('Já há respostas a esta pergunta; por isso fica.');
+  });
+
+  // As cápsulas do tempo: código da base de dados → código da app → texto.
+  const capsulas: [string, string, string][] = [
+    ['no_partner', 'sem_par', 'Convida o teu par primeiro: as cápsulas são para ele ou para ela.'],
+    ['empty_title', 'titulo_vazio', 'Dá-lhe um título.'],
+    ['title_too_long', 'titulo_longo', 'Esse título é demasiado longo. Encurta-o um pouco.'],
+    ['open_date_out_of_range', 'data_fora_do_limite', 'Escolhe uma data entre amanhã e daqui a 10 anos.'],
+    ['capsule_locked', 'capsula_bloqueada', 'Esta cápsula já está pronta a abrir; já não se muda.'],
+    ['capsule_not_ready', 'capsula_por_abrir', 'Ainda não é o dia de abrir esta cápsula.'],
+    ['not_found', 'nao_encontrado', 'Isto já não está aqui. Volta atrás e abre a lista outra vez.'],
+  ];
+  it.each(capsulas)('cápsulas: %s é %s, com texto próprio', (bd, app, texto) => {
+    expect(codigoDaBd(bd)).toBe(app);
+    expect(traduzirErro({ message: bd })).toBe(texto);
+    expect(traduzirErro(new ErroApp(app))).toBe(texto);
+  });
+
+  it('os erros de título servem qualquer secção: sem "momento" e sem limites por preencher', () => {
+    for (const c of ['titulo_vazio', 'titulo_longo']) {
+      expect(traduzirErro(new ErroApp(c))).not.toMatch(/momento|\{|\d/);
+    }
   });
 
   it('traduz demo_indisponivel', () => {

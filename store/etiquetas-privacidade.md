@@ -14,9 +14,20 @@ mudam aqui também. A política completa está em `store/privacidade.md`.
 | Espaço (código, nome, ícone, data de início, membros) | tabelas `spaces` e `members` |
 | Textos do diário | tabela `diary_entries` |
 | Momentos (título, data, categoria, local escrito, texto) | tabela `moments` |
+| Perguntas nossas e respostas | tabelas `questions` (só as `custom`, do espaço) e `question_answers` |
+| Objetivos e contagens | tabelas `goals` e `countdowns` |
+| Cápsulas do tempo (título, carta, datas) | tabela `time_capsules` |
 | Fotos | Storage, bucket privado `photos` (`{espaco}/{autor}/{uuid}.jpg`) |
 | Identificador do aparelho para avisos | tabela `devices` (token do Expo + `ios`/`android`), enviado ao serviço de avisos do Expo |
-| Registo dos avisos | tabela `notifications` (tipo, dia, nome a mostrar; nunca o texto); apagado 30 dias depois do envio |
+| Registo dos avisos | tabela `notifications` (tipo, dia, nome a mostrar e o identificador da pergunta ou da cápsula; nunca o texto nem o título); apagado 30 dias depois do envio |
+
+As perguntas dos baralhos e a "pergunta de hoje" (`questions` sem `space_id`) são publicadas por
+nós e iguais para todos: não são dados de ninguém.
+
+**Perguntas às cegas, objetivos e contagens** são conteúdo do utilizador, como o diário e os
+momentos. **As cápsulas do tempo** declaram-se como mensagens (Apple: Emails or Text Messages;
+Google: Outras mensagens na app), por serem cartas de um para o outro. Nenhuma permissão nova e
+nada é usado para rastreio.
 
 O que **não** existe: SDK de estatísticas, de relatórios de falhas ou de anúncios (ver
 `mobile/package.json`); localização (o "local" de um momento é texto escrito à mão); contactos;
@@ -36,7 +47,8 @@ Todos os tipos abaixo: **ligados à identidade do utilizador** (Linked to You), 
 | Contact Info | Email Address | Sim | Email da conta |
 | Contact Info | Name | Sim | Nome a mostrar (e o nome que a Google envia ao entrar) |
 | User Content | Photos or Videos | Sim | Fotos dos momentos e do ícone do espaço |
-| User Content | Other User Content | Sim | Textos do diário e dos momentos, nome do espaço, data de início |
+| User Content | Emails or Text Messages | Sim | Cápsulas do tempo: cartas que um escreve para o outro, guardadas até ao dia de abrir |
+| User Content | Other User Content | Sim | Textos do diário e dos momentos, perguntas criadas e respostas, objetivos, contagens, nome do espaço, data de início |
 | Identifiers | User ID | Sim | Identificador da conta |
 | Identifiers | Device ID | Sim | Identificador do aparelho para avisos (token de notificações) |
 
@@ -51,7 +63,7 @@ Tudo o resto: **não recolhido**. Em particular:
 | Purchases | Não | Sem compras |
 | Usage Data (Product Interaction, Advertising Data) | Não | Sem estatísticas nem anúncios |
 | Diagnostics (Crash Data, Performance Data) | Não | Sem SDK de falhas |
-| User Content: Emails or Text Messages, Audio Data, Gameplay Content, Customer Support | Não | |
+| User Content: Audio Data, Gameplay Content, Customer Support | Não | |
 
 Outros campos do App Store Connect:
 
@@ -76,10 +88,10 @@ O que responder sobre o que é apagado e o que fica (igual a `store/privacidade.
 
 | Pergunta | Resposta |
 |---|---|
-| Dados apagados ao apagar a conta | Email e conta, perfil (nome), identificadores dos aparelhos, textos do diário, momentos, fotos, avisos recebidos, o nome da pessoa nos avisos que outros receberam |
-| Dados que ficam | Enquanto o par continuar no espaço: as marcas "Apagado" do diário (sem texto e sem ligação à conta) e o registo do espaço (nome, ícone, data de início, código), que é também do par. São apagados na noite em que o espaço fica sem ninguém |
+| Dados apagados ao apagar a conta | Email e conta, perfil (nome), identificadores dos aparelhos, textos do diário, momentos, fotos, respostas às perguntas, perguntas criadas, objetivos e contagens criados, cápsulas escritas, avisos recebidos, o nome da pessoa nos avisos que outros receberam |
+| Dados que ficam | Enquanto o par continuar no espaço: as marcas "Apagado" do diário (sem texto e sem ligação à conta) e o registo do espaço (nome, ícone, data de início, código), que é também do par; as cápsulas que o par escreveu à pessoa (são do par, ficam sem ligação à conta apagada); as perguntas que a pessoa criou e a que o par já respondeu (sem dizer quem as criou). São apagados na noite em que o espaço fica sem ninguém |
 | Prazos | Apagado no momento; fotos que falhem e espaços sem ninguém, na limpeza dessa noite (03:17 UTC); registo dos avisos, 30 dias depois de enviados; cópias de segurança do alojamento, até 7 dias (confirmar o plano) |
-| Apagar dados sem apagar a conta | Sim: "Sair do espaço" apaga os textos, os momentos e as fotos da pessoa nesse espaço e mantém a conta |
+| Apagar dados sem apagar a conta | Sim: "Sair do espaço" apaga os textos, os momentos, as fotos, as respostas, os objetivos, as contagens e as cápsulas da pessoa nesse espaço e mantém a conta |
 
 **Dados partilhados com terceiros:** nenhum. O Supabase (UE), o Expo, a Apple (APNs) e a Google
 (FCM) tratam dados por nossa conta, como prestadores de serviço, o que a Google não conta como
@@ -96,9 +108,9 @@ email e no ID de utilizador, também **Gestão da conta**.
 | Informações pessoais | Nome | Sim | Não | Sim | Nome a mostrar |
 | Informações pessoais | IDs de utilizador | Sim | Não | Sim | Identificador da conta |
 | Fotos e vídeos | Fotos | Sim | Não | Opcional | Fotos dos momentos e do ícone do espaço |
-| Mensagens | Outras mensagens na app | Não | Não | | Não há conversa na app |
+| Mensagens | Outras mensagens na app | Sim | Não | Opcional | Cápsulas do tempo: cartas que um escreve para o outro, guardadas até ao dia de abrir (não há conversa na app) |
 | Ficheiros e documentos | | Não | Não | | |
-| Atividade na app | Outros conteúdos gerados pelo utilizador | Sim | Não | Sim | Textos do diário e dos momentos, nome do espaço, data de início |
+| Atividade na app | Outros conteúdos gerados pelo utilizador | Sim | Não | Sim | Textos do diário e dos momentos, perguntas criadas e respostas, objetivos, contagens, nome do espaço, data de início |
 | Dispositivo ou outros IDs | Dispositivo ou outros IDs | Sim | Não | Opcional | Identificador do aparelho para avisos (só com a permissão de notificações) |
 
 Não recolhido: localização, informações financeiras, saúde e fitness, contactos, calendário,

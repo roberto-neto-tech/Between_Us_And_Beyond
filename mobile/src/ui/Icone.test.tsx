@@ -3,9 +3,9 @@ import { Icone, NOMES_ICONES } from './Icone';
 import { montar } from './testUtil';
 
 describe('Icone', () => {
-  it('tem os 21 nomes pedidos', () => {
+  it('tem os 25 nomes pedidos', () => {
     expect([...NOMES_ICONES].sort()).toEqual(
-      ['mais', 'seta', 'voltar', 'fechar', 'coracao', 'diario', 'momentos', 'nos', 'foto', 'cadeado', 'definicoes', 'partilhar', 'lixo', 'editar', 'visto', 'sino', 'procurar', 'local', 'calendario', 'pausa', 'play'].sort(),
+      ['mais', 'seta', 'voltar', 'fechar', 'coracao', 'diario', 'momentos', 'nos', 'foto', 'cadeado', 'definicoes', 'partilhar', 'lixo', 'editar', 'visto', 'sino', 'procurar', 'local', 'calendario', 'pergunta', 'bandeira', 'envelope', 'ampulheta', 'pausa', 'play'].sort(),
     );
   });
 

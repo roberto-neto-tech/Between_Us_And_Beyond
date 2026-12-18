@@ -12,8 +12,12 @@ Deno.serve(async (req) => {
 
   const sb = clienteServico();
   try {
-    const { error: eL } = await sb.rpc("create_reminders", { p_now: new Date().toISOString() });
+    const p_now = new Date().toISOString();
+    const { error: eL } = await sb.rpc("create_reminders", { p_now });
     if (eL) throw eL;
+    // se os avisos das cápsulas falharem, os do diário e das perguntas seguem na mesma
+    const { error: eC } = await sb.rpc("create_capsule_notices", { p_now });
+    if (eC) console.error("create_capsule_notices", eC);
 
     const { data: avisos, error } = await sb.from("notifications")
       .select("id, recipient_id, kind, data, attempts")

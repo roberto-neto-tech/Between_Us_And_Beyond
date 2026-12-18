@@ -10,27 +10,44 @@ import { Platform } from 'react-native';
 
 import { supabase } from '../lib/supabase';
 import { LARGURA_ICONE, LARGURA_MAX, prepararFoto } from '../momentos/fotos';
+import { limparContagem, limparObjetivo } from '../objetivos/validar';
 import type { Api } from './api';
 import { criarCacheUrls } from './cacheUrls';
 import { ErroApp, codigoDaBd, codigoDe, eErroDeRede } from './erros';
 import { erroAoConfirmarCodigo, erroAoEnviarCodigo } from './errosAuth';
 import {
+  capsulaDe,
   colunasDeEspaco,
+  contagemDe,
   diaDiarioDe,
   espacoDe,
+  linhaDeContagem,
   linhaDeMomento,
+  linhaDeObjetivo,
   momentoDe,
+  objetivoDe,
   perfilDe,
+  perguntaDe,
+  respostaDe,
+  resumoNosDe,
   tratamentoParaBd,
+  type LinhaCapsula,
+  type LinhaContagem,
   type LinhaDia,
   type LinhaEspaco,
   type LinhaMomento,
+  type LinhaObjetivo,
   type LinhaPerfil,
+  type LinhaPergunta,
+  type LinhaResposta,
+  type LinhaResumoNos,
 } from './mapeadores';
 
 WebBrowser.maybeCompleteAuthSession();
 
 const VALIDADE_URL_S = 3600;
+/** O mesmo limite de `questions` no servidor para uma pergunta nossa. */
+const MAX_PERGUNTA_NOSSA = 200;
 
 const cacheUrls = criarCacheUrls();
 
@@ -78,12 +95,18 @@ async function userId(): Promise<string> {
   return data.session.user.id;
 }
 
-async function espacoAtivoId(): Promise<string> {
+/** O espaço ativo de quem tem sessão, ou `null` se ainda não está em nenhum. */
+async function espacoAtivoOuNenhum(): Promise<string | null> {
   const uid = await userId();
   const r = await supabase.from('members').select('space_id').eq('user_id', uid).eq('status', 'active').maybeSingle();
   const d = ok(r);
-  if (!d) throw new ErroApp('sem_espaco');
-  return d.space_id as string;
+  return d ? (d.space_id as string) : null;
+}
+
+async function espacoAtivoId(): Promise<string> {
+  const id = await espacoAtivoOuNenhum();
+  if (!id) throw new ErroApp('sem_espaco');
+  return id;
 }
 
 async function chamarFuncao(nome: string, corpo?: Record<string, unknown>): Promise<void> {
@@ -378,6 +401,130 @@ export const apiSupabase: Api = {
       }
     }
     return res;
+  },
+
+  // --- perguntas às cegas ---
+  async perguntas() {
+    // A RLS deixa passar o catálogo ativo e publicado e as perguntas de todos os meus espaços, também
+    // os arquivados: aqui ficam só o catálogo (sem espaço) e as do espaço ativo.
+    const espacoId = await espacoAtivoOuNenhum();
+    const visiveis = supabase.from('questions').select('*');
+    const r = await (espacoId ? visiveis.or(`space_id.is.null,space_id.eq.${espacoId}`) : visiveis.is('space_id', null))
+      .order('deck')
+      .order('position')
+      .order('created_at');
+    return ((ok(r) ?? []) as LinhaPergunta[]).map(perguntaDe);
+  },
+  async respostasPerguntas(espacoId) {
+    const r = await supabase.rpc('question_answers_list', { p_space: espacoId });
+    return ((ok(r) ?? []) as LinhaResposta[]).map(respostaDe);
+  },
+  async responderPergunta(perguntaId, texto) {
+    ok(await supabase.rpc('answer_question', { p_question: perguntaId, p_text: texto }));
+  },
+  async criarPergunta(texto) {
+    // O servidor também apara e verifica; aqui é para o erro dizer o que fazer.
+    const limpo = texto.trim();
+    if (limpo.length === 0) throw new ErroApp('texto_vazio');
+    if (limpo.length > MAX_PERGUNTA_NOSSA) throw new ErroApp('texto_longo');
+    const [uid, espacoId] = await Promise.all([userId(), espacoAtivoId()]);
+    const r = await supabase
+      .from('questions')
+      .insert({ deck: 'custom', body: limpo, space_id: espacoId, author_id: uid })
+      .select('*')
+      .single();
+    return perguntaDe(ok(r) as LinhaPergunta);
+  },
+  async apagarPergunta(id) {
+    // A RLS só deixa apagar a quem a criou e enquanto ninguém respondeu: sem linhas, ficou.
+    const apagadas = ok(await supabase.from('questions').delete().eq('id', id).select('id'));
+    if (!apagadas || apagadas.length === 0) throw new ErroApp('pergunta_com_respostas');
+  },
+  async resumoNos() {
+    const linhas = (ok(await supabase.rpc('nos_summary')) ?? []) as LinhaResumoNos[];
+    return resumoNosDe(linhas[0]);
+  },
+
+  // --- objetivos e contagens ---
+  async objetivos(espacoId) {
+    const id = espacoId ?? (await espacoAtivoId());
+    const r = await supabase.from('goals').select('*').eq('space_id', id).order('created_at', { ascending: false });
+    return ((ok(r) ?? []) as LinhaObjetivo[]).map(objetivoDe);
+  },
+  async guardarObjetivo({ id, ...campos }) {
+    // A base de dados guarda o texto como chega: é aqui que o título e a nota ficam aparados.
+    const linha = linhaDeObjetivo(limparObjetivo(campos));
+    if (id) {
+      const r = await supabase.from('goals').update(linha).eq('id', id).select('*').single();
+      return objetivoDe(ok(r) as LinhaObjetivo);
+    }
+    const [uid, espacoId] = await Promise.all([userId(), espacoAtivoId()]);
+    const r = await supabase
+      .from('goals')
+      .insert({ ...linha, space_id: espacoId, author_id: uid })
+      .select('*')
+      .single();
+    return objetivoDe(ok(r) as LinhaObjetivo);
+  },
+  async marcarObjetivo(id, cumprido) {
+    // Só `done_at`: `done_by` é o servidor que escreve (e limpa), para ninguém cumprir em nome do outro.
+    const r = await supabase
+      .from('goals')
+      .update({ done_at: cumprido ? new Date().toISOString() : null })
+      .eq('id', id)
+      .select('*')
+      .single();
+    return objetivoDe(ok(r) as LinhaObjetivo);
+  },
+  async apagarObjetivo(id) {
+    // A RLS só deixa apagar a quem criou: sem linhas, ficou.
+    const apagados = ok(await supabase.from('goals').delete().eq('id', id).select('id'));
+    if (!apagados || apagados.length === 0) throw new ErroApp('nao_autorizado');
+  },
+  async contagens(espacoId) {
+    const id = espacoId ?? (await espacoAtivoId());
+    const r = await supabase.from('countdowns').select('*').eq('space_id', id).order('day').order('created_at');
+    return ((ok(r) ?? []) as LinhaContagem[]).map(contagemDe);
+  },
+  async guardarContagem({ id, ...campos }) {
+    const linha = linhaDeContagem(limparContagem(campos));
+    if (id) {
+      const r = await supabase.from('countdowns').update(linha).eq('id', id).select('*').single();
+      return contagemDe(ok(r) as LinhaContagem);
+    }
+    const [uid, espacoId] = await Promise.all([userId(), espacoAtivoId()]);
+    const r = await supabase
+      .from('countdowns')
+      .insert({ ...linha, space_id: espacoId, author_id: uid })
+      .select('*')
+      .single();
+    return contagemDe(ok(r) as LinhaContagem);
+  },
+  async apagarContagem(id) {
+    const apagadas = ok(await supabase.from('countdowns').delete().eq('id', id).select('id'));
+    if (!apagadas || apagadas.length === 0) throw new ErroApp('nao_autorizado');
+  },
+
+  // --- cápsulas do tempo ---
+  // Tudo pelas funções: a tabela não se lê nem se escreve diretamente, e é o servidor que esconde a
+  // carta até ao dia (e que a apara e verifica os limites). Nada disto se guarda no aparelho.
+  async capsulas(espacoId) {
+    const r = await supabase.rpc('capsules_list', { p_space: espacoId });
+    return ((ok(r) ?? []) as LinhaCapsula[]).map(capsulaDe);
+  },
+  async escreverCapsula(c) {
+    return ok(await supabase.rpc('write_capsule', { p_title: c.titulo, p_body: c.texto, p_open_on: c.abreEm })) as string;
+  },
+  async editarCapsula(id, c) {
+    ok(await supabase.rpc('update_capsule', { p_id: id, p_title: c.titulo, p_body: c.texto, p_open_on: c.abreEm }));
+  },
+  async apagarCapsula(id) {
+    ok(await supabase.rpc('delete_capsule', { p_id: id }));
+  },
+  async abrirCapsula(id) {
+    const linhas = (ok(await supabase.rpc('open_capsule', { p_id: id })) ?? []) as LinhaCapsula[];
+    if (linhas.length === 0) throw new ErroApp('nao_encontrado');
+    return capsulaDe(linhas[0]);
   },
 
   // --- conta ---

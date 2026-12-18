@@ -3,6 +3,7 @@ import { Platform, Pressable, Text, View } from 'react-native';
 import { lerData, mascaraData } from '../lib/datas';
 import { t } from '../textos';
 import { useTema } from '../tema';
+import { BotaoIcone } from './BotaoIcone';
 import { Campo } from './Campo';
 import { Icone } from './Icone';
 
@@ -13,6 +14,8 @@ type Props = {
   aoMudar: (texto: string) => void;
   erro?: string | null;
   ajuda?: string | null;
+  /** Campo opcional: com data escolhida, mostra um botão para a tirar (o calendário nativo não tem "vazio"). */
+  opcional?: boolean;
   testID?: string;
 };
 
@@ -57,7 +60,7 @@ export function CampoDataTexto({ rotulo, valor, aoMudar, erro, ajuda, testID }: 
 }
 
 /** Calendário nativo, com o aspeto de um `Campo` (rótulo por cima, caixa de 48, erro por baixo). */
-function CampoDataNativo({ rotulo, valor, aoMudar, erro, ajuda, testID }: Props) {
+function CampoDataNativo({ rotulo, valor, aoMudar, erro, ajuda, opcional, testID }: Props) {
   const { c, d, escuro } = useTema();
   const { esp, raio, alt, tipo } = d;
   const data = dataDoCampo(valor);
@@ -69,7 +72,13 @@ function CampoDataNativo({ rotulo, valor, aoMudar, erro, ajuda, testID }: Props)
   const abrir = () => {
     // iOS: sem data ainda, o 1.º toque põe hoje e mostra o calendário compacto da Apple.
     if (ios) return aoMudar(campoDaData(new Date()));
-    DateTimePickerAndroid.open({ value: data ?? new Date(), mode: 'date', design: 'material', title: rotulo, onChange: escolher });
+    DateTimePickerAndroid.open({
+      value: data ?? new Date(),
+      mode: 'date',
+      design: 'material',
+      title: rotulo,
+      onChange: escolher,
+    });
   };
 
   const caixa = {
@@ -83,41 +92,61 @@ function CampoDataNativo({ rotulo, valor, aoMudar, erro, ajuda, testID }: Props)
     flexDirection: 'row',
     alignItems: 'center',
     gap: esp.s,
+    flex: 1,
   } as const;
 
   return (
     <View style={{ gap: esp.s }}>
       <Text style={{ ...tipo.corpoP, color: c.texto }}>{rotulo}</Text>
-      {ios && data ? (
-        // O botão compacto da Apple abre o calendário por cima; o resto da caixa não faz nada.
-        <View style={caixa}>
-          <DateTimePicker
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: esp.s }}>
+        {ios && data ? (
+          // O botão compacto da Apple abre o calendário por cima; o resto da caixa não faz nada.
+          <View style={caixa}>
+            <DateTimePicker
+              testID={testID}
+              accessibilityLabel={rotulo}
+              value={data}
+              mode="date"
+              display="compact"
+              locale="pt-PT"
+              accentColor={c.destaqueTexto}
+              themeVariant={escuro ? 'dark' : 'light'}
+              onChange={escolher}
+              style={{ marginLeft: -esp.s }}
+            />
+          </View>
+        ) : (
+          <Pressable
             testID={testID}
+            accessibilityRole="button"
             accessibilityLabel={rotulo}
-            value={data}
-            mode="date"
-            display="compact"
-            locale="pt-PT"
-            accentColor={c.destaqueTexto}
-            themeVariant={escuro ? 'dark' : 'light'}
-            onChange={escolher}
-            style={{ marginLeft: -esp.s }}
+            accessibilityValue={{ text: valor || t('campo_data_escolher') }}
+            accessibilityHint={erro ?? undefined}
+            onPress={abrir}
+            style={({ pressed }) => [caixa, pressed ? { opacity: 0.7 } : null]}
+          >
+            <Text
+              style={{
+                ...tipo.corpo,
+                color: valor ? c.texto : c.suave,
+                flex: 1,
+              }}
+            >
+              {valor || t('campo_data_escolher')}
+            </Text>
+            <Icone nome="calendario" tamanho={d.icone.p} cor={c.suave} />
+          </Pressable>
+        )}
+        {opcional && valor ? (
+          <BotaoIcone
+            icone="fechar"
+            variante="suave"
+            rotulo={t('campo_data_tirar')}
+            aoPremir={() => aoMudar('')}
+            testID={testID ? `${testID}-tirar` : undefined}
           />
-        </View>
-      ) : (
-        <Pressable
-          testID={testID}
-          accessibilityRole="button"
-          accessibilityLabel={rotulo}
-          accessibilityValue={{ text: valor || t('campo_data_escolher') }}
-          accessibilityHint={erro ?? undefined}
-          onPress={abrir}
-          style={({ pressed }) => [caixa, pressed ? { opacity: 0.7 } : null]}
-        >
-          <Text style={{ ...tipo.corpo, color: valor ? c.texto : c.suave, flex: 1 }}>{valor || t('campo_data_escolher')}</Text>
-          <Icone nome="calendario" tamanho={d.icone.p} cor={c.suave} />
-        </Pressable>
-      )}
+        ) : null}
+      </View>
       {erro ? (
         <Text accessibilityLiveRegion="polite" style={{ ...tipo.ajuda, color: c.perigo }}>
           {erro}

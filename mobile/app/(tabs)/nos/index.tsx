@@ -1,12 +1,14 @@
 // Nós: liga o ecrã (src/ecras/Nos.tsx) ao espaço, ao tema deste telemóvel e à api.
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Share } from 'react-native';
-import { api, traduzirErro } from '../../../src/api';
+import { api, traduzirErro, type Contagem, type ResumoNos } from '../../../src/api';
 import { Nos } from '../../../src/ecras/Nos';
 import { useEspaco } from '../../../src/estado/espaco';
 import { hojeLocal } from '../../../src/lib/datas';
 import { nomeDoEspaco } from '../../../src/lib/espaco';
+import { proximaContagemDe } from '../../../src/objetivos/contagens';
+import { perguntaDeHoje } from '../../../src/perguntas/estado';
 import { IconeDoEspaco } from '../../../src/nos/IconeEspaco';
 import { t } from '../../../src/textos';
 import { useTema } from '../../../src/tema';
@@ -27,6 +29,38 @@ export default function NosRota() {
       vivo = false;
     };
   }, []);
+
+  // "Para os dois": os números, a pergunta de hoje e as contagens, pedidos sempre que Nós ganha foco
+  // (ao voltar das perguntas ou dos objetivos já vêm atualizados). Se falharem, fica o que havia: o
+  // bloco aparece sem números e a próxima contagem só com o aniversário (que vem do espaço).
+  const [resumo, setResumo] = useState<ResumoNos | null>(null);
+  const [perguntaHoje, setPerguntaHoje] = useState<{ id: string; texto: string } | null>(null);
+  const [contagens, setContagens] = useState<Contagem[]>([]);
+  useFocusEffect(
+    useCallback(() => {
+      let vivo = true;
+      api.resumoNos().then(
+        (r) => vivo && setResumo(r),
+        () => {},
+      );
+      api.perguntas().then(
+        (l) => {
+          if (!vivo) return;
+          // Na data do telemóvel: a de amanhã, que o servidor já manda, ainda não se mostra.
+          const q = perguntaDeHoje(l, hojeLocal());
+          setPerguntaHoje(q ? { id: q.id, texto: q.texto } : null);
+        },
+        () => {},
+      );
+      api.contagens().then(
+        (l) => vivo && setContagens(l),
+        () => {},
+      );
+      return () => {
+        vivo = false;
+      };
+    }, []),
+  );
 
   const codigo = espaco?.codigo ?? null;
   const aoEnviarCodigo = useCallback(() => {
@@ -56,6 +90,14 @@ export default function NosRota() {
         await recarregar();
       }}
       erroDe={traduzirErro}
+      resumo={resumo}
+      perguntaHoje={perguntaHoje}
+      aoPerguntas={() => router.push('/nos/perguntas')}
+      aoPerguntaHoje={(id) => router.push(`/nos/perguntas/${encodeURIComponent(id)}`)}
+      proximaContagem={proximaContagemDe(contagens, espaco?.inicioRelacao ?? null, hojeLocal())}
+      aoContagens={() => router.push('/nos/contagens')}
+      aoObjetivos={() => router.push('/nos/objetivos')}
+      aoCapsulas={() => router.push('/nos/capsulas')}
     />
   );
 }
