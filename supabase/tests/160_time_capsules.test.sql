@@ -493,6 +493,8 @@ begin
   perform tests.as_admin();
   select count(*) into n from notifications where recipient_id = r and sent_at is null and kind = 'capsule_ready';
   assert n = 1, 'falta o aviso pendente do R antes de sair: ' || n;
+  select count(*) into n from notifications where recipient_id = m and sent_at is null and kind = 'capsule_ready';
+  assert n = 1, 'falta o aviso pendente da M antes de sair: ' || n;
 
   perform tests.as_service(); perform leave_space_db(m, e); perform tests.as_admin();
 
@@ -502,6 +504,9 @@ begin
   assert n = 2, 'as do R para a M deviam ficar: ' || n;
   select count(*) into n from notifications where recipient_id = r and sent_at is null and kind in ('capsule_ready', 'capsule_opened');
   assert n = 0, 'ficaram avisos pendentes ligados às cápsulas de quem saiu: ' || n;
+  -- e o `capsule_ready` pendente de quem saiu (da cápsula do R para ela) também não fica
+  select count(*) into n from notifications where recipient_id = m and sent_at is null and kind = 'capsule_ready';
+  assert n = 0, 'ficou o aviso pendente de quem saiu: ' || n;
   -- o aviso já enviado fica, sem o nome de quem saiu
   select * into a from notifications where recipient_id = r and sent_at is not null and kind = 'capsule_opened';
   assert found, 'o aviso enviado devia continuar';
@@ -522,13 +527,72 @@ begin
   perform tests.as_admin();
 end $$;
 
--- apagar_conta: as que escrevi e as que eram para mim vão com a conta
+-- apagar_conta: as que escrevi vão com a conta; as que o par me escreveu são dele e ficam com ele
 do $$
 declare r uuid := tests.make_user('r1613@t', 'R'); m uuid := tests.make_user('m1613@t', 'M', 'she');
-  e uuid := tests.casal16(r, m); da_m uuid := tests.capsula16(m, 'Da M', 'x'); do_r uuid := tests.capsula16(r, 'Do R', 'x'); n int;
+  e uuid := tests.casal16(r, m); d date := tests.hoje16() + 1;
+  da_m uuid := tests.capsula16(m, 'Da M', 'x'); do_r uuid := tests.capsula16(r, 'Do R', 'carta do R');
+  do_r2 uuid := tests.capsula16(r, 'Do R, outra', 'outra do R'); t time_capsules; l record; j jsonb; n int;
 begin
+  -- como `delete-account`: primeiro sai do espaço, depois a conta é apagada
+  perform tests.as_service(); perform leave_space_db(m, e); perform tests.as_admin();
   delete from auth.users where id = m;
-  select count(*) into n from time_capsules where id in (da_m, do_r); assert n = 0, 'ficaram cápsulas da conta apagada: ' || n;
+  select count(*) into n from time_capsules where id = da_m; assert n = 0, 'a da conta apagada ficou';
+  select * into t from time_capsules where id = do_r;
+  assert found and t.recipient_id is null and t.author_id = r and t.body = 'carta do R',
+    'a carta do R devia ficar, sem destinatário: ' || row_to_json(t)::text;
+
+  perform tests.as_user(r);
+  select count(*) into n from capsules_list(); assert n = 2, 'R devia continuar a ver as suas 2: ' || n;
+  select * into l from capsules_list() where id = do_r;
+  assert l.body = 'carta do R' and l.recipient_id is null and l.ready is false and l.editable is false,
+    row_to_json(l)::text;
+  j := export_my_data();
+  assert jsonb_array_length(j -> 'time_capsules') = 2 and j::text like '%carta do R%', (j -> 'time_capsules')::text;
+  -- parada: não se edita, não avisa ninguém; quem a escreveu ainda a pode apagar
+  perform tests.throws(format('select update_capsule(%L, %L, %L, %L)', do_r, 't', 'c', d + 1), 'space_closed');
+  perform tests.as_service();
+  n := create_capsule_notices(tests.instante16(d + 1, '12:00'));
+  perform tests.as_admin();
+  assert (select count(*) from time_capsules where id in (do_r, do_r2) and ready_notified_at is not null) = 0,
+    'avisou uma cápsula sem destinatário';
+  perform tests.as_user(r);
+  perform delete_capsule(do_r2);
+  select count(*) into n from capsules_list(); assert n = 1;
+  perform tests.as_admin();
+end $$;
+
+-- sem_destinatario_bloqueada: mesmo com o espaço aberto, sem quem a receba não se edita
+do $$
+declare r uuid := tests.make_user('r1613b@t', 'R'); m uuid := tests.make_user('m1613b@t', 'M', 'she');
+  e uuid := tests.casal16(r, m); c uuid := tests.capsula16(r, 'Do R', 'x'); l record;
+begin
+  update time_capsules set recipient_id = null where id = c;
+  perform tests.as_user(r);
+  select * into l from capsules_list();
+  assert l.editable is false and l.ready is false and l.body = 'x', row_to_json(l)::text;
+  perform tests.throws(format('select update_capsule(%L, %L, %L, %L)', c, 't', 'c', tests.hoje16() + 1), 'capsule_locked');
+  perform tests.as_admin();
+end $$;
+
+-- anterior_so_leitura: num espaço anterior (arquivado) lê-se, mas não se edita nem se apaga
+do $$
+declare r uuid := tests.make_user('r1613c@t', 'R'); m uuid := tests.make_user('m1613c@t', 'M', 'she');
+  e uuid := tests.casal16(r, m); c uuid := tests.capsula16(r, 'Do R', 'antiga'); novo spaces; n int;
+begin
+  -- o par saiu; o R começa um espaço novo e o anterior fica arquivado para ele
+  perform tests.as_service(); perform leave_space_db(m, e);
+  perform tests.as_user(r); novo := create_space();
+  perform tests.as_admin();
+  assert (select status from members where space_id = e and user_id = r) = 'archived';
+  perform tests.as_user(r);
+  assert my_space() = novo.id;
+  assert (select body from capsules_list(e)) = 'antiga', 'o espaço anterior devia ler-se';
+  select count(*) into n from capsules_list(); assert n = 0;
+  perform tests.throws(format('select update_capsule(%L, %L, %L, %L)', c, 't', 'c', tests.hoje16() + 1), 'not_found');
+  perform tests.throws(format('select delete_capsule(%L)', c), 'not_found');
+  perform tests.as_admin();
+  assert (select title || '/' || body from time_capsules where id = c) = 'Do R/antiga', 'mexeu num espaço anterior';
 end $$;
 
 -- exportar

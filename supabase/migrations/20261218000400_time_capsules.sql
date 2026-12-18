@@ -10,11 +10,13 @@
 -- 1. Tabela ------------------------------------------------------------------------------------------
 
 -- `ready_notified_at`: quando se criou o aviso "tens uma cápsula para abrir" (para não repetir).
+-- `recipient_id` fica nulo (`on delete set null`) se quem recebe apagar a conta: a carta é de quem a
+-- escreveu e fica com ele (na lista e na cópia), parada: sem "para abrir", sem edição e sem aviso.
 create table time_capsules (
   id uuid primary key default gen_random_uuid(),
   space_id uuid not null references spaces (id) on delete cascade,
   author_id uuid not null references auth.users (id) on delete cascade,
-  recipient_id uuid not null references auth.users (id) on delete cascade,
+  recipient_id uuid references auth.users (id) on delete set null,
   title text not null check (char_length(btrim(title)) between 1 and 60),
   body text not null check (char_length(btrim(body)) between 1 and 5000),
   open_on date not null,
@@ -125,10 +127,12 @@ declare
   v_body text := btrim(p_body);
   today date;
 begin
-  select * into c from time_capsules where id = p_id and author_id = uid for update;
-  if uid is null or not found or not private.is_member(c.space_id) then raise exception 'not_found'; end if;
+  -- só no meu espaço ativo: um espaço anterior (arquivado) é só para ler
+  select * into c from time_capsules where id = p_id and author_id = uid and space_id = my_space() for update;
+  if uid is null or not found then raise exception 'not_found'; end if;
   if (select e.closed from spaces e where e.id = c.space_id) then raise exception 'space_closed'; end if;
-  if c.opened_at is not null or c.open_on <= private.today_of(c.recipient_id) then
+  -- (sem quem a receba, porque apagou a conta, a cápsula fica como está)
+  if c.opened_at is not null or c.recipient_id is null or c.open_on <= private.today_of(c.recipient_id) then
     raise exception 'capsule_locked';
   end if;
 
@@ -155,16 +159,16 @@ begin
   end if;
 end $$;
 
--- Só quem escreveu, enquanto ninguém a abriu (mesmo que já esteja pronta para quem recebe, e mesmo
--- num espaço fechado: o que é meu posso sempre apagar). Depois de aberta, fica.
+-- Só quem escreveu, no seu espaço ativo, enquanto ninguém a abriu (mesmo que já esteja pronta para
+-- quem recebe, e mesmo com o espaço fechado: o que é meu posso apagar). Depois de aberta, fica.
 create function delete_capsule(p_id uuid) returns void
 language plpgsql security definer set search_path = public as $$
 declare
   uid uuid := auth.uid();
   c time_capsules;
 begin
-  select * into c from time_capsules where id = p_id and author_id = uid for update;
-  if uid is null or not found or not private.is_member(c.space_id) then raise exception 'not_found'; end if;
+  select * into c from time_capsules where id = p_id and author_id = uid and space_id = my_space() for update;
+  if uid is null or not found then raise exception 'not_found'; end if;
   if c.opened_at is not null then raise exception 'capsule_locked'; end if;
 
   delete from time_capsules where id = p_id;
@@ -178,7 +182,8 @@ end $$;
 -- que são para mim. É aqui que a carta se esconde, e `open_capsule` devolve a linha por esta função:
 --   - `body` só vem se a escrevi, ou se é para mim e o dia já chegou no meu fuso;
 --   - `ready`: é para mim e o dia já chegou (aberta ou por abrir);
---   - `editable`: escrevi-a, ninguém a abriu e ainda não é o dia para quem a recebe.
+--   - `editable`: escrevi-a, ninguém a abriu e ainda não é o dia para quem a recebe (nunca, se quem
+--     a recebia apagou a conta). Diz só se a data deixa; `update_capsule` exige ainda o espaço ativo.
 create function capsules_list(p_space uuid default null) returns table (
   id uuid, author_id uuid, recipient_id uuid, title text, body text, open_on date,
   opened_at timestamptz, created_at timestamptz, ready boolean, editable boolean
@@ -195,8 +200,9 @@ begin
     c.id, c.author_id, c.recipient_id, c.title,
     case when c.author_id = uid or (c.recipient_id = uid and c.open_on <= private.today_of(uid)) then c.body end as body,
     c.open_on, c.opened_at, c.created_at,
-    (c.recipient_id = uid and c.open_on <= private.today_of(uid)) as ready,
-    (c.author_id = uid and c.opened_at is null and c.open_on > private.today_of(c.recipient_id)) as editable
+    coalesce(c.recipient_id = uid and c.open_on <= private.today_of(uid), false) as ready,
+    (c.author_id = uid and c.opened_at is null and c.recipient_id is not null
+      and c.open_on > private.today_of(coalesce(c.recipient_id, uid))) as editable
   from time_capsules c
   where c.space_id = v_space and (c.author_id = uid or c.recipient_id = uid)
   order by c.open_on, c.created_at, c.id;
@@ -245,7 +251,7 @@ declare n int;
 begin
   with candidates as (
     select c.id
-    from time_capsules c
+    from time_capsules c -- (sem `recipient_id`, a conta foi apagada: não há a quem avisar)
     join members m on m.space_id = c.space_id and m.user_id = c.recipient_id and m.status = 'active'
     join spaces e on e.id = c.space_id and not e.closed
     join profiles p on p.user_id = c.recipient_id
@@ -398,6 +404,10 @@ begin
 
   -- cápsulas: as que escrevi saem comigo (abertas ou não); as que o par me escreveu são dele e ficam
   delete from time_capsules where space_id = p_space and author_id = p_user;
+  -- e os meus avisos "tens uma cápsula para abrir" deste espaço que ainda não saíram
+  delete from notifications a
+    where a.recipient_id = p_user and a.sent_at is null and a.kind = 'capsule_ready'
+      and a.data ->> 'capsule_id' in (select c.id::text from time_capsules c where c.space_id = p_space);
 
   update spaces set icon_photo = null
     where id = p_space and starts_with(coalesce(icon_photo, ''), p_space::text || '/' || p_user::text || '/');

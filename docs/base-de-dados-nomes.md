@@ -271,8 +271,8 @@ cumprido com `done_by` nulo.
 | Tabela | `time_capsules` | `space_id`, `author_id`, `recipient_id`, `title`, `body`, `open_on`, `opened_at`, `ready_notified_at`, `created_at`, `updated_at`. Sem políticas nem permissões para a app: só as funções lhe chegam |
 | Índices | `time_capsules_space_idx`, `time_capsules_author_idx`, `time_capsules_recipient_idx`, `time_capsules_pending_notice_idx` | O último é parcial: `(open_on)` das que estão por abrir e por avisar |
 | Funções (RPC) | `write_capsule(p_title, p_body, p_open_on)` → `uuid` | Para o par ativo no meu espaço |
-| | `update_capsule(p_id, p_title, p_body, p_open_on)` | Só quem escreveu, até ficar pronta para quem recebe. O intervalo da data só se verifica se a data mudar; mudar a data apaga o aviso `capsule_ready` pendente |
-| | `delete_capsule(p_id)` | Só quem escreveu, enquanto ninguém a abriu (mesmo já pronta, mesmo num espaço fechado) |
+| | `update_capsule(p_id, p_title, p_body, p_open_on)` | Só quem escreveu, no espaço ativo (um espaço anterior é só para ler), até ficar pronta para quem recebe. O intervalo da data só se verifica se a data mudar; mudar a data apaga o aviso `capsule_ready` pendente |
+| | `delete_capsule(p_id)` | Só quem escreveu, no espaço ativo, enquanto ninguém a abriu (mesmo já pronta, mesmo com o espaço fechado) |
 | | `capsules_list(p_space)` → `id, author_id, recipient_id, title, body, open_on, opened_at, created_at, ready, editable` | `body` só vem se a escrevi, ou se é para mim e o dia já chegou no meu fuso |
 | | `open_capsule(p_id)` → as mesmas colunas | Só quem recebe, a partir do dia; a primeira vez marca `opened_at` e avisa quem escreveu |
 | | `nos_summary()` | `capsules_to_open` passa a contar as que tenho para abrir |
@@ -289,7 +289,9 @@ cumprido com `done_by` nulo.
 
 "Para abrir" (`ready`), o fecho da edição (`editable`) e o aviso das 9h seguem o fuso de quem recebe.
 Ao sair de um espaço, as cápsulas que escrevi saem comigo (abertas ou não) e as que o par me escreveu
-ficam com ele.
+ficam com ele; os meus avisos `capsule_ready` pendentes desse espaço apagam-se. Se quem recebe apagar a
+conta, `recipient_id` fica nulo (`on delete set null`): a carta continua na lista e na cópia de quem a
+escreveu, sem `ready`, sem `editable` e sem aviso.
 
 ## O que ficou em português, de propósito
 
