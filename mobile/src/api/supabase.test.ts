@@ -312,6 +312,75 @@ describe('objetivos e contagens', () => {
   });
 });
 
+describe('cápsulas do tempo', () => {
+  const linha = {
+    id: 'k1', author_id: 'u2', recipient_id: 'u1', title: 'Para ti', body: 'Olá.', open_on: '2026-12-18',
+    opened_at: '2026-12-18T09:30:00Z', created_at: '2026-11-01T10:00:00Z', ready: true, editable: false,
+  };
+  const nova = { titulo: 'Para ti', texto: 'Olá.', abreEm: '2027-02-14' };
+
+  it('capsulas lê por capsules_list, do meu espaço ou do que for pedido', async () => {
+    mockRpc.mockResolvedValue({ data: [linha, { ...linha, id: 'k2', body: null, opened_at: null, ready: false }], error: null });
+    const api = abrirApp();
+    const cs = await api.capsulas();
+    expect(mockRpc).toHaveBeenLastCalledWith('capsules_list', { p_space: undefined });
+    expect(cs.map((c) => [c.id, c.texto, c.pronta])).toEqual([['k1', 'Olá.', true], ['k2', null, false]]);
+    await api.capsulas('e-antigo');
+    expect(mockRpc).toHaveBeenLastCalledWith('capsules_list', { p_space: 'e-antigo' });
+    mockRpc.mockResolvedValue({ data: null, error: null });
+    expect(await api.capsulas()).toEqual([]);
+  });
+
+  it('escreverCapsula chama write_capsule e devolve o id', async () => {
+    mockRpc.mockResolvedValue({ data: 'k9', error: null });
+    expect(await abrirApp().escreverCapsula(nova)).toBe('k9');
+    expect(mockRpc).toHaveBeenCalledWith('write_capsule', { p_title: 'Para ti', p_body: 'Olá.', p_open_on: '2027-02-14' });
+  });
+
+  it('editarCapsula e apagarCapsula chamam update_capsule e delete_capsule', async () => {
+    const api = abrirApp();
+    await api.editarCapsula('k1', nova);
+    expect(mockRpc).toHaveBeenLastCalledWith('update_capsule', { p_id: 'k1', p_title: 'Para ti', p_body: 'Olá.', p_open_on: '2027-02-14' });
+    await api.apagarCapsula('k1');
+    expect(mockRpc).toHaveBeenLastCalledWith('delete_capsule', { p_id: 'k1' });
+  });
+
+  it('abrirCapsula devolve a primeira linha de open_capsule; sem linha, nao_encontrado', async () => {
+    mockRpc.mockResolvedValue({ data: [linha], error: null });
+    const api = abrirApp();
+    expect(await api.abrirCapsula('k1')).toEqual({
+      id: 'k1', autorId: 'u2', destinatarioId: 'u1', titulo: 'Para ti', texto: 'Olá.', abreEm: '2026-12-18',
+      abertaEm: '2026-12-18T09:30:00Z', criadaEm: '2026-11-01T10:00:00Z', pronta: true, editavel: false,
+    });
+    expect(mockRpc).toHaveBeenLastCalledWith('open_capsule', { p_id: 'k1' });
+    mockRpc.mockResolvedValue({ data: [], error: null });
+    expect(await codigoDoErro(api.abrirCapsula('k1'))).toBe('nao_encontrado');
+  });
+
+  it('os erros do servidor viram os códigos da app', async () => {
+    const api = abrirApp();
+    const casos: [string, string, () => Promise<unknown>][] = [
+      ['no_partner', 'sem_par', () => api.escreverCapsula(nova)],
+      ['open_date_out_of_range', 'data_fora_do_limite', () => api.escreverCapsula(nova)],
+      ['capsule_locked', 'capsula_bloqueada', () => api.editarCapsula('k1', nova)],
+      ['not_found', 'nao_encontrado', () => api.apagarCapsula('k1')],
+      ['capsule_not_ready', 'capsula_por_abrir', () => api.abrirCapsula('k1')],
+    ];
+    for (const [bd, app, chamar] of casos) {
+      mockRpc.mockResolvedValue({ data: null, error: { message: bd } });
+      expect(await codigoDoErro(chamar())).toBe(app);
+    }
+  });
+
+  it('nada das cápsulas fica guardado no aparelho', async () => {
+    mockRpc.mockResolvedValue({ data: [linha], error: null });
+    const api = abrirApp();
+    await api.capsulas();
+    await api.abrirCapsula('k1');
+    expect(await AsyncStorage.getAllKeys()).toEqual([]);
+  });
+});
+
 describe('funções Edge', () => {
   it('correm sempre em Frankfurt (region: eu-central-1), não na região mais perto do telemóvel', async () => {
     await abrirApp().sairDoEspaco();

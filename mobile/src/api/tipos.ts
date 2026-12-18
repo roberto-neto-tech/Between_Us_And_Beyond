@@ -132,3 +132,26 @@ export type Contagem = {
 };
 
 export type NovaContagem = Omit<Contagem, 'id' | 'autorId'>;
+
+/** Uma carta para o par que só abre numa data. */
+export type Capsula = {
+  id: string;
+  autorId: string;
+  /** Nulo se quem a recebia apagou a conta: a carta fica com quem a escreveu. */
+  destinatarioId: string | null;
+  titulo: string;
+  /** Nulo para quem a recebe enquanto não chega o dia; quem a escreveu lê sempre. */
+  texto: string | null;
+  /** AAAA-MM-DD */
+  abreEm: string;
+  /** ISO 8601; nulo enquanto ninguém a abriu. */
+  abertaEm: string | null;
+  /** ISO 8601 */
+  criadaEm: string;
+  /** É para mim e o dia já chegou (aberta ou por abrir). */
+  pronta: boolean;
+  /** Escrevi-a, ninguém a abriu e ainda não é o dia para quem a recebe. */
+  editavel: boolean;
+};
+
+export type NovaCapsula = { titulo: string; texto: string; abreEm: string };

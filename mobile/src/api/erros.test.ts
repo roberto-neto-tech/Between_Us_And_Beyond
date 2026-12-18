@@ -66,6 +66,28 @@ describe('traduzirErro', () => {
     expect(traduzirErro(new ErroApp('pergunta_com_respostas'))).toBe('Já há respostas a esta pergunta; por isso fica.');
   });
 
+  // As cápsulas do tempo: código da base de dados → código da app → texto.
+  const capsulas: [string, string, string][] = [
+    ['no_partner', 'sem_par', 'Convida o teu par primeiro: as cápsulas são para ele ou para ela.'],
+    ['empty_title', 'titulo_vazio', 'Dá-lhe um título.'],
+    ['title_too_long', 'titulo_longo', 'Esse título é demasiado longo. Encurta-o um pouco.'],
+    ['open_date_out_of_range', 'data_fora_do_limite', 'Escolhe uma data entre amanhã e daqui a 10 anos.'],
+    ['capsule_locked', 'capsula_bloqueada', 'Esta cápsula já está pronta a abrir; já não se muda.'],
+    ['capsule_not_ready', 'capsula_por_abrir', 'Ainda não é o dia de abrir esta cápsula.'],
+    ['not_found', 'nao_encontrado', 'Isto já não está aqui. Volta atrás e abre a lista outra vez.'],
+  ];
+  it.each(capsulas)('cápsulas: %s é %s, com texto próprio', (bd, app, texto) => {
+    expect(codigoDaBd(bd)).toBe(app);
+    expect(traduzirErro({ message: bd })).toBe(texto);
+    expect(traduzirErro(new ErroApp(app))).toBe(texto);
+  });
+
+  it('os erros de título servem qualquer secção: sem "momento" e sem limites por preencher', () => {
+    for (const c of ['titulo_vazio', 'titulo_longo']) {
+      expect(traduzirErro(new ErroApp(c))).not.toMatch(/momento|\{|\d/);
+    }
+  });
+
   it('traduz demo_indisponivel', () => {
     expect(traduzirErro(new ErroApp('demo_indisponivel'))).toMatch(/demonstração/);
   });

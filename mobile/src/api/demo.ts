@@ -9,7 +9,7 @@ import type { Api } from './api';
 import { ErroApp } from './erros';
 import { limparContagem, limparObjetivo } from '../objetivos/validar';
 import { baralhoParaBd, categoriaParaBd, tratamentoParaBd } from './mapeadores';
-import type { Baralho, CategoriaObjetivo, Contagem, DiaDiario, Espaco, Momento, Objetivo, Perfil, Pergunta, RespostaPergunta } from './tipos';
+import type { Baralho, Capsula, CategoriaObjetivo, Contagem, DiaDiario, Espaco, Momento, Objetivo, Perfil, Pergunta, RespostaPergunta } from './tipos';
 
 export const DEMO_EU = 'demo-rita';
 export const DEMO_PAR = 'demo-tiago';
@@ -20,6 +20,10 @@ const MAX_TEXTO = 2000;
 /** Os mesmos limites de `questions` (pergunta nossa) e `answer_question` no servidor. */
 const MAX_PERGUNTA_NOSSA = 200;
 const MAX_RESPOSTA = 1000;
+/** Os mesmos limites de `write_capsule` no servidor. */
+const MAX_TITULO_CAPSULA = 60;
+const MAX_CARTA = 5000;
+const ANOS_CAPSULA = 10;
 
 const FOTOS: Record<string, ImageSourcePropType> = {
   'demo/por-do-sol.jpg': require('../../assets/demo/por-do-sol.jpg'),
@@ -194,6 +198,33 @@ const CONTAGENS: [string, string, string, string | null, boolean, number][] = [
 /** Há quantos anos nasceu o Tiago (a contagem anual guarda o dia em que nasceu). */
 const IDADE_DO_TIAGO = 33;
 
+// [id, quem escreveu, título, carta, escrita há quantos dias, abre daqui a quantos dias (negativo = o
+// dia já chegou), aberta há quantos dias]. Duas do Tiago para a Rita (uma pronta por abrir e uma que
+// só abre daqui a 2 meses) e duas da Rita para o Tiago (uma que ele já abriu e uma que ainda dá para
+// mudar).
+const CAPSULAS: [string, string, string, string, number, number, number | null][] = [
+  [
+    'demo-k-1',
+    DEMO_PAR,
+    'Para abrires num dia qualquer',
+    'Rita, escrevo isto na varanda, contigo a dormir lá dentro. Quando abrires, lembra-te de que hoje fui muito feliz ao teu lado. Guarda-me um abraço para quando chegar a casa.',
+    20,
+    -1,
+    null,
+  ],
+  ['demo-k-2', DEMO_PAR, 'Para o Dia dos Namorados', 'Se estás a ler isto, já é fevereiro e eu ainda gosto mais de ti do que em dezembro. O jantar hoje é por minha conta.', 3, 61, null],
+  [
+    'demo-k-3',
+    DEMO_EU,
+    'Para depois da tua entrevista',
+    'Tiago, corra como correr, eu já tenho orgulho em ti. Logo há bolo de chocolate à tua espera.',
+    21,
+    -7,
+    7,
+  ],
+  ['demo-k-4', DEMO_EU, 'Para o nosso verão', 'Quando abrires isto já devemos ter os pés na areia. Prometo não me queixar da água fria.', 2, 200, null],
+];
+
 type LinhaResposta = { perguntaId: string; eu: string | null; euEm: string | null; par: string | null; parEm: string | null };
 
 const copia = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
@@ -268,6 +299,18 @@ export function criarApiDemo(hoje: () => string = hojeLocal): Api {
     emoji,
     anual,
   }));
+  // Guardadas com a carta sempre; é `capsulaParaFora` que a esconde.
+  type LinhaCapsula = Omit<Capsula, 'texto' | 'pronta' | 'editavel'> & { texto: string };
+  let capsulas: LinhaCapsula[] = CAPSULAS.map(([id, autorId, titulo, texto, escrita, abre, aberta]) => ({
+    id,
+    autorId,
+    destinatarioId: autorId === DEMO_EU ? DEMO_PAR : DEMO_EU,
+    titulo,
+    texto,
+    abreEm: haDias(criadoEm, -abre),
+    abertaEm: aberta === null ? null : `${haDias(criadoEm, aberta)}T09:20:00.000Z`,
+    criadaEm: `${haDias(criadoEm, escrita)}T22:15:00.000Z`,
+  }));
   // Hora das respostas dadas agora: sempre depois das iniciais e a crescer, para a ordem ser estável.
   let respondidas = 0;
   const agora = () => {
@@ -296,6 +339,30 @@ export function criarApiDemo(hoje: () => string = hojeLocal): Api {
     parResposta: l.eu !== null ? l.par : null,
     parEm: l.eu !== null ? l.parEm : null,
   });
+  // A regra das cápsulas, como `capsules_list` (os dois estão no mesmo fuso, por isso o dia é o mesmo):
+  // a carta só sai para quem a escreveu, ou para quem a recebe a partir do dia.
+  const capsulaParaFora = (c: LinhaCapsula): Capsula => {
+    const chegou = c.abreEm <= hoje();
+    const pronta = c.destinatarioId === DEMO_EU && chegou;
+    return {
+      ...c,
+      texto: c.autorId === DEMO_EU || pronta ? c.texto : null,
+      pronta,
+      editavel: c.autorId === DEMO_EU && c.abertaEm === null && !chegou,
+    };
+  };
+  // Os limites de `write_capsule` e `update_capsule`, pela mesma ordem; a data só quando `verData`.
+  const capsulaLimpa = (c: { titulo: string; texto: string; abreEm: string }, verData: boolean) => {
+    const titulo = c.titulo.trim();
+    const texto = c.texto.trim();
+    if (titulo.length === 0) throw new ErroApp('titulo_vazio');
+    if (titulo.length > MAX_TITULO_CAPSULA) throw new ErroApp('titulo_longo');
+    if (texto.length === 0) throw new ErroApp('texto_vazio');
+    if (texto.length > MAX_CARTA) throw new ErroApp('texto_longo');
+    // De amanhã a 10 anos.
+    if (verData && (c.abreEm < haDias(hoje(), -1) || c.abreEm > anosAntes(hoje(), -ANOS_CAPSULA))) throw new ErroApp('data_fora_do_limite');
+    return { titulo, texto, abreEm: c.abreEm };
+  };
   const maisRecente = (l: LinhaResposta) => [l.euEm, l.parEm].filter((x): x is string => x !== null).sort().pop() ?? '';
   const ordenados = () => [...momentos].sort((a, b) => (a.dia < b.dia ? 1 : a.dia > b.dia ? -1 : 0));
 
@@ -440,12 +507,11 @@ export function criarApiDemo(hoje: () => string = hojeLocal): Api {
       if (!p || p.baralho !== 'nossas' || p.autorId !== DEMO_EU || comRespostas) throw new ErroApp('pergunta_com_respostas');
       perguntas = perguntas.filter((x) => x.id !== id);
     },
-    // As cápsulas ainda não existem na demonstração.
     resumoNos: async () => ({
       perguntasPorResponder: respostas.filter((l) => l.par !== null && l.eu === null).length,
       objetivosCumpridos: objetivos.filter((o) => o.cumpridoEm !== null).length,
       objetivosTotal: objetivos.length,
-      capsulasParaAbrir: 0,
+      capsulasParaAbrir: capsulas.filter((c) => c.destinatarioId === DEMO_EU && c.abertaEm === null && c.abreEm <= hoje()).length,
     }),
 
     // --- objetivos e contagens ---
@@ -504,6 +570,42 @@ export function criarApiDemo(hoje: () => string = hojeLocal): Api {
       contagens = contagens.filter((c) => c.id !== id);
     },
 
+    // --- cápsulas do tempo ---
+    // Pela ordem do servidor: a data de abrir e depois a de criação.
+    capsulas: async () =>
+      [...capsulas].sort((a, b) => a.abreEm.localeCompare(b.abreEm) || a.criadaEm.localeCompare(b.criadaEm)).map(capsulaParaFora),
+    async escreverCapsula(c) {
+      const limpa = capsulaLimpa(c, true);
+      const nova: LinhaCapsula = { ...limpa, id: `demo-k-nova-${seguinte++}`, autorId: DEMO_EU, destinatarioId: DEMO_PAR, abertaEm: null, criadaEm: agora() };
+      capsulas = [...capsulas, nova];
+      return nova.id;
+    },
+    async editarCapsula(id, c) {
+      // Como no servidor: só o que escrevi (senão é como se não existisse) e só enquanto ninguém a
+      // abriu e não chegou o dia; a data só se verifica quando muda.
+      const atual = capsulas.find((x) => x.id === id);
+      if (!atual || atual.autorId !== DEMO_EU) throw new ErroApp('nao_encontrado');
+      if (atual.abertaEm !== null || atual.abreEm <= hoje()) throw new ErroApp('capsula_bloqueada');
+      const limpa = capsulaLimpa(c, c.abreEm !== atual.abreEm);
+      capsulas = capsulas.map((x) => (x.id === id ? { ...atual, ...limpa } : x));
+    },
+    async apagarCapsula(id) {
+      // Só o que escrevi e enquanto ninguém a abriu, mesmo que já esteja pronta para o par.
+      const atual = capsulas.find((x) => x.id === id);
+      if (!atual || atual.autorId !== DEMO_EU) throw new ErroApp('nao_encontrado');
+      if (atual.abertaEm !== null) throw new ErroApp('capsula_bloqueada');
+      capsulas = capsulas.filter((x) => x.id !== id);
+    },
+    async abrirCapsula(id) {
+      // Só quem a recebe e só a partir do dia; a primeira vez marca a hora, as seguintes só leem.
+      const atual = capsulas.find((x) => x.id === id);
+      if (!atual || atual.destinatarioId !== DEMO_EU) throw new ErroApp('nao_encontrado');
+      if (atual.abreEm > hoje()) throw new ErroApp('capsula_por_abrir');
+      const aberta = atual.abertaEm === null ? { ...atual, abertaEm: agora() } : atual;
+      capsulas = capsulas.map((x) => (x.id === id ? aberta : x));
+      return capsulaParaFora(aberta);
+    },
+
     // --- conta ---
     registarDispositivo: async () => {},
     // A mesma forma (chaves em inglês) que `export_my_data` devolve na base de dados.
@@ -529,6 +631,10 @@ export function criarApiDemo(hoje: () => string = hojeLocal): Api {
       countdowns: copia(contagens.filter((c) => c.autorId === DEMO_EU)).map((c) => ({
         id: c.id, space_id: espaco.id, title: c.titulo, day: c.dia, emoji: c.emoji, yearly: c.anual,
       })),
+      // Só as cápsulas que escrevi; as que o par me escreveu são dele.
+      time_capsules: capsulas
+        .filter((c) => c.autorId === DEMO_EU)
+        .map((c) => ({ id: c.id, space_id: espaco.id, title: c.titulo, body: c.texto, open_on: c.abreEm, opened_at: c.abertaEm, created_at: c.criadaEm })),
     }),
     sairDoEspaco: async () => indisponivel(),
     apagarConta: async () => indisponivel(),

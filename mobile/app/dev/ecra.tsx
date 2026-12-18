@@ -325,7 +325,7 @@ function MomentosExemplo({ estado }: { estado: string }) {
         aoGuardar={async () => {}}
         erroDe={erroAoGuardar}
         aoFechar={nada}
-        errosIniciais={estado === 'editor-erro' ? { titulo: t('erro_titulo_vazio'), data: t('erro_data_inexistente') } : undefined}
+        errosIniciais={estado === 'editor-erro' ? { titulo: t('momentos_erro_titulo_vazio'), data: t('erro_data_inexistente') } : undefined}
         erroGeralInicial={
           estado === 'editor-erro' ? t('momentos_falta') : estado === 'editor-falha-envio' ? erroAoGuardar(new ErroEnvioFotos(new ErroApp('rede'))) : undefined
         }

@@ -43,7 +43,7 @@ const emojiLongo = (s: string) => [...s].length > MAX_EMOJI;
 /** Erro do título, ou nada. */
 function erroTitulo(titulo: string, max: number, vazio: string): string | undefined {
   if (!titulo) return vazio;
-  if (titulo.length > max) return t('erro_titulo_longo', { max });
+  if (titulo.length > max) return t('erro_titulo_longo_max', { max });
   return undefined;
 }
 

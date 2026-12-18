@@ -16,6 +16,7 @@ import { criarCacheUrls } from './cacheUrls';
 import { ErroApp, codigoDaBd, codigoDe, eErroDeRede } from './erros';
 import { erroAoConfirmarCodigo, erroAoEnviarCodigo } from './errosAuth';
 import {
+  capsulaDe,
   colunasDeEspaco,
   contagemDe,
   diaDiarioDe,
@@ -30,6 +31,7 @@ import {
   respostaDe,
   resumoNosDe,
   tratamentoParaBd,
+  type LinhaCapsula,
   type LinhaContagem,
   type LinhaDia,
   type LinhaEspaco,
@@ -489,6 +491,28 @@ export const apiSupabase: Api = {
   async apagarContagem(id) {
     const apagadas = ok(await supabase.from('countdowns').delete().eq('id', id).select('id'));
     if (!apagadas || apagadas.length === 0) throw new ErroApp('nao_autorizado');
+  },
+
+  // --- cápsulas do tempo ---
+  // Tudo pelas funções: a tabela não se lê nem se escreve diretamente, e é o servidor que esconde a
+  // carta até ao dia (e que a apara e verifica os limites). Nada disto se guarda no aparelho.
+  async capsulas(espacoId) {
+    const r = await supabase.rpc('capsules_list', { p_space: espacoId });
+    return ((ok(r) ?? []) as LinhaCapsula[]).map(capsulaDe);
+  },
+  async escreverCapsula(c) {
+    return ok(await supabase.rpc('write_capsule', { p_title: c.titulo, p_body: c.texto, p_open_on: c.abreEm })) as string;
+  },
+  async editarCapsula(id, c) {
+    ok(await supabase.rpc('update_capsule', { p_id: id, p_title: c.titulo, p_body: c.texto, p_open_on: c.abreEm }));
+  },
+  async apagarCapsula(id) {
+    ok(await supabase.rpc('delete_capsule', { p_id: id }));
+  },
+  async abrirCapsula(id) {
+    const linhas = (ok(await supabase.rpc('open_capsule', { p_id: id })) ?? []) as LinhaCapsula[];
+    if (linhas.length === 0) throw new ErroApp('nao_encontrado');
+    return capsulaDe(linhas[0]);
   },
 
   // --- conta ---

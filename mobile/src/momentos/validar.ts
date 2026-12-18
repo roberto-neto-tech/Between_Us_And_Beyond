@@ -15,7 +15,7 @@ const ouNull = (s: string) => s.trim() || null;
 export function validarMomento(f: FormMomento): { erros: ErrosMomento; dados: DadosMomento | null } {
   const erros: ErrosMomento = {};
   const titulo = f.titulo.trim();
-  if (!titulo) erros.titulo = t('erro_titulo_vazio');
+  if (!titulo) erros.titulo = t('momentos_erro_titulo_vazio');
   const dia = lerData(f.data);
   if (!f.data.trim()) erros.data = t('erro_data_vazia');
   // Formato incompleto e data que não existe (ex.: 31/02) têm mensagens diferentes.

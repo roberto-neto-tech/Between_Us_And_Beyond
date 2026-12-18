@@ -145,8 +145,14 @@ describe('api de demonstração', () => {
       custom_questions: Record<string, unknown>[];
       goals: Record<string, unknown>[];
       countdowns: Record<string, unknown>[];
+      time_capsules: Record<string, unknown>[];
     };
-    expect(Object.keys(dados)).toEqual(['profile', 'diary', 'moments', 'question_answers', 'custom_questions', 'goals', 'countdowns']);
+    expect(Object.keys(dados)).toEqual(['profile', 'diary', 'moments', 'question_answers', 'custom_questions', 'goals', 'countdowns', 'time_capsules']);
+    // Só as cápsulas que a Rita escreveu (2), com a carta; as que o Tiago lhe escreveu são dele.
+    const escritas = (await api.capsulas()).filter((c) => c.autorId === DEMO_EU);
+    expect(dados.time_capsules.map((c) => c.id).sort()).toEqual(escritas.map((c) => c.id).sort());
+    expect(Object.keys(dados.time_capsules[0])).toEqual(['id', 'space_id', 'title', 'body', 'open_on', 'opened_at', 'created_at']);
+    expect(dados.time_capsules.every((c) => typeof c.body === 'string')).toBe(true);
     expect(dados.profile).toEqual({ name: expect.any(String), pronoun: expect.stringMatching(/^(he|she|neutral)$/) });
     expect(Object.keys(dados.diary[0])).toEqual(['space_id', 'day', 'body']);
     const meus = (await api.momentos()).filter((m) => m.autorId === DEMO_EU);
@@ -251,7 +257,7 @@ describe('api de demonstração', () => {
 
   it('demo_resumo', async () => {
     const api = nova();
-    expect(await api.resumoNos()).toEqual({ perguntasPorResponder: 1, objetivosCumpridos: 3, objetivosTotal: 8, capsulasParaAbrir: 0 });
+    expect(await api.resumoNos()).toEqual({ perguntasPorResponder: 1, objetivosCumpridos: 3, objetivosTotal: 8, capsulasParaAbrir: 1 });
     const cega = (await api.respostasPerguntas()).find((r) => r.minha === null);
     await api.responderPergunta(cega?.perguntaId ?? '', 'Já está.');
     expect((await api.resumoNos()).perguntasPorResponder).toBe(0);
@@ -357,5 +363,130 @@ describe('api de demonstração', () => {
     expect(await codigo(api.apagarContagem(doPar.id))).toBe('nao_autorizado');
     await api.apagarContagem(nova1.id);
     expect(await api.contagens()).toHaveLength(3);
+  });
+
+  it('demo_capsulas: quatro, pela data de abrir; uma minha para abrir, uma fechada, uma que o par abriu e uma que ainda posso mudar', async () => {
+    const api = nova();
+    const cs = await api.capsulas();
+    expect(cs).toHaveLength(4);
+    expect(cs.map((c) => c.abreEm)).toEqual([...cs.map((c) => c.abreEm)].sort());
+    const paraMim = cs.filter((c) => c.destinatarioId === DEMO_EU);
+    const minhas = cs.filter((c) => c.autorId === DEMO_EU);
+    expect(paraMim.map((c) => [c.autorId, c.pronta, c.abertaEm, c.editavel])).toEqual([
+      [DEMO_PAR, true, null, false],
+      [DEMO_PAR, false, null, false],
+    ]);
+    expect(paraMim[1].abreEm).toBe('2027-02-12'); // daqui a 2 meses
+    expect(minhas.map((c) => [c.destinatarioId, c.pronta, c.abertaEm !== null, c.editavel])).toEqual([
+      [DEMO_PAR, false, true, false],
+      [DEMO_PAR, false, false, true],
+    ]);
+    // O que escrevi leio sempre.
+    expect(minhas.every((c) => typeof c.texto === 'string' && c.texto.length > 0)).toBe(true);
+    expect((await api.resumoNos()).capsulasParaAbrir).toBe(1);
+  });
+
+  it('demo_capsula_fechada_sem_texto', async () => {
+    const api = nova();
+    const fechada = (await api.capsulas()).find((c) => c.destinatarioId === DEMO_EU && !c.pronta);
+    expect(fechada).toMatchObject({ texto: null, abertaEm: null });
+    expect(fechada?.titulo).toEqual(expect.any(String));
+    // A carta não sai por nenhuma via enquanto não for o dia: nem ao tentar abrir.
+    expect(await codigo(api.abrirCapsula(fechada?.id ?? ''))).toBe('capsula_por_abrir');
+    expect((await api.capsulas()).find((c) => c.id === fechada?.id)?.texto).toBeNull();
+  });
+
+  it('demo_abrir_pronta: a primeira vez marca a hora; abrir outra vez só devolve a carta', async () => {
+    const api = nova();
+    const pronta = (await api.capsulas()).find((c) => c.pronta && c.abertaEm === null);
+    if (!pronta) throw new Error('falta uma cápsula pronta por abrir');
+    const aberta = await api.abrirCapsula(pronta.id);
+    expect(aberta).toMatchObject({ id: pronta.id, pronta: true, editavel: false });
+    expect(aberta.texto).toEqual(expect.any(String));
+    expect(aberta.abertaEm).toEqual(expect.any(String));
+    expect((await api.resumoNos()).capsulasParaAbrir).toBe(0);
+    expect((await api.abrirCapsula(pronta.id)).abertaEm).toBe(aberta.abertaEm);
+    expect((await api.capsulas()).find((c) => c.id === pronta.id)?.abertaEm).toBe(aberta.abertaEm);
+  });
+
+  it('demo_abrir_fechada_falha: antes do dia, capsula_por_abrir; a partir do dia, abre', async () => {
+    let hoje = HOJE;
+    const api = criarApiDemo(() => hoje);
+    const fechada = (await api.capsulas()).find((c) => c.destinatarioId === DEMO_EU && !c.pronta);
+    if (!fechada) throw new Error('falta uma cápsula fechada para mim');
+    expect(await codigo(api.abrirCapsula(fechada.id))).toBe('capsula_por_abrir');
+    expect(traduzirErro(new ErroApp('capsula_por_abrir'))).toBe('Ainda não é o dia de abrir esta cápsula.');
+    hoje = '2027-02-11';
+    expect(await codigo(api.abrirCapsula(fechada.id))).toBe('capsula_por_abrir');
+    hoje = fechada.abreEm;
+    expect((await api.capsulas()).find((c) => c.id === fechada.id)).toMatchObject({ pronta: true, abertaEm: null });
+    expect((await api.resumoNos()).capsulasParaAbrir).toBe(2);
+    expect((await api.abrirCapsula(fechada.id)).texto).toEqual(expect.any(String));
+  });
+
+  it('cápsulas: só quem recebe abre', async () => {
+    const api = nova();
+    const minha = (await api.capsulas()).find((c) => c.autorId === DEMO_EU && c.abertaEm === null);
+    expect(await codigo(api.abrirCapsula(minha?.id ?? ''))).toBe('nao_encontrado');
+    expect(await codigo(api.abrirCapsula('nao-existe'))).toBe('nao_encontrado');
+    expect((await api.capsulas()).find((c) => c.id === minha?.id)?.abertaEm).toBeNull();
+  });
+
+  it('cápsulas: escrever (aparado, para o par) e os limites do título, da carta e da data', async () => {
+    const api = nova();
+    const id = await api.escreverCapsula({ titulo: '  Para o verão ', texto: ' Lembras-te de hoje? ', abreEm: '2027-07-01' });
+    expect((await api.capsulas()).find((c) => c.id === id)).toMatchObject({
+      autorId: DEMO_EU, destinatarioId: DEMO_PAR, titulo: 'Para o verão', texto: 'Lembras-te de hoje?', abreEm: '2027-07-01',
+      abertaEm: null, pronta: false, editavel: true,
+    });
+    const base = { titulo: 'a', texto: 'a', abreEm: '2027-07-01' };
+    expect(await codigo(api.escreverCapsula({ ...base, titulo: '  ' }))).toBe('titulo_vazio');
+    expect(await codigo(api.escreverCapsula({ ...base, titulo: 'a'.repeat(61) }))).toBe('titulo_longo');
+    expect(await codigo(api.escreverCapsula({ ...base, texto: ' ' }))).toBe('texto_vazio');
+    expect(await codigo(api.escreverCapsula({ ...base, texto: 'a'.repeat(5001) }))).toBe('texto_longo');
+    // De amanhã a 10 anos.
+    expect(await codigo(api.escreverCapsula({ ...base, abreEm: HOJE }))).toBe('data_fora_do_limite');
+    expect(await codigo(api.escreverCapsula({ ...base, abreEm: '2036-12-14' }))).toBe('data_fora_do_limite');
+    await api.escreverCapsula({ ...base, abreEm: '2026-12-14' });
+    await api.escreverCapsula({ ...base, titulo: 'a'.repeat(60), texto: 'a'.repeat(5000), abreEm: '2036-12-13' });
+    expect(await api.capsulas()).toHaveLength(7);
+  });
+
+  it('cápsulas: editar só o que escrevi e enquanto não está pronta; a data só se verifica se mudar', async () => {
+    let hoje = HOJE;
+    const api = criarApiDemo(() => hoje);
+    const cs = await api.capsulas();
+    const editavel = cs.find((c) => c.editavel);
+    const aberta = cs.find((c) => c.autorId === DEMO_EU && c.abertaEm !== null);
+    const doPar = cs.find((c) => c.autorId === DEMO_PAR && !c.pronta);
+    if (!editavel || !aberta || !doPar) throw new Error('faltam cápsulas de exemplo');
+    await api.editarCapsula(editavel.id, { titulo: ' Outro título ', texto: 'Outra carta.', abreEm: '2027-03-01' });
+    expect((await api.capsulas()).find((c) => c.id === editavel.id)).toMatchObject({ titulo: 'Outro título', texto: 'Outra carta.', abreEm: '2027-03-01', editavel: true });
+    const igual = { titulo: 'Outro título', texto: 'Outra carta.', abreEm: '2027-03-01' };
+    expect(await codigo(api.editarCapsula(editavel.id, { ...igual, titulo: ' ' }))).toBe('titulo_vazio');
+    expect(await codigo(api.editarCapsula(editavel.id, { ...igual, abreEm: HOJE }))).toBe('data_fora_do_limite');
+    expect(await codigo(api.editarCapsula(aberta.id, igual))).toBe('capsula_bloqueada');
+    expect(await codigo(api.editarCapsula(doPar.id, igual))).toBe('nao_encontrado');
+    expect((await api.capsulas()).find((c) => c.id === doPar.id)?.titulo).toBe(doPar.titulo);
+    // No dia de abrir já não se muda.
+    hoje = '2027-03-01';
+    expect(await codigo(api.editarCapsula(editavel.id, igual))).toBe('capsula_bloqueada');
+    expect((await api.capsulas()).find((c) => c.id === editavel.id)?.editavel).toBe(false);
+  });
+
+  it('cápsulas: apagar só o que escrevi e enquanto ninguém abriu (mesmo já pronta)', async () => {
+    let hoje = HOJE;
+    const api = criarApiDemo(() => hoje);
+    const cs = await api.capsulas();
+    const minha = cs.find((c) => c.editavel);
+    const aberta = cs.find((c) => c.autorId === DEMO_EU && c.abertaEm !== null);
+    const doPar = cs.find((c) => c.autorId === DEMO_PAR);
+    if (!minha || !aberta || !doPar) throw new Error('faltam cápsulas de exemplo');
+    expect(await codigo(api.apagarCapsula(aberta.id))).toBe('capsula_bloqueada');
+    expect(await codigo(api.apagarCapsula(doPar.id))).toBe('nao_encontrado');
+    expect(await api.capsulas()).toHaveLength(4);
+    hoje = minha.abreEm; // pronta para o par, mas ele ainda não a abriu
+    await api.apagarCapsula(minha.id);
+    expect((await api.capsulas()).map((c) => c.id)).not.toContain(minha.id);
   });
 });

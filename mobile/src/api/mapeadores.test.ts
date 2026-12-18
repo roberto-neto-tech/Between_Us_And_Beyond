@@ -1,4 +1,4 @@
-import { baralhoDaBd, baralhoParaBd, categoriaDaBd, categoriaParaBd, colunasDeEspaco, contagemDe, linhaDeContagem, linhaDeObjetivo, objetivoDe, corDaBd, corParaBd, diaDiarioDe, espacoDe, linhaDeMomento, membroDe, momentoDe, perfilDe, perguntaDe, respostaDe, resumoNosDe, tratamentoDaBd, tratamentoParaBd } from './mapeadores';
+import { capsulaDe, baralhoDaBd, baralhoParaBd, categoriaDaBd, categoriaParaBd, colunasDeEspaco, contagemDe, linhaDeContagem, linhaDeObjetivo, objetivoDe, corDaBd, corParaBd, diaDiarioDe, espacoDe, linhaDeMomento, membroDe, momentoDe, perfilDe, perguntaDe, respostaDe, resumoNosDe, tratamentoDaBd, tratamentoParaBd } from './mapeadores';
 import { criarCacheUrls } from './cacheUrls';
 
 describe('mapeadores', () => {
@@ -123,6 +123,22 @@ describe('mapeadores', () => {
     expect(contagemDe(linha)).toEqual({ id: 'c1', autorId: 'u1', titulo: 'Roma', dia: '2027-01-05', emoji: '✈️', anual: false });
     expect(linhaDeContagem({ titulo: 'Anos', dia: '1993-12-20', emoji: null, anual: true }))
       .toEqual({ title: 'Anos', day: '1993-12-20', emoji: null, yearly: true });
+  });
+
+  it('capsulaDe: fechada para quem a recebe (body nulo), e sem destinatário', () => {
+    const linha = {
+      id: 'k1', author_id: 'u2', recipient_id: 'u1', title: 'Para o nosso aniversário', body: null, open_on: '2027-02-14',
+      opened_at: null, created_at: '2026-12-18T10:00:00Z', ready: false, editable: false,
+    };
+    expect(capsulaDe(linha)).toEqual({
+      id: 'k1', autorId: 'u2', destinatarioId: 'u1', titulo: 'Para o nosso aniversário', texto: null, abreEm: '2027-02-14',
+      abertaEm: null, criadaEm: '2026-12-18T10:00:00Z', pronta: false, editavel: false,
+    });
+    expect(capsulaDe({ ...linha, body: 'Olá.', opened_at: '2027-02-14T09:30:00Z', ready: true }))
+      .toMatchObject({ texto: 'Olá.', abertaEm: '2027-02-14T09:30:00Z', pronta: true });
+    // Quem a recebia apagou a conta: a carta fica com quem a escreveu, sem destinatário.
+    expect(capsulaDe({ ...linha, author_id: 'u1', recipient_id: null, body: 'Olá.' })).toMatchObject({ autorId: 'u1', destinatarioId: null });
+    expect(capsulaDe({ ...linha, ready: null, editable: null })).toMatchObject({ pronta: false, editavel: false });
   });
 
   it('colunasDeEspaco só inclui o que foi passado', () => {

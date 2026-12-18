@@ -1,4 +1,4 @@
-import type { Baralho, CategoriaObjetivo, Contagem, DiaDiario, Espaco, Membro, Momento, NovaContagem, NovoObjetivo, Objetivo, Perfil, Pergunta, RespostaPergunta, ResumoNos, Tratamento } from './tipos';
+import type { Baralho, Capsula, CategoriaObjetivo, Contagem, DiaDiario, Espaco, Membro, Momento, NovaContagem, NovoObjetivo, Objetivo, Perfil, Pergunta, RespostaPergunta, ResumoNos, Tratamento } from './tipos';
 
 // Linhas tal como o PostgREST as devolve (snake_case, nomes e valores em inglês: ver
 // docs/base-de-dados-nomes.md). A app continua a usar os seus tipos em português (`tipos.ts`);
@@ -86,6 +86,19 @@ export type LinhaContagem = {
   day: string;
   emoji: string | null;
   yearly: boolean;
+};
+/** Linha de `capsules_list` e de `open_capsule`. */
+export type LinhaCapsula = {
+  id: string;
+  author_id: string;
+  recipient_id: string | null;
+  title: string;
+  body: string | null;
+  open_on: string;
+  opened_at: string | null;
+  created_at: string;
+  ready: boolean | null;
+  editable: boolean | null;
 };
 
 function inverter<K extends string, V extends string>(m: Record<K, V>): Record<V, K> {
@@ -224,6 +237,19 @@ export const contagemDe = (r: LinhaContagem): Contagem => ({
   dia: r.day,
   emoji: r.emoji,
   anual: r.yearly,
+});
+
+export const capsulaDe = (r: LinhaCapsula): Capsula => ({
+  id: r.id,
+  autorId: r.author_id,
+  destinatarioId: r.recipient_id,
+  titulo: r.title,
+  texto: r.body,
+  abreEm: r.open_on,
+  abertaEm: r.opened_at,
+  criadaEm: r.created_at,
+  pronta: !!r.ready,
+  editavel: !!r.editable,
 });
 
 /** Campos de um objetivo prontos para insert/update (só as colunas que a app pode escrever). */
