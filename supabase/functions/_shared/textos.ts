@@ -1,8 +1,9 @@
-// Textos dos avisos (push). Nunca incluem texto escrito pelo utilizador (diário, momentos).
+// Textos dos avisos (push). Nunca incluem texto escrito pelo utilizador (diário, momentos, perguntas, respostas).
 export type Tratamento = "he" | "she" | "neutral";
-export type TipoAviso = "partner_wrote" | "revealed" | "reminder";
+export type TipoAviso = "partner_wrote" | "revealed" | "reminder" | "partner_answered" | "answers_revealed";
 
 const TITULO = "Diário a dois";
+const TITULO_PERGUNTAS = "Perguntas às cegas";
 
 function tratamento(v: unknown): Tratamento {
   return v === "he" || v === "she" ? v : "neutral";
@@ -34,6 +35,17 @@ export function textoAviso(
       : `Já podes ver o que ${n} escreveu ❤`;
     return { title: TITULO, body };
   }
+  if (tipo === "partner_answered") {
+    const resto = "respondeu a uma pergunta · responde para ver";
+    const n = nomeDe(dados.author_name);
+    if (!n) return { title: TITULO_PERGUNTAS, body: `O teu par ${resto}` };
+    const t = tratamento(dados.author_pronoun);
+    const body = t === "he" ? `O ${n} ${resto}` : t === "she" ? `A ${n} ${resto}` : `${n} ${resto}`;
+    return { title: TITULO_PERGUNTAS, body };
+  }
+  if (tipo === "answers_revealed") {
+    return { title: TITULO_PERGUNTAS, body: "As vossas respostas estão reveladas" };
+  }
   const n = nomeDe(dados.partner_name);
   if (!n) return { title: TITULO, body: "Escreve a particularidade de hoje ✍️" };
   const t = tratamento(dados.partner_pronoun);
@@ -46,8 +58,13 @@ export function textoAviso(
 /** Canal de avisos no Android: o mesmo nome que a app cria (`CANAL_AVISOS` em mobile/src/lib/avisos.ts). */
 export const CANAL_ANDROID = "default";
 
-/** A mensagem para o serviço de avisos do Expo. Em `data` só vão o tipo (`kind`) e o dia (`day`), nunca texto de alguém. */
+/**
+ * A mensagem para o serviço de avisos do Expo. Em `data` só vão o tipo (`kind`), o dia (`day`) e,
+ * nos avisos das perguntas, o id da pergunta (`question_id`); nunca texto de alguém.
+ */
 export function mensagemPush(to: string, tipo: TipoAviso, dados: Record<string, unknown>): Record<string, unknown> {
   const { title, body } = textoAviso(tipo, dados);
-  return { to, title, body, sound: "default", channelId: CANAL_ANDROID, data: { kind: tipo, day: dados.day ?? null } };
+  const data: Record<string, unknown> = { kind: tipo, day: dados.day ?? null };
+  if (typeof dados.question_id === "string") data.question_id = dados.question_id;
+  return { to, title, body, sound: "default", channelId: CANAL_ANDROID, data };
 }

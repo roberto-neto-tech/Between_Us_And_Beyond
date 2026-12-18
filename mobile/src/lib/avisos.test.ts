@@ -84,6 +84,15 @@ describe('destinoDoAviso', () => {
   it('sem dados → diário', () => {
     expect(destinoDoAviso(null)).toBe('/(tabs)/diario');
   });
+  it('destino_diario_igual: os tipos antigos ignoram um perguntaId', () => {
+    expect(destinoDoAviso({ tipo: 'revealed', dia: '2026-12-07', perguntaId: 'q1' })).toBe('/(tabs)/diario');
+  });
+  it.each(['partner_answered', 'answers_revealed'])('destino_pergunta: %s com id → a pergunta', (tipo) => {
+    expect(destinoDoAviso({ tipo, perguntaId: 'q1' })).toBe('/nos/perguntas/q1');
+  });
+  it.each(['partner_answered', 'answers_revealed'])('destino_pergunta_sem_id: %s → a lista', (tipo) => {
+    expect(destinoDoAviso({ tipo })).toBe('/nos/perguntas');
+  });
 });
 
 describe('dadosDoAviso', () => {
@@ -92,6 +101,10 @@ describe('dadosDoAviso', () => {
   });
   it('dia nulo ou ausente fica sem dia', () => {
     expect(dadosDoAviso({ kind: 'reminder', day: null })).toEqual({ tipo: 'reminder' });
+  });
+  it('dados_le_question_id', () => {
+    expect(dadosDoAviso({ kind: 'partner_answered', day: null, question_id: 'q1', body: 'segredo' })).toEqual({ tipo: 'partner_answered', perguntaId: 'q1' });
+    expect(dadosDoAviso({ kind: 'answers_revealed', question_id: 7 })).toEqual({ tipo: 'answers_revealed' });
   });
   it('dados estranhos → tipo vazio', () => {
     expect(dadosDoAviso(undefined)).toEqual({ tipo: '' });

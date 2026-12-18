@@ -1,27 +1,39 @@
 // Avisos no aparelho (push): permissão, registo do token, toques nos avisos e atualização do diário.
-// Os avisos vêm da função `send-notifications` com `data: {kind, day}` (partner_wrote | revealed | reminder).
-// Nunca trazem texto escrito por alguém: aqui só se lê `kind` e `day`.
+// Os avisos vêm da função `send-notifications` com `data: {kind, day}` (partner_wrote | revealed | reminder)
+// e, nos das perguntas (partner_answered | answers_revealed), também `question_id`.
+// Nunca trazem texto escrito por alguém: aqui só se lê `kind`, `day` e `question_id`.
 import Constants from 'expo-constants';
 import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
+import type { Href } from 'expo-router';
 import { AndroidImportance } from 'expo-notifications';
 import { AppState, Platform } from 'react-native';
 import { api, type Plataforma } from '../api';
 import { t } from '../textos';
 
-export type DadosAviso = { tipo: string; dia?: string };
+export type DadosAviso = { tipo: string; dia?: string; perguntaId?: string };
 export type ResultadoPermissao = 'ok' | 'recusado' | 'indisponivel';
 
-/** Todos os avisos levam ao diário (é lá que se vê quem escreveu, o que foi revelado e o dia de hoje). */
-export function destinoDoAviso(_d: DadosAviso | null | undefined): '/(tabs)/diario' {
+const AVISOS_DE_PERGUNTAS = ['partner_answered', 'answers_revealed'];
+
+/**
+ * Os avisos das perguntas levam à pergunta (ou à lista, se não vier o id). Todos os outros levam
+ * ao diário (é lá que se vê quem escreveu, o que foi revelado e o dia de hoje).
+ */
+export function destinoDoAviso(d: DadosAviso | null | undefined): Href {
+  if (d && AVISOS_DE_PERGUNTAS.includes(d.tipo)) {
+    return (d.perguntaId ? `/nos/perguntas/${encodeURIComponent(d.perguntaId)}` : '/nos/perguntas') as Href;
+  }
   return '/(tabs)/diario';
 }
 
-/** Lê o tipo (`kind`) e o dia (`day`) do `data` de um aviso, ignorando tudo o resto. */
+/** Lê o tipo (`kind`), o dia (`day`) e a pergunta (`question_id`) do `data` de um aviso, ignorando tudo o resto. */
 export function dadosDoAviso(data: unknown): DadosAviso {
   const d = (data && typeof data === 'object' ? data : {}) as Record<string, unknown>;
-  const tipo = typeof d.kind === 'string' ? d.kind : '';
-  return typeof d.day === 'string' ? { tipo, dia: d.day } : { tipo };
+  const dados: DadosAviso = { tipo: typeof d.kind === 'string' ? d.kind : '' };
+  if (typeof d.day === 'string') dados.dia = d.day;
+  if (typeof d.question_id === 'string') dados.perguntaId = d.question_id;
+  return dados;
 }
 
 /** Canal de avisos no Android. O mesmo nome vai em `channelId` nas mensagens de `send-notifications` e em app.json (`defaultChannel`). */
