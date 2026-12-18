@@ -1,5 +1,5 @@
 import type { Contagem } from '../api';
-import { aniversario, categoriaDoMomento, diasAte, ordenarContagens, proximaData, textoAniversario, textoContagem } from './contagens';
+import { aniversario, categoriaDoMomento, diasAte, ordenarContagens, proximaContagemDe, proximaData, textoAniversario, textoContagem, tituloAniversario } from './contagens';
 
 const c = (campos: Partial<Contagem>): Contagem => ({ id: 'c1', autorId: 'u1', titulo: 'Roma', dia: '2027-01-05', emoji: null, anual: false, ...campos });
 
@@ -95,5 +95,25 @@ describe('ordenarContagens', () => {
     ]);
     // A que passou há menos tempo primeiro.
     expect(passadas).toEqual([concerto, jantar]);
+  });
+});
+
+describe('proximaContagemDe (cartão de Nós)', () => {
+  const hoje = '2026-12-13';
+  const roma = c({ id: 'roma', emoji: '✈️' });
+  const concerto = c({ id: 'concerto', titulo: 'Concerto', dia: '2026-12-01' });
+
+  it('a mais próxima das guardadas; as que já passaram não contam', () => {
+    expect(proximaContagemDe([concerto, roma], null, hoje)).toEqual({ titulo: 'Roma', emoji: '✈️', dias: 23 });
+    expect(proximaContagemDe([concerto], null, hoje)).toBeNull();
+    expect(proximaContagemDe([], null, hoje)).toBeNull();
+  });
+
+  it('o aniversário automático entra na escolha e ganha no mesmo dia', () => {
+    expect(proximaContagemDe([roma], '2023-12-21', hoje)).toEqual({ titulo: '3 anos juntos', emoji: null, dias: 8 });
+    expect(proximaContagemDe([roma], '2024-01-05', hoje)).toEqual({ titulo: '3 anos juntos', emoji: null, dias: 23 });
+    expect(proximaContagemDe([roma], '2024-06-01', hoje)).toEqual({ titulo: 'Roma', emoji: '✈️', dias: 23 });
+    expect(proximaContagemDe([], '2026-06-01', hoje)).toEqual({ titulo: '1 ano juntos', emoji: null, dias: 170 });
+    expect(tituloAniversario(12)).toBe('12 anos juntos');
   });
 });

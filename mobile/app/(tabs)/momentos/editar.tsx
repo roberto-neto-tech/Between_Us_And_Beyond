@@ -1,4 +1,5 @@
 // Editor de momentos (novo, ou ?id= para editar um meu): ImagePicker → prepararFoto/enviarTodas → guardarMomento.
+// Um momento novo pode vir com ?titulo=&categoria= já preenchidos (de um objetivo cumprido); a data é sempre hoje.
 import { useLocalSearchParams, usePreventRemove, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { EditorMomento } from '../../../src/ecras/EditorMomento';
@@ -14,7 +15,7 @@ import { formDe, formVazio } from '../../../src/momentos/validar';
 import { t } from '../../../src/textos';
 
 export default function EditarMomentoRota() {
-  const { id } = useLocalSearchParams<{ id?: string }>();
+  const { id, titulo, categoria } = useLocalSearchParams<{ id?: string; titulo?: string; categoria?: string }>();
   const router = useRouter();
   const { userId } = useSessao();
   const { espaco } = useEspaco();
@@ -68,7 +69,7 @@ export default function EditarMomentoRota() {
     <EditorMomento
       key={m?.id ?? 'novo'}
       editar={!!m}
-      inicial={m ? formDe(m) : formVazio(hojeLocal())}
+      inicial={m ? formDe(m) : formVazio(hojeLocal(), { titulo, categoria })}
       fonteDe={fonteDe}
       aoEscolherFotos={escolherFotos}
       aoGuardar={async (dados, fotos, aoProgresso) => {

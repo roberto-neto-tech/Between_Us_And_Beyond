@@ -1,9 +1,9 @@
 // Validação dos objetivos e das contagens (os limites são os das tabelas `goals` e `countdowns`).
 // `validar*` serve os editores (erros por campo, em texto); `limpar*` serve a api, que apara sempre
 // antes de gravar: a base de dados verifica os limites com o texto aparado, mas guarda-o como chega.
-import type { CategoriaObjetivo, NovaContagem, NovoObjetivo } from '../api';
+import type { CategoriaObjetivo, Contagem, NovaContagem, NovoObjetivo, Objetivo } from '../api';
 import { ErroApp } from '../api/erros';
-import { lerData } from '../lib/datas';
+import { lerData, paraCampoData } from '../lib/datas';
 import { t } from '../textos';
 
 export const MAX_TITULO_OBJETIVO = 120;
@@ -16,6 +16,26 @@ export type FormObjetivo = { titulo: string; categoria: CategoriaObjetivo; nota:
 export type ErrosObjetivo = { titulo?: string; nota?: string; data?: string };
 export type FormContagem = { titulo: string; data: string; emoji: string; anual: boolean };
 export type ErrosContagem = { titulo?: string; data?: string; emoji?: string };
+
+/** As categorias pela ordem em que aparecem (filtro e editor). */
+export const CATEGORIAS: readonly CategoriaObjetivo[] = ['viagem', 'marcos', 'encontros', 'casa', 'outros'];
+
+/** Formulário de um objetivo novo. */
+export const formObjetivoVazio = (): FormObjetivo => ({ titulo: '', categoria: 'outros', nota: '', data: '' });
+
+/** Formulário de um objetivo já guardado. */
+export const formDeObjetivo = (o: Objetivo): FormObjetivo => ({
+  titulo: o.titulo,
+  categoria: o.categoria,
+  nota: o.nota ?? '',
+  data: o.dataAlvo ? paraCampoData(o.dataAlvo) : '',
+});
+
+/** Formulário de uma contagem nova. */
+export const formContagemVazia = (): FormContagem => ({ titulo: '', data: '', emoji: '', anual: false });
+
+/** Formulário de uma contagem já guardada. */
+export const formDeContagem = (c: Contagem): FormContagem => ({ titulo: c.titulo, data: paraCampoData(c.dia), emoji: c.emoji ?? '', anual: c.anual });
 
 const ouNull = (s: string | null) => s?.trim() || null;
 const emojiLongo = (s: string) => [...s].length > MAX_EMOJI;

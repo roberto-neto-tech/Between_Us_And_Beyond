@@ -1,5 +1,5 @@
 import { ErroApp } from '../api/erros';
-import { limparContagem, limparObjetivo, validarContagem, validarObjetivo } from './validar';
+import { formContagemVazia, formDeContagem, formDeObjetivo, formObjetivoVazio, limparContagem, limparObjetivo, validarContagem, validarObjetivo } from './validar';
 
 const objetivo = { titulo: 'Ir a Roma', categoria: 'viagem' as const, nota: '', data: '' };
 const contagem = { titulo: 'Roma', data: '05/01/2027', emoji: '', anual: false };
@@ -94,5 +94,22 @@ describe('limpar (antes de gravar)', () => {
     expect(codigo(() => limparContagem({ ...base, titulo: ' ' }))).toBe('texto_vazio');
     expect(codigo(() => limparContagem({ ...base, titulo: 'a'.repeat(61) }))).toBe('texto_longo');
     expect(codigo(() => limparContagem({ ...base, titulo: 'a', emoji: 'a'.repeat(17) }))).toBe('texto_longo');
+  });
+});
+
+describe('formulários dos editores', () => {
+  it('novo: vazio, na categoria "outros" e sem repetir', () => {
+    expect(formObjetivoVazio()).toEqual({ titulo: '', categoria: 'outros', nota: '', data: '' });
+    expect(formContagemVazia()).toEqual({ titulo: '', data: '', emoji: '', anual: false });
+  });
+
+  it('a editar: o que está guardado, com as datas como no campo; ida e volta dá o mesmo', () => {
+    const o = { id: 'o1', autorId: 'u1', titulo: 'Ir a Roma', categoria: 'viagem' as const, nota: null, dataAlvo: '2027-05-14', cumpridoEm: null, cumpridoPor: null, criadoEm: '2026-12-10T09:00:00.000Z' };
+    expect(formDeObjetivo(o)).toEqual({ titulo: 'Ir a Roma', categoria: 'viagem', nota: '', data: '14/05/2027' });
+    expect(validarObjetivo(formDeObjetivo(o)).dados).toEqual({ titulo: 'Ir a Roma', categoria: 'viagem', nota: null, dataAlvo: '2027-05-14' });
+    expect(formDeObjetivo({ ...o, nota: 'Em maio.', dataAlvo: null })).toMatchObject({ nota: 'Em maio.', data: '' });
+    const ct = { id: 'c1', autorId: 'u1', titulo: 'Roma', dia: '2027-01-05', emoji: null, anual: true };
+    expect(formDeContagem(ct)).toEqual({ titulo: 'Roma', data: '05/01/2027', emoji: '', anual: true });
+    expect(validarContagem(formDeContagem(ct)).dados).toEqual({ titulo: 'Roma', dia: '2027-01-05', emoji: null, anual: true });
   });
 });

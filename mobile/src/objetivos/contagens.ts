@@ -79,6 +79,22 @@ export function ordenarContagens(
   return { proximas, passadas };
 }
 
+/** "3 anos juntos": o nome do aniversário automático quando aparece ao lado das outras contagens. */
+export function tituloAniversario(anos: number): string {
+  return t('contagens_aniversario_juntos', { anos: anos === 1 ? t('contagens_um_ano') : t('contagens_anos', { n: anos }) });
+}
+
+/**
+ * A contagem que chega primeiro, para o cartão de Nós: a mais próxima das guardadas ou o aniversário
+ * automático (que ganha no mesmo dia). Null se não há nenhuma por chegar.
+ */
+export function proximaContagemDe(lista: Contagem[], inicio: string | null, hoje: string): { titulo: string; emoji: string | null; dias: number } | null {
+  const primeira = ordenarContagens(lista, hoje).proximas[0];
+  const anos = aniversario(inicio, hoje);
+  if (anos && (!primeira || anos.dias <= primeira.dias)) return { titulo: tituloAniversario(anos.anos), emoji: null, dias: anos.dias };
+  return primeira ? { titulo: primeira.c.titulo, emoji: primeira.c.emoji, dias: primeira.dias } : null;
+}
+
 /** A categoria com que um objetivo cumprido abre o editor de momentos (das `SUGESTOES_CATEGORIA`). */
 export function categoriaDoMomento(c: CategoriaObjetivo): string {
   if (c === 'viagem') return 'Viagem';

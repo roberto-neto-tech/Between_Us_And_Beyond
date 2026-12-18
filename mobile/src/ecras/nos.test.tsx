@@ -1,8 +1,8 @@
 // Rotas de app/(tabs)/nos com a `api` falsa (o teste fica fora de app/ para não virar rota).
-import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react-native';
 import NomeRota from '../../app/(tabs)/nos/nome';
 import NosRota from '../../app/(tabs)/nos/index';
-import type { Espaco, Perfil, Pergunta } from '../api';
+import type { Contagem, Espaco, Perfil, Pergunta } from '../api';
 import { hojeLocal } from '../lib/datas';
 import { nomeDoEspaco } from '../lib/espaco';
 import { montar } from '../ui/testUtil';
@@ -20,6 +20,7 @@ jest.mock('../api', () => {
       urlsFotos: jest.fn(),
       resumoNos: jest.fn(),
       perguntas: jest.fn(),
+      contagens: jest.fn(),
     },
   };
 });
@@ -70,6 +71,7 @@ beforeEach(() => {
   api.urlsFotos.mockResolvedValue({});
   api.resumoNos.mockResolvedValue(SEM_NUMEROS);
   api.perguntas.mockResolvedValue([]);
+  api.contagens.mockResolvedValue([]);
 });
 
 describe('nomeDoEspaco', () => {
@@ -143,8 +145,7 @@ describe('Nós → Para os dois', () => {
     await waitFor(() => expect(api.resumoNos).toHaveBeenCalled());
     expect(screen.getByRole('button', { name: 'Perguntas' })).toBeTruthy();
     expect(screen.queryByText(/por responder/)).toBeNull();
-    // As linhas das outras fases ainda não existem.
-    expect(screen.queryByText('Objetivos')).toBeNull();
+    // A linha da fase seguinte ainda não existe.
     expect(screen.queryByText('Cápsulas')).toBeNull();
   });
 
@@ -195,6 +196,77 @@ describe('Nós → Para os dois', () => {
     await act(async () => mockFoco.atual?.());
     expect(api.resumoNos).toHaveBeenCalledTimes(2);
     expect(screen.getByText('1 por responder')).toBeTruthy();
+  });
+});
+
+describe('Nós → objetivos e contagens', () => {
+  const contagem = (x: Partial<Contagem>): Contagem => ({ id: 'c1', autorId: 'u-roberto', titulo: 'Roma', dia: haDias(-23), emoji: '✈️', anual: false, ...x });
+  /** O dia de daqui a `n` dias, `anos` anos antes (nunca a 29 de fevereiro). */
+  const anosAntesDe = (n: number, anos: number) => {
+    const faltam = haDias(-n).endsWith('-02-29') ? n + 1 : n;
+    const dia = haDias(-faltam);
+    return { dia: `${Number(dia.slice(0, 4)) - anos}${dia.slice(4)}`, faltam };
+  };
+
+  it('nos_proxima_contagem', async () => {
+    api.contagens.mockResolvedValue([contagem({ id: 'c0', titulo: 'Concerto', dia: haDias(10), emoji: null }), contagem({}), contagem({ id: 'c2', titulo: 'Lisboa', dia: haDias(-60), emoji: null })]);
+    await montar(<NosRota />);
+    // O emoji vai numa caixa ao lado do texto; o leitor de ecrã diz tudo junto.
+    expect(await screen.findByRole('button', { name: 'Faltam 23 dias · Roma ✈️' })).toBeTruthy();
+    expect(screen.getByText('Faltam 23 dias · Roma')).toBeTruthy();
+    expect(within(screen.getByTestId('av-emoji-contagem')).getByText('✈️')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('nos-contagem'));
+    expect(mockRouter.push).toHaveBeenCalledWith('/nos/contagens');
+    // Com o cartão, não é preciso a linha.
+    expect(screen.queryByRole('button', { name: 'Contagens' })).toBeNull();
+  });
+
+  it('o aniversário automático entra na escolha da próxima contagem', async () => {
+    const inicio = anosAntesDe(12, 2);
+    mockEspaco.espaco = { ...ESPACO, inicioRelacao: inicio.dia };
+    api.contagens.mockResolvedValue([contagem({})]);
+    await montar(<NosRota />);
+    expect(await screen.findByText(`Faltam ${inicio.faltam} dias · 2 anos juntos`)).toBeTruthy();
+    expect(screen.queryByText('Faltam 23 dias · Roma')).toBeNull();
+    // Mesmo que as contagens não cheguem, o aniversário aparece.
+    api.contagens.mockRejectedValue(new TypeError('Network request failed'));
+    await act(async () => mockFoco.atual?.());
+    expect(screen.getByText(`Faltam ${inicio.faltam} dias · 2 anos juntos`)).toBeTruthy();
+  });
+
+  it('sem contagens por chegar: sem cartão, e a linha Contagens leva lá', async () => {
+    api.contagens.mockResolvedValue([contagem({ dia: haDias(3) })]);
+    await montar(<NosRota />);
+    await waitFor(() => expect(api.contagens).toHaveBeenCalled());
+    expect(screen.queryByTestId('nos-contagem')).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Contagens' }));
+    expect(mockRouter.push).toHaveBeenCalledWith('/nos/contagens');
+  });
+
+  it('nos_linha_objetivos', async () => {
+    api.resumoNos.mockResolvedValue({ ...SEM_NUMEROS, objetivosCumpridos: 3, objetivosTotal: 8 });
+    await montar(<NosRota />);
+    expect(await screen.findByText('3 de 8 cumpridos')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Objetivos: 3 de 8 cumpridos' }));
+    expect(mockRouter.push).toHaveBeenCalledWith('/nos/objetivos');
+  });
+
+  it('sem objetivos, a linha fica sem números (é por ela que se cria o primeiro)', async () => {
+    await montar(<NosRota />);
+    await waitFor(() => expect(api.resumoNos).toHaveBeenCalled());
+    expect(screen.getByRole('button', { name: 'Objetivos' })).toBeTruthy();
+    expect(screen.queryByText(/cumpridos/)).toBeNull();
+  });
+
+  it('a ordem é: dias juntos, próxima contagem, pergunta de hoje, Para os dois', async () => {
+    mockEspaco.espaco = { ...ESPACO, inicioRelacao: haDias(390) };
+    api.perguntas.mockResolvedValue([pergunta('h0', 'O que te fez sorrir hoje?', hojeLocal())]);
+    api.contagens.mockResolvedValue([contagem({})]);
+    await montar(<NosRota />);
+    await screen.findByTestId('nos-pergunta-hoje');
+    await screen.findByTestId('nos-contagem');
+    const ordem = screen.getAllByTestId(/^(nos-dias|nos-contagem|nos-pergunta-hoje|nos-para-os-dois|linha-nome)$/).map((x) => x.props.testID);
+    expect(ordem).toEqual(['nos-dias', 'nos-contagem', 'nos-pergunta-hoje', 'nos-para-os-dois', 'linha-nome']);
   });
 });
 

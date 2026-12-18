@@ -25,9 +25,19 @@ export function validarMomento(f: FormMomento): { erros: ErrosMomento; dados: Da
   return { erros, dados: { titulo, dia, categoria: ouNull(f.categoria), local: ouNull(f.local), texto: ouNull(f.texto) } };
 }
 
-/** Formulário vazio de um momento novo (data de hoje). */
-export function formVazio(hoje: string): FormMomento {
-  return { titulo: '', data: paraCampoData(hoje), categoria: '', local: '', texto: '', fotos: [] };
+/**
+ * Formulário de um momento novo (data de hoje). `pre` traz o título e a categoria já escritos (ex.: de
+ * um objetivo cumprido), cortados aos limites do editor.
+ */
+export function formVazio(hoje: string, pre?: { titulo?: string; categoria?: string }): FormMomento {
+  return {
+    titulo: (pre?.titulo ?? '').slice(0, MAX_TITULO),
+    data: paraCampoData(hoje),
+    categoria: (pre?.categoria ?? '').slice(0, MAX_CATEGORIA),
+    local: '',
+    texto: '',
+    fotos: [],
+  };
 }
 
 /** Formulário de um momento já guardado. */

@@ -2,11 +2,12 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Share } from 'react-native';
-import { api, traduzirErro, type ResumoNos } from '../../../src/api';
+import { api, traduzirErro, type Contagem, type ResumoNos } from '../../../src/api';
 import { Nos } from '../../../src/ecras/Nos';
 import { useEspaco } from '../../../src/estado/espaco';
 import { hojeLocal } from '../../../src/lib/datas';
 import { nomeDoEspaco } from '../../../src/lib/espaco';
+import { proximaContagemDe } from '../../../src/objetivos/contagens';
 import { perguntaDeHoje } from '../../../src/perguntas/estado';
 import { IconeDoEspaco } from '../../../src/nos/IconeEspaco';
 import { t } from '../../../src/textos';
@@ -29,10 +30,12 @@ export default function NosRota() {
     };
   }, []);
 
-  // "Para os dois": os números e a pergunta de hoje, pedidos sempre que Nós ganha foco (ao voltar das
-  // perguntas já vêm atualizados). Se falharem, fica o que havia: o bloco aparece sem números.
+  // "Para os dois": os números, a pergunta de hoje e as contagens, pedidos sempre que Nós ganha foco
+  // (ao voltar das perguntas ou dos objetivos já vêm atualizados). Se falharem, fica o que havia: o
+  // bloco aparece sem números e a próxima contagem só com o aniversário (que vem do espaço).
   const [resumo, setResumo] = useState<ResumoNos | null>(null);
   const [perguntaHoje, setPerguntaHoje] = useState<{ id: string; texto: string } | null>(null);
+  const [contagens, setContagens] = useState<Contagem[]>([]);
   useFocusEffect(
     useCallback(() => {
       let vivo = true;
@@ -47,6 +50,10 @@ export default function NosRota() {
           const q = perguntaDeHoje(l, hojeLocal());
           setPerguntaHoje(q ? { id: q.id, texto: q.texto } : null);
         },
+        () => {},
+      );
+      api.contagens().then(
+        (l) => vivo && setContagens(l),
         () => {},
       );
       return () => {
@@ -87,6 +94,9 @@ export default function NosRota() {
       perguntaHoje={perguntaHoje}
       aoPerguntas={() => router.push('/nos/perguntas')}
       aoPerguntaHoje={(id) => router.push(`/nos/perguntas/${encodeURIComponent(id)}`)}
+      proximaContagem={proximaContagemDe(contagens, espaco?.inicioRelacao ?? null, hojeLocal())}
+      aoContagens={() => router.push('/nos/contagens')}
+      aoObjetivos={() => router.push('/nos/objetivos')}
     />
   );
 }

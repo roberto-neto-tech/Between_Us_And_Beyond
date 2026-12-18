@@ -4,9 +4,11 @@ import { Text, View } from 'react-native';
 import type { ResumoNos } from '../api';
 import { diaPorExtenso, lerData, paraCampoData } from '../lib/datas';
 import { diasJuntosDesde } from '../lib/espaco';
+import { textoContagem } from '../objetivos/contagens';
 import { t } from '../textos';
 import { useTema } from '../tema';
 import { Avatar, Botao, Cartao, CampoData, Chip, Ecra, Folha, Icone, IconeCaixa, Linha } from '../ui';
+import { Emoji } from '../nos/IconeEspaco';
 import { Convite } from './Diario';
 
 type Pessoa = { nome: string };
@@ -43,6 +45,12 @@ export type PropsNos = {
   /** Sem isto (ecrãs de exemplo antigos), o bloco "Para os dois" não aparece. */
   aoPerguntas?: () => void;
   aoPerguntaHoje?: (id: string) => void;
+  /** A contagem que chega primeiro, com os dias que faltam (null: não há nenhuma por chegar). */
+  proximaContagem?: { titulo: string; emoji: string | null; dias: number } | null;
+  /** Com isto, e sem contagem por chegar, "Para os dois" ganha a linha Contagens (para criar a primeira). */
+  aoContagens?: () => void;
+  /** Com isto, "Para os dois" ganha a linha Objetivos. */
+  aoObjetivos?: () => void;
   /** Só para os estados de exemplo (/dev/ecra): a folha da data já aberta. */
   folhaInicial?: boolean;
 };
@@ -53,6 +61,10 @@ export function Nos(p: PropsNos) {
   const [folha, setFolha] = useState(!!p.folhaInicial);
   const perguntaHoje = p.perguntaHoje ?? null;
   const porResponder = p.resumo?.perguntasPorResponder ?? 0;
+  const objetivos = p.resumo?.objetivosTotal ?? 0;
+  const contagem = p.proximaContagem ?? null;
+  // "Faltam 23 dias · Roma": o emoji escolhido vai ao lado, na sua caixa (e no que o leitor de ecrã diz).
+  const textoDaContagem = contagem ? t('nos_contagem', { quando: textoContagem(contagem.dias), titulo: contagem.titulo }) : '';
 
   return (
     <View style={{ flex: 1, backgroundColor: c.fundo }}>
@@ -90,6 +102,23 @@ export function Nos(p: PropsNos) {
           </Cartao>
         )}
 
+        {contagem ? (
+          <Cartao aoPremir={() => p.aoContagens?.()} rotulo={contagem.emoji ? `${textoDaContagem} ${contagem.emoji}` : textoDaContagem} testID="nos-contagem">
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: esp.m }}>
+              <IconeCaixa nome="calendario" testID="ic-contagem" />
+              <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: esp.xs }}>
+                <Text style={{ ...tipo.secao, color: c.texto, flexShrink: 1 }}>{textoDaContagem}</Text>
+                {contagem.emoji ? (
+                  <View testID="av-emoji-contagem" style={{ alignItems: 'center', justifyContent: 'center' }}>
+                    <Emoji emoji={contagem.emoji} tamanho={tipo.secao.fontSize} cor={c.texto} />
+                  </View>
+                ) : null}
+              </View>
+              <Icone nome="seta" tamanho={d.icone.p} cor={c.suave} />
+            </View>
+          </Cartao>
+        ) : null}
+
         {perguntaHoje ? (
           <Cartao
             aoPremir={() => p.aoPerguntaHoje?.(perguntaHoje.id)}
@@ -113,6 +142,17 @@ export function Nos(p: PropsNos) {
               {t('nos_para_os_dois')}
             </Text>
             <Linha titulo={t('nos_perguntas')} valor={porResponder > 0 ? t('nos_por_responder', { n: porResponder }) : undefined} aoPremir={p.aoPerguntas} testID="linha-perguntas" />
+            {p.aoObjetivos ? (
+              <Linha
+                titulo={t('nos_objetivos')}
+                valor={objetivos > 0 ? t('nos_objetivos_cumpridos', { feitos: p.resumo?.objetivosCumpridos ?? 0, total: objetivos }) : undefined}
+                aoPremir={p.aoObjetivos}
+                separador
+                testID="linha-objetivos"
+              />
+            ) : null}
+            {/* Com uma contagem por chegar, o cartão lá em cima já leva às contagens. */}
+            {p.aoContagens && !contagem ? <Linha titulo={t('nos_contagens')} aoPremir={p.aoContagens} separador testID="linha-contagens" /> : null}
           </Cartao>
         ) : null}
 
