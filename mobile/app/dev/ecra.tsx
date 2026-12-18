@@ -10,11 +10,14 @@
 //   · aparencia prontos|cinco|apagar · tema vazio|preenchido|hex-invalido|escurecido · sobre inicial
 //   · anterior diario|momentos (Nós e as páginas de dentro, com a barra).
 // · sair inicial|palavra|copia|copia-erro|erro · apagar inicial|palavra|apple (sair do espaço e apagar a conta).
+// · perguntas lista|lista-vazia|baralho|nossas|nossas-criar|pergunta-cegas|pergunta-escrever|pergunta-revelada|respondidas
+//   (perguntas às cegas, dentro de Nós; dados em src/dev/exemplosPerguntas.tsx).
 // Os dados daqui são fictícios e só servem para ver os ecrãs.
 import { Redirect, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View, type ImageSourcePropType } from 'react-native';
 import { ErroApp, traduzirErro, type DiaDiario, type Momento as TipoMomento, type Tratamento } from '../../src/api';
+import { PerguntasExemplo } from '../../src/dev/exemplosPerguntas';
 import { FolhaEscrever, MAX_TEXTO } from '../../src/diario/FolhaEscrever';
 import { Anterior } from '../../src/ecras/Anterior';
 import { Aparencia } from '../../src/ecras/Aparencia';
@@ -463,6 +466,8 @@ function NosExemplo({ ecra, estado }: { ecra: string; estado: string }) {
     );
   } else if (ecra === 'sobre') {
     corpo = <Sobre versao="1.0.0" aoPrivacidade={null} aoVoltar={nada} />;
+  } else if (ecra === 'perguntas') {
+    corpo = <PerguntasExemplo estado={estado} />;
   } else {
     const dias = [
       dia(400, { meuTexto: 'O abraço à chegada do comboio.', parEscreveu: true, parTexto: 'Guardaste-me o último pastel de nata.' }),
@@ -505,7 +510,7 @@ export default function EcraExemplo() {
       <DiarioExemplo estado={estado} />
     ) : p.nome === 'momentos' ? (
       <MomentosExemplo estado={estado} />
-    ) : ['nos', 'nome', 'definicoes', 'aparencia', 'tema', 'sobre', 'anterior', 'sair', 'apagar'].includes(p.nome ?? '') ? (
+    ) : ['nos', 'nome', 'definicoes', 'aparencia', 'tema', 'sobre', 'anterior', 'sair', 'apagar', 'perguntas'].includes(p.nome ?? '') ? (
       <NosExemplo ecra={p.nome ?? ''} estado={estado} />
     ) : p.nome === 'avisos' ? (
       <SeparadoresExemplo estado="diario" folha />

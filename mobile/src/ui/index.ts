@@ -28,4 +28,5 @@ export { Miniatura, MiniaturaAdicionar } from './Miniatura';
 export { Opcoes } from './Opcoes';
 export { PaletaCores, type CorPaleta } from './PaletaCores';
 export { Sugestoes } from './Sugestoes';
+export { LINHAS_FICTICIAS, TextoEscondido } from './TextoEscondido';
 export { Titulo } from './Titulo';

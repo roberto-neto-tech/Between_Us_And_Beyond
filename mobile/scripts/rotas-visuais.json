@@ -68,5 +68,14 @@
   "/dev/ecra?nome=tema&estado=escurecido",
   "/dev/ecra?nome=sobre&estado=inicial",
   "/dev/ecra?nome=anterior&estado=diario",
-  "/dev/ecra?nome=anterior&estado=momentos"
+  "/dev/ecra?nome=anterior&estado=momentos",
+  "/dev/ecra?nome=perguntas&estado=lista",
+  "/dev/ecra?nome=perguntas&estado=lista-vazia",
+  "/dev/ecra?nome=perguntas&estado=baralho",
+  "/dev/ecra?nome=perguntas&estado=nossas",
+  "/dev/ecra?nome=perguntas&estado=nossas-criar",
+  "/dev/ecra?nome=perguntas&estado=pergunta-cegas",
+  "/dev/ecra?nome=perguntas&estado=pergunta-escrever",
+  "/dev/ecra?nome=perguntas&estado=pergunta-revelada",
+  "/dev/ecra?nome=perguntas&estado=respondidas"
 ]
