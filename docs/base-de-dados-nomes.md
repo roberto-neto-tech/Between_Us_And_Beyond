@@ -209,6 +209,37 @@ cron, `true` nas duas chamadas pela app). As variáveis `APPLE_*` já estavam em
 | `tests.hoje()` | `tests.today()` |
 | `tests.momento(…)`, `tests.perfis_de_outros(…)` | `tests.make_moment(…)`, `tests.others_profiles(…)` |
 
+## Perguntas, objetivos e cápsulas (desde 18/12/2026)
+
+Nomes novos, já em inglês de origem (não há nomes antigos). Esta secção cresce com as migrações dos
+objetivos e contagens e das cápsulas do tempo.
+
+### Perguntas às cegas (`20261218000100_questions.sql`, testes em `130_questions.test.sql`)
+
+| O quê | Nome | Notas |
+| --- | --- | --- |
+| Tabela | `questions` | `deck`, `body`, `position`, `publish_on`, `active`, `space_id`, `author_id`, `created_at`. Globais (`space_id` nulo) mudam só no painel; nossas com `deck = 'custom'` |
+| Tabela | `question_answers` | `space_id`, `question_id`, `author_id`, `body`, `created_at`, `updated_at`. Sem políticas: só as funções lhe chegam |
+| Índices | `questions_deck_position_idx`, `questions_space_idx`, `questions_author_idx`, `question_answers_question_idx`, `question_answers_author_idx` | |
+| Políticas | `questions_read`, `questions_create`, `questions_delete` | Sem update para a app |
+| Trigger | `questions_reject_closed_space` | Só nas `custom` |
+| Funções (RPC) | `answer_question(p_question, p_text)` | Grava a minha resposta e cria o aviso |
+| | `question_answers_list(p_space)` → `question_id, deck, question_body, question_active, my_answer, my_updated_at, partner_answered, partner_answer, partner_updated_at` | `partner_answer` só vem se eu já respondi |
+| | `nos_summary()` → `questions_waiting, goals_done, goals_total, capsules_to_open` | Só números; `goals_*` e `capsules_to_open` a zero até às migrações seguintes |
+| Auxiliares (`private`) | `private.publish_cutoff()`, `private.question_visible(p_question)`, `private.question_has_answers(p_question)`, `private.reject_closed_space()` | Não se chamam por `.rpc(` |
+
+| Onde | Valores e chaves |
+| --- | --- |
+| `questions.deck` | `fun`, `romantic`, `deep`, `future`, `travel`, `proust`, `daily`, `custom` |
+| `notifications.kind` | mais `partner_answered`, `answers_revealed` |
+| `notifications.data` (tipos novos) | `author_name`, `author_pronoun`, `question_id` (nunca a pergunta nem a resposta) |
+| `export_my_data()` | mais `question_answers [{question_id, deck, question, body, created_at, updated_at}]` e `custom_questions [{id, space_id, body, created_at}]` |
+| Códigos de erro | `question_not_found` (novo); `no_space`, `space_closed`, `empty_text`, `text_too_long` como no diário (aqui o limite é 1000) |
+
+A regra "o servidor mostra as perguntas com `publish_on` até amanhã (UTC)" está escrita num só
+sítio, `private.publish_cutoff()`. `question_answers.question_id` não tem `on delete` (NO ACTION) em
+vez do `restrict` do desenho, para a limpeza diária poder apagar um espaço com respostas.
+
 ## O que ficou em português, de propósito
 
 - Todo o texto visível (`mobile/src/textos`), os textos dos avisos e as mensagens dos scripts.
