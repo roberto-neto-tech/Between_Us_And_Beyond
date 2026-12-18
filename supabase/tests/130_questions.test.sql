@@ -74,6 +74,7 @@ begin
   assert x.question_body = 'Qual foi a coisa mais tonta que já fizemos?';
   assert x.partner_answered, 'devia dizer que o par respondeu';
   assert x.partner_answer is null, 'a resposta do par saiu antes de eu responder';
+  assert x.partner_updated_at is null, 'a hora da resposta do par saiu antes de eu responder';
   assert x.my_answer is null and x.my_updated_at is null;
 
   perform answer_question(q, 'a minha');
@@ -261,7 +262,7 @@ end $$;
 -- nossas
 do $$
 declare r uuid := tests.make_user('r139@t', 'R'); m uuid := tests.make_user('m139@t', 'M', 'she');
-  e uuid := tests.casal13(r, m); x uuid := tests.make_user('x139@t', 'X'); ex spaces; q uuid; n int;
+  e uuid := tests.casal13(r, m); x uuid := tests.make_user('x139@t', 'X'); ex spaces; q uuid; qa uuid; n int;
 begin
   perform tests.as_user(x); ex := create_space(); perform tests.as_admin();
   q := tests.nossa13(r, e, repeat('p', 200));
@@ -278,6 +279,19 @@ begin
   -- as colunas do painel não são do cliente
   perform tests.throws(format('insert into questions (deck, body, space_id, author_id, position) values (%L, %L, %L, %L, 9)',
     'custom', 'com posição', e, r), 'permission denied%');
+
+  -- o texto guarda-se aparado, e o limite conta depois de aparar
+  insert into questions (deck, body, space_id, author_id) values ('custom', '  Olá  ', e, r) returning id into qa;
+  assert (select body from questions where id = qa) = 'Olá', 'a pergunta nossa devia ficar aparada';
+  insert into questions (deck, body, space_id, author_id)
+    values ('custom', '  ' || repeat('p', 200) || '  ', e, r) returning id into qa;
+  assert (select char_length(body) from questions where id = qa) = 200, 'o limite devia contar depois de aparar';
+  perform tests.as_admin();
+  -- no painel também: uma global colada com espaços fica aparada, ao criar e ao corrigir
+  qa := tests.global13('fun', '  Com espaços?  ');
+  assert (select body from questions where id = qa) = 'Com espaços?';
+  update questions set body = ' Corrigida? ' where id = qa;
+  assert (select body from questions where id = qa) = 'Corrigida?';
 
   perform tests.as_user(m);
   select count(*) into n from questions where id = q; assert n = 1, 'M devia ver a pergunta nossa';

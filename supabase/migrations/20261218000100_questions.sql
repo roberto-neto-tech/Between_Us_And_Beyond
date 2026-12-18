@@ -93,15 +93,29 @@ begin
   return new;
 end $$;
 
+-- O texto de uma pergunta guarda-se sempre aparado (" Olá " fica "Olá"), venha da app (perguntas
+-- nossas, por insert direto) ou do painel (globais, ao criar e ao corrigir). As regras de tamanho da
+-- tabela são verificadas depois deste trigger.
+create function private.trim_question_body() returns trigger
+language plpgsql set search_path = public as $$
+begin
+  new.body := btrim(new.body);
+  return new;
+end $$;
+
 revoke execute on function private.publish_cutoff(), private.question_visible(uuid),
-  private.question_has_answers(uuid), private.reject_closed_space() from public, anon;
+  private.question_has_answers(uuid), private.reject_closed_space(), private.trim_question_body()
+  from public, anon;
 -- (`reject_closed_space` também: um trigger corre sem esta permissão, mas todas as auxiliares de
 -- `private` ficam com as mesmas; uma função de trigger não se consegue chamar diretamente)
 grant execute on function private.publish_cutoff(), private.question_visible(uuid),
-  private.question_has_answers(uuid), private.reject_closed_space() to authenticated;
+  private.question_has_answers(uuid), private.reject_closed_space(), private.trim_question_body()
+  to authenticated;
 
 create trigger questions_reject_closed_space before insert or update on questions
   for each row when (new.deck = 'custom') execute function private.reject_closed_space();
+create trigger questions_trim_body before insert or update of body on questions
+  for each row execute function private.trim_question_body();
 
 -- 3. RLS e permissões --------------------------------------------------------------------------------
 
@@ -212,7 +226,8 @@ begin
 end $$;
 
 -- Uma linha por pergunta com alguma resposta no espaço (o meu, ou um anterior de que ainda sou
--- membro, só para ler). A resposta do par só vem se eu já respondi, como no diário. Traz o texto da
+-- membro, só para ler). A resposta do par (e a hora dela) só vem se eu já respondi, como no diário;
+-- antes disso só `partner_answered`. Traz o texto da
 -- pergunta para as respondidas se lerem mesmo que a pergunta tenha sido desativada entretanto.
 create function question_answers_list(p_space uuid default null) returns table (
   question_id uuid, deck text, question_body text, question_active boolean,
@@ -243,7 +258,7 @@ begin
     b.mine, b.mine_at,
     b.theirs is not null,
     case when b.mine is not null then b.theirs end,
-    b.theirs_at
+    case when b.mine is not null then b.theirs_at end -- a hora também só depois de eu responder
   from by_question b
   join questions q on q.id = b.qid
   order by greatest(b.mine_at, b.theirs_at) desc, b.qid;
