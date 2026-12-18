@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Alternativa C: os dois caminhos vêm de baixo, cruzam-se e fecham o coração em cima. -->
+  <rect id="fundo" width="1024" height="1024" fill="#FBF8F4"/>
+  <g id="palco">
+    <g id="marca" transform="translate(512 520) scale(21) translate(-12 -13.245)" fill="none" stroke="#E8634F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M14.26 23.49 L4.22 13.45 L3.16 12.39 A5.5 5.5 0 0 1 10.94 4.61 L12 5.67"/>
+      <path d="M9.74 23.49 L19.78 13.45 L20.84 12.39 A5.5 5.5 0 0 0 13.06 4.61 L12 5.67"/>
+    </g>
+  </g>
+</svg>

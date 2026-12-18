@@ -4,3 +4,10 @@ importacao/
 *.xlsx
 __pycache__/
 .DS_Store
+deno.lock
+mobile/node_modules
+mobile/.expo
+mobile/dist
+supabase/.temp
+mobile/test-out
+store/out/

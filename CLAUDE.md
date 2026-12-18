@@ -132,3 +132,19 @@ no `openEditor` (corpo + gravação) e, se puder ser apagado, em `canDelete`.
 - Copy curto, direto e carinhoso; botões dizem o que fazem ("Guardar", "Revelar como surpresa").
 - Erros explicam o que fazer, sem pedir desculpa.
 - Manter a letra manuscrita onde é pessoal (particularidades, notas, frases do dia).
+
+## App nativa (`mobile/` + `supabase/`)
+
+A app nativa (Expo + Expo Router + TypeScript, backend Supabase) vive em `mobile/` e `supabase/`.
+**A app atual continua a ser `src/app.html`**: o Roberto e a Marina usam-na todos os dias, por isso
+nada do trabalho na app nativa pode partir `src/app.html`, `test/` nem a publicação no claude.ai.
+
+- `npm run db:test` — testes da base de dados Supabase (`supabase/tests`).
+- `npm run fn:test` — testes das funções Edge (`supabase/functions`).
+- `cd mobile && npm test` — testes Jest da app (`jest-expo`); `npm run typecheck` para o TypeScript.
+- `cd mobile && npx expo start` — arrancar a app em desenvolvimento.
+- `cd mobile && npm run visual` — verificação visual (ícones centrados, texto cortado, sobreposições, toque ≥ 44, margens 16, contraste 4,5) das rotas em `scripts/rotas-visuais.json`; screenshots em `mobile/test-out/visual/`. Usa `playwright-core` com o Chromium de `PW_CHROMIUM`, senão `/opt/pw-browsers/chromium`, senão o do Playwright. Ecrãs só com os componentes de `mobile/src/ui/` (catálogo em `/dev/catalogo`). `npm run visual -- --defeito` tem de falhar em todas as regras; `npm run visual:teste` testa o próprio verificador.
+- Lojas (`store/`, saída em `store/out/`, fora do git): `npm run store:shots` tira os 10 screenshots à app em modo demonstração (`EXPO_PUBLIC_DEMO=1`, casal fictício de `mobile/src/api/demo.ts`); `npm run store:icones` gera os ícones de `mobile/assets/` a partir de `store/icone/icone.svg` e a folha `store/out/icone-proposta.png`; `npm run store:fotos` gera as fotos de `mobile/assets/demo/`.
+- Rotas em `mobile/app/`, código em `mobile/src/` (`tema.ts`, `textos/`, `lib/`). Texto visível ao
+  utilizador sempre via `t()` (`mobile/src/textos`), em português de Portugal.
+- Identificador `com.betweenusandbeyond.app`, esquema `betweenus`.

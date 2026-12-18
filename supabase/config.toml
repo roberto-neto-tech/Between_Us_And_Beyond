@@ -1,0 +1,24 @@
+# Configuração mínima do Supabase (escrita à mão: o `supabase init` atual gera config.jsonc).
+project_id = "between-us-and-beyond"
+
+[api]
+schemas = ["public"]
+
+[db]
+major_version = 16
+
+# Funções chamadas pelo pg_cron: não trazem JWT. Identificam-se com o cabeçalho `x-cron-secret`
+# (variável CRON_SECRET), verificado dentro da função (functions/_shared/cron.ts).
+[functions.send-notifications]
+verify_jwt = false
+
+[functions.cleanup-photos]
+verify_jwt = false
+
+# Funções chamadas pela app com a sessão do utilizador: o JWT é verificado à entrada e outra vez
+# dentro da função (auth.getUser).
+[functions.delete-account]
+verify_jwt = true
+
+[functions.leave-space]
+verify_jwt = true

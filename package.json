@@ -9,7 +9,15 @@
     "build:test": "node test/build.mjs",
     "build:test:novo": "node test/build.mjs --novo",
     "shots": "node test/shots.mjs",
-    "test": "npm run check && npm run build:test && npm run shots"
+    "test": "npm run check && npm run build:test && npm run shots",
+    "db:test": "node supabase/tests/run.mjs",
+    "fn:test": "npx -y deno test supabase/functions",
+    "test:migracao": "node --test test/migracao/*.test.mjs",
+    "store:shots": "node store/screenshots.mjs",
+    "store:icones": "node store/icones.mjs",
+    "store:fotos": "node store/fotos-demo.mjs",
+    "store:site": "node store/site.mjs",
+    "store:verificar": "node store/verificar.mjs"
   },
   "devDependencies": {
     "playwright": "^1.48.0"
