@@ -28,6 +28,7 @@ export default function DefinicoesRota() {
         await recarregar();
       }}
       aoAparencia={() => router.push('/nos/aparencia')}
+      aoParametros={() => router.push('/nos/parametros')}
       aoTerminarSessao={() => api.terminarSessao()}
       aoSairEspaco={() => router.push({ pathname: '/nos/sair', params: { modo: 'sair' } })}
       aoApagarConta={() => router.push({ pathname: '/nos/sair', params: { modo: 'apagar' } })}

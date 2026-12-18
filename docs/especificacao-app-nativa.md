@@ -75,6 +75,58 @@ The tone and UX must feel warm, private, romantic, nostalgic yet forward-looking
 
 ---
 
+## Design nativo e APIs da plataforma
+
+Acrescentado a 16/12/2026 para a app de `mobile/`. A identidade visual (temas, Plus Jakarta Sans,
+letra manuscrita Caveat, fotos) mantém-se nos **conteúdos**. Os **controlos de sistema**
+(separadores, barras, folhas, menus) usam os componentes nativos de cada plataforma.
+
+### Versões-alvo
+
+- **Expo:** o SDK estável mais recente (58 nesta data), sempre com a Nova Arquitetura.
+- **iOS:** compilar com o Xcode e o SDK mais recentes. O Liquid Glass aparece sozinho no iOS 26+
+  nos componentes nativos; nas versões anteriores ficam os materiais clássicos. Por ser uma app
+  pública, o mínimo continua o do Expo (não se sobe para iOS 26). **Não** pôr
+  `UIDesignRequiresCompatibility` no Info.plist, porque desligaria o Liquid Glass.
+- **Android:** Material 3, ecrã de ponta a ponta, Material Symbols.
+
+### Separadores
+
+- iOS e Android: `NativeTabs` de `expo-router/native-tabs` em `app/(tabs)/_layout.tsx`, com
+  `minimizeBehavior="onScrollDown"` (a barra de vidro encolhe ao descer), ícones
+  `NativeTabs.Trigger.Icon sf="…" md="…"` (SF Symbols / Material Symbols) e `tintColor` do tema.
+  No Android a barra usa as cores do tema (`backgroundColor`, `indicatorColor`, `iconColor`).
+- Web: a barra das maquetas (`BarraTabs`) em `app/(tabs)/_layout.web.tsx`, para os screenshots
+  das lojas e o `npm run visual` continuarem iguais.
+- Os avisos ligados aos separadores estão em `src/estado/useAvisosSeparadores.ts` (comum aos dois).
+
+### Cantos: concentricidade e curva contínua
+
+1. **Concentricidade (regra da Apple, aplicada às duas plataformas).** Um elemento encostado à
+   borda de um contentor, a `folga` pt dela, tem `raio = raio do contentor − folga`. Usar
+   `d.concentrico(exterior, folga)` de `src/design.ts` (mínimo `raio.minimo` = 4) em vez de
+   escrever o raio interior à mão.
+2. **Curva contínua.** Todos os cantos dos tokens levam `borderCurve: 'continuous'` (a curva
+   "squircle" do iOS; sem efeito no Android e na web).
+3. Se um dia uma superfície for desenhada em SwiftUI (`@expo/ui/swift-ui`), usar
+   `ConcentricRectangle` (iOS 26+) e `containerShape(...)` em vez do cálculo.
+
+### Vidro (Liquid Glass) e resto das exigências da Apple
+
+- Vidro só na camada de navegação e controlos, nunca por baixo do conteúdo (fotos, texto do
+  diário). Hoje vem dos componentes nativos (separadores). Para controlos flutuantes próprios:
+  `GlassView` de `expo-glass-effect`, com `isLiquidGlassAvailable()` e o "Reduzir transparência"
+  (`AccessibilityInfo`) a decidir entre vidro e superfície opaca com as cores do tema.
+- Ecrãs com scroll: o `ScrollView` tem de ser o primeiro filho do ecrã (sem `View` à volta),
+  senão o iOS não o encontra para minimizar a barra nem para os títulos grandes.
+- SF Symbols nos ícones de sistema, áreas de toque de 44×44 pt, modo escuro e alto contraste.
+
+Referências: Native tabs (`docs.expo.dev/router/advanced/native-tabs`), `expo-glass-effect`
+(`docs.expo.dev/versions/latest/sdk/glass-effect`), Apple `ConcentricRectangle`
+(`developer.apple.com/documentation/swiftui/concentricrectangle`).
+
+---
+
 ## Notas para quando se começar
 
 - A app atual vive em `src/app.html`. A nova vai precisar de `src/app/`, `src/components/`, etc.

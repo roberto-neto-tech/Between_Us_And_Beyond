@@ -15,7 +15,7 @@ export function Sobre({ versao, aoPrivacidade, aoVoltar }: PropsSobre) {
   const { c, d } = useTema();
   const { esp, tipo } = d;
   return (
-    <View style={{ flex: 1, backgroundColor: c.fundo }}>
+    <>
       <Ecra>
         <BarraVoltar rotuloVoltar={t('nos_voltar')} aoVoltar={aoVoltar} titulo={t('nos_titulo')} />
         <View style={{ gap: esp.l, paddingTop: esp.l }}>
@@ -32,6 +32,6 @@ export function Sobre({ versao, aoPrivacidade, aoVoltar }: PropsSobre) {
         </Cartao>
         <Text style={{ ...tipo.corpoP, color: c.suave, textAlign: 'center' }}>{t('sobre_credito')}</Text>
       </Ecra>
-    </View>
+    </>
   );
 }

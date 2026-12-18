@@ -36,7 +36,7 @@ export function AcaoTexto({ titulo, rotulo, aoPremir, variante = 'destaque', tes
           marginVertical: -folga,
           paddingHorizontal: esp.s,
           marginRight: -esp.s,
-          borderRadius: d.raio.botao,
+          borderRadius: d.raio.botao, borderCurve: 'continuous',
           alignItems: 'center',
           justifyContent: 'center',
           opacity: pressed ? 0.6 : 1,

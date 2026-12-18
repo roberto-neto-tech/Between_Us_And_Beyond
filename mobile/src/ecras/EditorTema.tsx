@@ -84,7 +84,7 @@ export function EditorTema(p: PropsEditorTema) {
   );
 
   return (
-    <View style={{ flex: 1, backgroundColor: c.fundo }}>
+    <>
       <Ecra>
         <BarraVoltar rotuloVoltar={t('tema_fechar')} aoVoltar={p.aoFechar} icone="fechar" titulo={t('ap_titulo')} />
         <Titulo titulo={p.editar ? t('tema_editar') : t('tema_novo')} />
@@ -123,6 +123,6 @@ export function EditorTema(p: PropsEditorTema) {
           <Botao titulo={t('tema_guardar')} aoPremir={() => void guardar()} aCarregar={aGravar} desativado={!pronto} testID="guardar" />
         </View>
       </Ecra>
-    </View>
+    </>
   );
 }

@@ -33,7 +33,7 @@ export function TextoEscondido({ linha, texto, convite }: Props) {
         importantForAccessibility="no-hide-descendants"
         aria-hidden
         // O desfoque passa um pouco das linhas, para as pontas também ficarem suaves.
-        style={{ marginHorizontal: -esp.s, borderRadius: d.raio.icone, overflow: 'hidden' }}
+        style={{ marginHorizontal: -esp.s, borderRadius: d.concentrico(d.raio.cartao, d.esp.l - esp.s), borderCurve: 'continuous', overflow: 'hidden' }}
       >
         <BlurTargetView ref={alvo} style={{ paddingHorizontal: esp.s }}>
           {LINHAS_FICTICIAS.map((largura, i) => (

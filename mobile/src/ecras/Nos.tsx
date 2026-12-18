@@ -70,7 +70,7 @@ export function Nos(p: PropsNos) {
   const textoDaContagem = contagem ? t('nos_contagem', { quando: textoContagem(contagem.dias), titulo: contagem.titulo }) : '';
 
   return (
-    <View style={{ flex: 1, backgroundColor: c.fundo }}>
+    <>
       <Ecra>
         {/* O ícone e o nome levam a "Nome e ícone" (é o que se muda aqui). */}
         <Cartao aoPremir={p.aoNomeIcone} rotulo={t('nos_nome_icone')} estilo={{ backgroundColor: 'transparent', borderWidth: 0, padding: 0 }} testID="nos-heroi">
@@ -185,7 +185,7 @@ export function Nos(p: PropsNos) {
         aoGuardar={p.aoGuardarInicio}
         erroDe={p.erroDe}
       />
-    </View>
+    </>
   );
 }
 

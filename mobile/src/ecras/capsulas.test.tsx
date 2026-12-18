@@ -8,7 +8,7 @@ import CapsulasRota from '../../app/(tabs)/nos/capsulas/index';
 import type { Capsula, Espaco, Perfil } from '../api';
 import { ErroApp } from '../api';
 import { paraCampoData } from '../lib/datas';
-import { montar } from '../ui/testUtil';
+import { escolherData, montar } from '../ui/testUtil';
 import { DURACAO_ABRIR } from './Capsula';
 
 jest.mock('../api', () => {
@@ -102,7 +102,7 @@ const ids = (padrao: RegExp) => screen.getAllByTestId(padrao).map((x) => x.props
 const escrever = async (titulo: string, carta: string, data: string) => {
   await fireEvent.changeText(screen.getByLabelText('Título'), titulo);
   await fireEvent.changeText(screen.getByLabelText('Carta'), carta);
-  await fireEvent.changeText(screen.getByLabelText('Abre a'), data);
+  await escolherData('Abre a', data);
 };
 
 describe('Cápsulas (lista)', () => {
@@ -416,12 +416,12 @@ describe('Escrever uma cápsula', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Guardar' }));
     expect(await screen.findByText('Escolhe uma data entre amanhã e daqui a 10 anos.')).toBeTruthy();
     // Mais de 10 anos também não.
-    await fireEvent.changeText(screen.getByLabelText('Abre a'), paraCampoData(daquiA(3660)));
+    await escolherData('Abre a', paraCampoData(daquiA(3660)));
     await fireEvent.press(screen.getByRole('button', { name: 'Guardar' }));
     expect(await screen.findByText('Escolhe uma data entre amanhã e daqui a 10 anos.')).toBeTruthy();
     expect(api.escreverCapsula).not.toHaveBeenCalled();
     // Amanhã já dá.
-    await fireEvent.changeText(screen.getByLabelText('Abre a'), paraCampoData(daquiA(1)));
+    await escolherData('Abre a', paraCampoData(daquiA(1)));
     await fireEvent.press(screen.getByRole('button', { name: 'Guardar' }));
     await waitFor(() => expect(api.escreverCapsula).toHaveBeenCalledWith({ titulo: 'Para os teus anos', texto: 'Parabéns!', abreEm: daquiA(1) }));
     expect(mockRouter.back).toHaveBeenCalled();

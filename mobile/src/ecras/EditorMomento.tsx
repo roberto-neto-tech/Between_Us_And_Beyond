@@ -20,6 +20,8 @@ export type PropsEditor = {
   /** Grava; rejeita se falhar (o ecrã mostra `erroDe(e)` e fica aberto). */
   aoGuardar: (dados: DadosMomento, fotos: FotoEditor[], aoProgresso: AoProgresso) => Promise<void>;
   erroDe: (e: unknown) => string;
+  /** Pílulas por baixo da categoria (as já usadas e as fixas); por defeito, só as fixas. */
+  categorias?: readonly string[];
   aoFechar: () => void;
   /** Avisa quando o formulário passa a ter (ou deixa de ter) alterações por guardar. */
   aoMudarAlterado?: (alterado: boolean) => void;
@@ -131,7 +133,7 @@ export function EditorMomento(p: PropsEditor) {
   const ajudaFotos = aviso ?? (cheio ? t('momentos_fotos_limite') : null);
 
   return (
-    <View style={{ flex: 1, backgroundColor: c.fundo }}>
+    <>
       <Ecra>
         <BarraVoltar rotuloVoltar={t('momentos_fechar')} aoVoltar={p.aoFechar} icone="fechar" />
         <Titulo titulo={p.editar ? t('momentos_editar_titulo') : t('momentos_novo')} />
@@ -158,7 +160,7 @@ export function EditorMomento(p: PropsEditor) {
           />
           <Sugestoes
             rotulo={t('momentos_sugestoes')}
-            opcoes={SUGESTOES_CATEGORIA}
+            opcoes={p.categorias ?? SUGESTOES_CATEGORIA}
             valor={f.categoria.trim() || null}
             aoEscolher={(v) => mudar('categoria', v ?? '')}
           />
@@ -230,7 +232,7 @@ export function EditorMomento(p: PropsEditor) {
         <Botao titulo={t('momentos_sair')} variante="perigo" aoPremir={() => p.aoSair?.()} testID="confirmar-sair" />
         <Botao titulo={t('momentos_continuar')} variante="neutro" aoPremir={() => p.aoContinuar?.()} />
       </Folha>
-    </View>
+    </>
   );
 }
 

@@ -70,7 +70,7 @@ export function Anterior(p: PropsAnterior) {
   );
 
   return (
-    <View style={{ flex: 1, backgroundColor: c.fundo }}>
+    <>
       <EcraLista<Item>
         secoes={secoes}
         chave={(it) => (it.tipo === 'dia' ? it.dia.dia : it.momento.id)}
@@ -98,6 +98,6 @@ export function Anterior(p: PropsAnterior) {
           )
         }
       />
-    </View>
+    </>
   );
 }

@@ -131,7 +131,7 @@ export function EditorObjetivo(p: PropsEditorObjetivo) {
           autoCapitalize="sentences"
           testID="campo-nota"
         />
-        <CampoData rotulo={t('objetivos_campo_data')} valor={f.data} aoMudar={(s) => mudar('data', s)} erro={erros.data} testID="campo-data" />
+        <CampoData rotulo={t('objetivos_campo_data')} valor={f.data} aoMudar={(s) => mudar('data', s)} erro={erros.data} opcional testID="campo-data" />
         <View style={{ gap: esp.m, paddingTop: esp.s }}>
           <ErroGeral texto={erroGeral} />
           <Botao titulo={t('objetivos_guardar')} aoPremir={() => void guardar()} aCarregar={aGravar} testID="guardar" />

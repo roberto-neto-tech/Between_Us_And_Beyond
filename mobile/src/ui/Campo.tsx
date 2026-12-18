@@ -83,7 +83,7 @@ export function Campo({ rotulo, valor, aoMudar, aoSubmeter, erro, ajuda, variant
           style={[
             {
               ...(variasLinhas ? { minHeight: alt.campoMao, maxHeight: alturaMax } : { height: codigo ? alt.campoCodigo : alt.botao }),
-              borderRadius: raio.botao,
+              borderRadius: raio.botao, borderCurve: 'continuous',
               borderWidth: largBorda,
               borderColor: borda,
               backgroundColor: c.cartao,

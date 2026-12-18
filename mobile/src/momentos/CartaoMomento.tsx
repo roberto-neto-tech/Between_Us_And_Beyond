@@ -6,6 +6,7 @@ import { diaCurto } from '../lib/datas';
 import { t } from '../textos';
 import { useTema } from '../tema';
 import { Cartao, Foto } from '../ui';
+import { SlidesFotos } from './SlidesFotos';
 
 type Props = {
   momento: Momento;
@@ -13,6 +14,8 @@ type Props = {
   hoje: string;
   /** A 1.ª foto (null: ainda sem URL; não se usa se o momento não tiver fotos). */
   capa: ImageSourcePropType | null;
+  /** Fotos em slide (Parâmetros): as fontes de todas as fotos e os segundos de cada uma. */
+  slides?: { fontes: (ImageSourcePropType | null)[]; segundos: number; pausa?: boolean } | null;
   /** Sem ele, o cartão só se vê (ex.: momentos de um espaço anterior). */
   aoAbrir?: (id: string) => void;
   testID?: string;
@@ -23,11 +26,15 @@ export function metaMomento(m: Pick<Momento, 'categoria' | 'local' | 'dia'>, hoj
   return [m.categoria, m.local, diaCurto(m.dia, hoje)].filter(Boolean).join(' · ');
 }
 
-function CartaoMomentoBase({ momento: m, hoje, capa, aoAbrir, testID }: Props) {
+function CartaoMomentoBase({ momento: m, hoje, capa, slides, aoAbrir, testID }: Props) {
   const { c, d } = useTema();
   const conteudo = (
     <>
-      {m.fotos.length > 0 ? <Foto fonte={capa} proporcao={d.proporcao.capa} raio={0} testID="capa" /> : null}
+      {m.fotos.length > 1 && slides ? (
+        <SlidesFotos fontes={slides.fontes} proporcao={d.proporcao.capa} segundos={slides.segundos} pausa={slides.pausa} testID="slides" />
+      ) : m.fotos.length > 0 ? (
+        <Foto fonte={capa} proporcao={d.proporcao.capa} raio={0} testID="capa" />
+      ) : null}
       <View style={{ padding: d.esp.l, gap: d.esp.xs }}>
         <Text style={{ ...d.tipo.secao, color: c.texto }}>{m.titulo}</Text>
         <Text style={{ ...d.tipo.subtitulo, color: c.suave }}>{metaMomento(m, hoje)}</Text>

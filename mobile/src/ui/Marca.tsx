@@ -13,7 +13,7 @@ export function Marca({ testID = 'ic-marca' }: { testID?: string }) {
         style={{
           width: alt.iconeMarca,
           height: alt.iconeMarca,
-          borderRadius: raio.iconeGrande,
+          borderRadius: raio.iconeGrande, borderCurve: 'continuous',
           alignItems: 'center',
           justifyContent: 'center',
           backgroundColor: c.destaqueSuave,

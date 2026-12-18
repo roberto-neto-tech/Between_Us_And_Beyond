@@ -49,7 +49,7 @@ export function Botao({ titulo, aoPremir, variante = 'primario', aCarregar = fal
       onPress={aoPremir}
       testID={testID}
       {...foco.props}
-      style={[{ borderRadius: raio.botao }, foco.anel]}
+      style={[{ borderRadius: raio.botao, borderCurve: 'continuous' }, foco.anel]}
     >
       {({ pressed }) => (
         <View
@@ -57,7 +57,7 @@ export function Botao({ titulo, aoPremir, variante = 'primario', aCarregar = fal
           onLayout={(e) => setTam({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
           style={{
             height: alt.botao,
-            borderRadius: raio.botao,
+            borderRadius: raio.botao, borderCurve: 'continuous',
             overflow: 'hidden',
             flexDirection: 'row',
             alignItems: 'center',

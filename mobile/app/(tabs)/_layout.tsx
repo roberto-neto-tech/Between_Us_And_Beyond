@@ -1,79 +1,55 @@
-// Separadores Diário · Momentos · Nós, com a barra desenhada à medida (BarraTabs) e os avisos ligados.
-import { useRouter } from 'expo-router';
-import { Tabs, type BottomTabBarProps } from 'expo-router/js-tabs';
-import { useEffect } from 'react';
+// Separadores Diário · Momentos · Nós com a barra nativa: Liquid Glass no iOS 26+ (barra clássica
+// nas versões anteriores) e Material 3 no Android. Na web fica a barra das maquetas (_layout.web.tsx).
+import { NativeTabs } from 'expo-router/native-tabs';
+import { Platform } from 'react-native';
 import { separadores } from '../../src/ecras/separadores';
-import { useEspaco } from '../../src/estado/espaco';
-import { reregistarSeAceite } from '../../src/estado/ofertaAvisos';
-import { useSessao } from '../../src/estado/sessao';
-import { aoAtualizarDiario, destinoDoAviso, ligarAvisos } from '../../src/lib/avisos';
+import { useAvisosSeparadores } from '../../src/estado/useAvisosSeparadores';
 import { useTema } from '../../src/tema';
-import { BarraTabs, ComBarraTabs } from '../../src/ui';
+import { ComBarraTabs } from '../../src/ui';
+
+/** SF Symbols (iOS) e Material Symbols (Android) equivalentes aos ícones desenhados das maquetas. */
+const ICONES = {
+  diario: { sf: { default: 'book.closed', selected: 'book.closed.fill' }, md: 'menu_book' },
+  momentos: { sf: { default: 'photo.on.rectangle', selected: 'photo.fill.on.rectangle.fill' }, md: 'photo_library' },
+  nos: { sf: { default: 'heart', selected: 'heart.fill' }, md: 'favorite' },
+} as const;
 
 const ITENS = separadores();
 
-function Barra({ state, emitter, navigateToTab }: BottomTabBarProps) {
-  const ativa = state.routes[state.index];
-  const rota = (nome: string) => state.routes.find((r) => r.name === nome);
-  return (
-    <BarraTabs
-      itens={ITENS.filter((it) => rota(it.chave))}
-      ativo={ativa?.name ?? ''}
-      aoEscolher={(nome) => {
-        const r = rota(nome);
-        if (!r) return;
-        const ev = emitter.emit({ type: 'tabPress', target: r.key, canPreventDefault: true });
-        if (r.key !== ativa?.key && !ev.defaultPrevented) navigateToTab(r.key);
-      }}
-      aoPremirLongo={(nome) => {
-        const r = rota(nome);
-        if (r) emitter.emit({ type: 'tabLongPress', target: r.key });
-      }}
-      testID="barra-tabs"
-    />
-  );
-}
-
 export default function LayoutSeparadores() {
   const { c } = useTema();
-  const router = useRouter();
-  const { recarregar } = useEspaco();
-  const { userId } = useSessao();
-
-  // Avisos com a app aberta e o regresso ao primeiro plano recarregam o espaço (e o diário, Task 11);
-  // tocar num aviso leva ao destino dele.
-  useEffect(() => {
-    const parar = aoAtualizarDiario(() => void recarregar());
-    const desligar = ligarAvisos({ aoTocar: (d) => router.navigate(destinoDoAviso(d)) });
-    return () => {
-      parar();
-      desligar();
-    };
-  }, [recarregar, router]);
-
-  // Se esta conta aceitou os avisos e a permissão continua dada (ex.: voltou a entrar depois de
-  // terminar sessão), regista este aparelho outra vez sem perguntar. Se a sessão mudar a meio
-  // (terminar sessão), o registo é cancelado. A primeira pergunta é feita depois da primeira
-  // particularidade (Task 11).
-  useEffect(() => {
-    if (!userId) return;
-    let vivo = true;
-    void reregistarSeAceite(userId, () => vivo);
-    return () => {
-      vivo = false;
-    };
-  }, [userId]);
+  useAvisosSeparadores();
+  const android = Platform.OS === 'android';
 
   return (
     <ComBarraTabs.Provider value>
-      <Tabs
-        screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: c.fundo } }}
-        tabBar={(p) => <Barra {...p} />}
+      <NativeTabs
+        // iOS: o vidro encolhe a barra ao descer e volta ao subir, como nas apps da Apple.
+        minimizeBehavior="onScrollDown"
+        tintColor={c.destaqueTexto}
+        // Android (Material 3): cores do tema, porque aqui a barra não é de vidro.
+        backgroundColor={android ? c.barraTabs : undefined}
+        indicatorColor={android ? c.destaqueSuave : undefined}
+        iconColor={android ? { default: c.suave, selected: c.destaqueTexto } : undefined}
+        labelStyle={android ? { default: { color: c.suave }, selected: { color: c.destaqueTexto } } : undefined}
       >
-        {ITENS.map((it) => (
-          <Tabs.Screen key={it.chave} name={it.chave} options={{ title: it.rotulo }} />
-        ))}
-      </Tabs>
+        {ITENS.map((it) => {
+          const ic = ICONES[it.chave as keyof typeof ICONES];
+          return (
+            <NativeTabs.Trigger
+              key={it.chave}
+              name={it.chave}
+              contentStyle={{ backgroundColor: c.fundo }}
+              // Os ecrãs já somam a área segura (Ecra/EcraLista); sem isto o Diário, que não tem
+              // pilha por dentro, ficava com a margem de cima a dobrar.
+              disableAutomaticContentInsets
+            >
+              <NativeTabs.Trigger.Icon sf={ic.sf} md={ic.md} />
+              <NativeTabs.Trigger.Label>{it.rotulo}</NativeTabs.Trigger.Label>
+            </NativeTabs.Trigger>
+          );
+        })}
+      </NativeTabs>
     </ComBarraTabs.Provider>
   );
 }

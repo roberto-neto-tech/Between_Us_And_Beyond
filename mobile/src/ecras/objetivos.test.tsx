@@ -5,7 +5,7 @@ import EditarContagemRota from '../../app/(tabs)/nos/contagens/editar';
 import ObjetivosRota from '../../app/(tabs)/nos/objetivos/index';
 import EditarObjetivoRota from '../../app/(tabs)/nos/objetivos/editar';
 import type { Contagem, Espaco, Objetivo, Perfil } from '../api';
-import { montar } from '../ui/testUtil';
+import { dataEscolhida, escolherData, montar } from '../ui/testUtil';
 
 jest.mock('../api', () => {
   const real = jest.requireActual('../api');
@@ -202,7 +202,7 @@ describe('Editor de objetivos', () => {
     expect(api.guardarObjetivo).not.toHaveBeenCalled();
     await fireEvent.changeText(screen.getByLabelText('Título'), '  Aprender a dançar  ');
     await fireEvent.press(screen.getByRole('radio', { name: 'Marcos' }));
-    await fireEvent.changeText(screen.getByLabelText('Data alvo (opcional)'), '01062027');
+    await escolherData('Data alvo (opcional)', '01/06/2027');
     await fireEvent.press(screen.getByRole('button', { name: 'Guardar' }));
     await waitFor(() => expect(api.guardarObjetivo).toHaveBeenCalledWith({ id: undefined, titulo: 'Aprender a dançar', categoria: 'marcos', nota: null, dataAlvo: '2027-06-01' }));
     await waitFor(() => expect(mockRouter.back).toHaveBeenCalled());
@@ -213,10 +213,11 @@ describe('Editor de objetivos', () => {
     await montar(<EditarObjetivoRota />);
     expect(await screen.findByRole('header', { name: 'Editar objetivo' })).toBeTruthy();
     expect(screen.getByLabelText('Título').props.value).toBe('Ir a Roma');
-    expect(screen.getByLabelText('Data alvo (opcional)').props.value).toBe('14/05/2027');
+    expect(dataEscolhida('Data alvo (opcional)')).toBe('14/05/2027');
     expect(screen.getByRole('radio', { name: 'Viagem' }).props.accessibilityState).toMatchObject({ checked: true });
     await fireEvent.changeText(screen.getByLabelText('Nota (opcional)'), '');
-    await fireEvent.changeText(screen.getByLabelText('Data alvo (opcional)'), '');
+    await fireEvent.press(screen.getByRole('button', { name: 'Tirar a data' }));
+    expect(screen.getByRole('button', { name: 'Data alvo (opcional)' })).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Guardar' }));
     await waitFor(() => expect(api.guardarObjetivo).toHaveBeenCalledWith({ id: 'o1', titulo: 'Ir a Roma', categoria: 'viagem', nota: null, dataAlvo: null }));
   });
@@ -308,7 +309,7 @@ describe('Contagens', () => {
     expect(screen.getByText('Dá um título a esta contagem.')).toBeTruthy();
     expect(screen.getByText('Escreve a data da contagem.')).toBeTruthy();
     await fireEvent.changeText(screen.getByLabelText('Título'), 'Anos do Roberto');
-    await fireEvent.changeText(screen.getByLabelText('Data'), '13031988');
+    await escolherData('Data', '13/03/1988');
     await fireEvent.changeText(screen.getByLabelText('Emoji (opcional)'), '🎂');
     await fireEvent.press(screen.getByRole('switch', { name: 'Repete todos os anos' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Guardar' }));

@@ -77,7 +77,7 @@ export function MiniaturaAdicionar({ titulo, rotulo, aoPremir, testID }: PropsAd
         {
           width: '100%',
           aspectRatio: 1,
-          borderRadius: d.raio.botao,
+          borderRadius: d.raio.botao, borderCurve: 'continuous',
           borderWidth: 1,
           borderStyle: 'dashed',
           borderColor: c.linhaForte,

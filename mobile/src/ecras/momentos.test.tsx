@@ -6,7 +6,7 @@ import EditarMomentoRota from '../../app/(tabs)/momentos/editar';
 import MomentosRota from '../../app/(tabs)/momentos/index';
 import type { Espaco, Momento, Perfil } from '../api';
 import { MomentosProvider } from '../momentos/useMomentos';
-import { montar } from '../ui/testUtil';
+import { dataEscolhida, escolherData, montar } from '../ui/testUtil';
 
 jest.mock('../api', () => {
   const real = jest.requireActual('../api');
@@ -103,6 +103,24 @@ describe('Lista de momentos', () => {
     expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/momentos/[id]', params: { id: 'm2' } });
   });
 
+  it('play/pausa das fotos no cabeçalho (começa nos Parâmetros); toque longo abre os Parâmetros', async () => {
+    await comEstado(<MomentosRota />);
+    await screen.findByText('2 momentos guardados');
+    // Parâmetros por defeito: slides desligados.
+    await fireEvent.press(screen.getByRole('button', { name: 'Pôr as fotos a passar' }));
+    expect(screen.getByRole('button', { name: 'Pôr as fotos em pausa' })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Pôr as fotos em pausa' }));
+    await fireEvent(screen.getByRole('button', { name: 'Pôr as fotos a passar' }), 'longPress');
+    expect(mockRouter.push).toHaveBeenCalledWith('/nos/parametros');
+  });
+
+  it('sem momentos com mais de uma foto, não há play/pausa', async () => {
+    api.momentos.mockResolvedValue([LISTA[1]]);
+    await comEstado(<MomentosRota />);
+    await screen.findByText('1 momento guardado');
+    expect(screen.queryByTestId('botao-slides')).toBeNull();
+  });
+
   it('sem momentos: convite para o primeiro', async () => {
     api.momentos.mockResolvedValue([]);
     await comEstado(<MomentosRota />);
@@ -193,16 +211,25 @@ describe('Detalhe do momento', () => {
 describe('Editor de momentos', () => {
   const fotos = (n: number) => Array.from({ length: n }, (_, i) => ({ chave: `f${i}`, tipo: 'nova' as const, uri: `file:///${i}.heic`, largura: 4032 }));
 
-  it('título e data obrigatórios (a data começa em hoje)', async () => {
+  it('título obrigatório (a data começa em hoje, no calendário)', async () => {
     await comEstado(<EditarMomentoRota />);
     expect(await screen.findByRole('header', { name: 'Novo momento' })).toBeTruthy();
-    expect(screen.getByLabelText('Data').props.value).toMatch(/^\d{2}\/\d{2}\/\d{4}$/);
-    await fireEvent.changeText(screen.getByLabelText('Data'), '');
+    expect(dataEscolhida('Data')).toMatch(/^\d{2}\/\d{2}\/\d{4}$/);
     await fireEvent.press(screen.getByRole('button', { name: 'Guardar' }));
     expect(screen.getByText('Dá um título a este momento.')).toBeTruthy();
-    expect(screen.getByText('Escreve a data do momento.')).toBeTruthy();
     expect(screen.getByText('Corrige o título ou a data lá em cima.')).toBeTruthy();
     expect(api.guardarMomento).not.toHaveBeenCalled();
+  });
+
+  it('as categorias já usadas aparecem primeiro nas sugestões, sem repetir as fixas', async () => {
+    api.momentos.mockResolvedValue([...LISTA, momento({ id: 'm3', categoria: 'Concerto', dia: '2026-12-01', fotos: [] })]);
+    await comEstado(<EditarMomentoRota />);
+    await screen.findByRole('header', { name: 'Novo momento' });
+    await waitFor(() => expect(screen.getByRole('radio', { name: 'Concerto' })).toBeTruthy());
+    const nomes = screen.getAllByRole('radio').map((r) => r.props.accessibilityLabel);
+    expect(nomes).toEqual(['Concerto', 'Restaurante', 'Passeio', 'Viagem', 'Data especial', 'Casa']);
+    await fireEvent.press(screen.getByRole('radio', { name: 'Concerto' }));
+    expect(screen.getByTestId('campo-categoria').props.value).toBe('Concerto');
   });
 
   it('editor_pre_preenchido', async () => {
@@ -216,7 +243,7 @@ describe('Editor de momentos', () => {
     const hoje = new Date();
     const dd = String(hoje.getDate()).padStart(2, '0');
     const mm = String(hoje.getMonth() + 1).padStart(2, '0');
-    expect(screen.getByLabelText('Data').props.value).toBe(`${dd}/${mm}/${hoje.getFullYear()}`);
+    expect(dataEscolhida('Data')).toBe(`${dd}/${mm}/${hoje.getFullYear()}`);
     // O que veio preenchido não conta como alteração por guardar.
     expect(mockTravar.ativo).toBe(false);
     await fireEvent.press(screen.getByRole('button', { name: 'Guardar' }));
@@ -244,7 +271,7 @@ describe('Editor de momentos', () => {
     mockEscolher.mockResolvedValue(fotos(2));
     await comEstado(<EditarMomentoRota />);
     await fireEvent.changeText(await screen.findByLabelText('Título'), '  Praia da Luz ');
-    await fireEvent.changeText(screen.getByLabelText('Data'), '15082025');
+    await escolherData('Data', '15/08/2025');
     await fireEvent.press(screen.getByRole('radio', { name: 'Passeio' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Adicionar fotos' }));
     expect(mockEscolher).toHaveBeenCalledWith(10);
@@ -314,7 +341,7 @@ describe('Editor de momentos', () => {
     await comEstado(<EditarMomentoRota />);
     expect(await screen.findByRole('header', { name: 'Editar momento' })).toBeTruthy();
     expect(screen.getByLabelText('Título').props.value).toBe('Jantar no Alameda 10');
-    expect(screen.getByLabelText('Data').props.value).toBe('28/11/2026');
+    expect(dataEscolhida('Data')).toBe('28/11/2026');
     expect(screen.getByText('2/10')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Remover a foto 1' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Guardar' }));

@@ -39,3 +39,12 @@ Docs: https://docs.expo.dev/eas/index.md
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+
+## Design nativo
+
+Regras completas em `docs/especificacao-app-nativa.md` ("Design nativo e APIs da plataforma"):
+
+- Separadores: `NativeTabs` em `app/(tabs)/_layout.tsx` (iOS/Android); a web usa `BarraTabs` em `_layout.web.tsx`.
+- Raios só pelos tokens de `src/design.ts`; elementos encostados à borda de um contentor usam `d.concentrico(exterior, folga)`; todos os cantos levam `borderCurve: 'continuous'`.
+- Vidro só em controlos (nunca por baixo do conteúdo), com alternativa opaca sem Liquid Glass ou com "Reduzir transparência".
+- O `ScrollView` de um ecrã é o primeiro filho do ecrã, sem `View` à volta.

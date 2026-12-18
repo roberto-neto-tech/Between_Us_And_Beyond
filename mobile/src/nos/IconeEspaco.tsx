@@ -27,7 +27,7 @@ export function IconeEspaco({ espaco, tamanho, fonte = null, testID = 'espaco' }
   const { c, d } = useTema();
   const raio = tamanho === 32 ? d.raio.icone : d.raio.iconeGrande;
   const [falhou, setFalhou] = useState<ImageSourcePropType | null>(null);
-  const caixa = { width: tamanho, height: tamanho, borderRadius: raio, alignItems: 'center', justifyContent: 'center' } as const;
+  const caixa = { width: tamanho, height: tamanho, borderRadius: raio, borderCurve: 'continuous', alignItems: 'center', justifyContent: 'center' } as const;
 
   if (espaco?.iconeFoto && fonte && falhou !== fonte) {
     return (

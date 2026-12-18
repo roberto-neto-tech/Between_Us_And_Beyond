@@ -16,6 +16,14 @@ export type PropsMomentos = {
   hoje: string;
   /** Fonte da foto de um caminho (null enquanto não há URL). */
   fonteDe: (caminho: string) => ImageSourcePropType | null;
+  /** Fotos em slide nos cartões: segundos de cada foto (dos Parâmetros). */
+  slidesSegundos?: number;
+  /** Se as fotos estão a passar agora (começa no que está nos Parâmetros). */
+  slidesLigados?: boolean;
+  /** Botão play/pausa no cabeçalho (só aparece se algum momento tiver mais de uma foto). */
+  aoAlternarSlides?: () => void;
+  /** Toque longo no play/pausa: vai aos Parâmetros. */
+  aoParametros?: () => void;
   /** Espaço só para leitura: sem "Novo momento". */
   fechado: boolean;
   primeiraCarga: boolean;
@@ -35,17 +43,38 @@ function subtitulo(n: number): string {
 
 export function Momentos(p: PropsMomentos) {
   const { c, d } = useTema();
-  const { hoje, fonteDe, aoAbrir } = p;
+  const { hoje, fonteDe, aoAbrir, slidesSegundos, slidesLigados = false } = p;
   // Uma só secção, sem título: a data de cada momento já está no cartão.
   const secoes = useMemo<Secao<Momento>[]>(() => (p.momentos.length > 0 ? [{ chave: 'todos', titulo: null, dados: p.momentos }] : []), [p.momentos]);
   const item = useCallback(
-    (m: Momento) => <CartaoMomento momento={m} hoje={hoje} capa={m.fotos[0] ? fonteDe(m.fotos[0]) : null} aoAbrir={aoAbrir} testID={`momento-${m.id}`} />,
-    [hoje, fonteDe, aoAbrir],
+    (m: Momento) => (
+      <CartaoMomento
+        momento={m}
+        hoje={hoje}
+        capa={m.fotos[0] ? fonteDe(m.fotos[0]) : null}
+        slides={slidesSegundos ? { fontes: m.fotos.map(fonteDe), segundos: slidesSegundos, pausa: !slidesLigados } : null}
+        aoAbrir={aoAbrir}
+        testID={`momento-${m.id}`}
+      />
+    ),
+    [hoje, fonteDe, aoAbrir, slidesSegundos, slidesLigados],
   );
+  const comVariasFotos = p.momentos.some((m) => m.fotos.length > 1);
+  const botaoSlides =
+    p.aoAlternarSlides && comVariasFotos
+      ? {
+          icone: slidesLigados ? ('pausa' as const) : ('play' as const),
+          rotulo: t(slidesLigados ? 'momentos_slides_pausar' : 'momentos_slides_passar'),
+          aoPremir: p.aoAlternarSlides,
+          aoPremirLongo: p.aoParametros,
+          rotuloLongo: t('momentos_slides_parametros'),
+          testID: 'botao-slides',
+        }
+      : undefined;
   const vazio = !p.primeiraCarga && p.momentos.length === 0 && !p.erro;
 
   return (
-    <View style={{ flex: 1, backgroundColor: c.fundo }}>
+    <>
       <EcraLista<Momento>
         secoes={secoes}
         chave={(m) => m.id}
@@ -54,7 +83,7 @@ export function Momentos(p: PropsMomentos) {
         aoRecarregar={p.aoRecarregar}
         topo={
           <>
-            <Cabecalho nome={p.nome} icone={p.icone} acao={p.fechado ? undefined : { icone: 'mais', rotulo: t('momentos_novo'), aoPremir: p.aoNovo }} />
+            <Cabecalho nome={p.nome} icone={p.icone} secundaria={botaoSlides} acao={p.fechado ? undefined : { icone: 'mais', rotulo: t('momentos_novo'), aoPremir: p.aoNovo }} />
             <Titulo titulo={t('momentos_titulo')} subtitulo={p.primeiraCarga ? undefined : subtitulo(p.momentos.length)} />
             {p.erro ? <ErroMomentos texto={p.erro} aoTentar={p.aoRecarregar} /> : null}
           </>
@@ -68,7 +97,7 @@ export function Momentos(p: PropsMomentos) {
         }
       />
       {p.children}
-    </View>
+    </>
   );
 }
 

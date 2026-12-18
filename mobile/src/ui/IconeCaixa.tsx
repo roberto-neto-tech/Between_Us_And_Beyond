@@ -20,7 +20,7 @@ export function IconeCaixa({ nome, tamanho = 'm', testID, estilo }: Props) {
     <View
       testID={testID}
       style={[
-        { width: lado, height: lado, borderRadius: d.raio.botao, alignItems: 'center', justifyContent: 'center', backgroundColor: c.destaqueSuave },
+        { width: lado, height: lado, borderRadius: d.raio.botao, borderCurve: 'continuous', alignItems: 'center', justifyContent: 'center', backgroundColor: c.destaqueSuave },
         estilo,
       ]}
     >

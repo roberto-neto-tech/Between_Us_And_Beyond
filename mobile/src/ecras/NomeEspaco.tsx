@@ -92,7 +92,7 @@ export function NomeEspaco(p: PropsNomeEspaco) {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: c.fundo }}>
+    <>
       <Ecra>
         <BarraVoltar rotuloVoltar={t('nos_voltar')} aoVoltar={p.aoVoltar} titulo={t('nos_titulo')} />
         <Titulo titulo={t('nome_titulo')} subtitulo={t('nome_subtitulo')} />
@@ -174,6 +174,6 @@ export function NomeEspaco(p: PropsNomeEspaco) {
           <Botao titulo={aGravar ? t('nome_a_guardar') : t('nome_guardar')} aoPremir={() => void guardar()} aCarregar={aGravar} desativado={!nomeOk} testID="guardar" />
         </View>
       </Ecra>
-    </View>
+    </>
   );
 }

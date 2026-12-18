@@ -15,7 +15,7 @@ export function Cartao({ children, semPadding = false, aoPremir, rotulo, estilo,
   const { c, d } = useTema();
   const base: ViewStyle = {
     backgroundColor: c.cartao,
-    borderRadius: d.raio.cartao,
+    borderRadius: d.raio.cartao, borderCurve: 'continuous',
     borderWidth: 1,
     borderColor: c.linha,
     padding: semPadding ? 0 : d.esp.l,

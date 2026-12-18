@@ -60,7 +60,7 @@ function Segmento({ texto, sim, erro, corEscolhida, aoPremir, testID }: PropsSeg
         {
           flex: 1,
           height: alt.botao,
-          borderRadius: raio.botao,
+          borderRadius: raio.botao, borderCurve: 'continuous',
           borderWidth: 1,
           borderColor: sim ? c.destaqueTexto : erro ? c.perigo : c.linhaForte,
           backgroundColor: sim ? c.destaqueSuave : c.cartao,

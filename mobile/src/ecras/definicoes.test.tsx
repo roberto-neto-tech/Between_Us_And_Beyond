@@ -5,7 +5,7 @@ import AnteriorRota from '../../app/(tabs)/nos/anterior';
 import DefinicoesRota from '../../app/(tabs)/nos/definicoes';
 import SobreRota from '../../app/(tabs)/nos/sobre';
 import { ErroApp, type Espaco, type Perfil } from '../api';
-import { montar } from '../ui/testUtil';
+import { escolherHora, montar } from '../ui/testUtil';
 import { Definicoes, type PropsDefinicoes } from './Definicoes';
 
 jest.mock('../api', () => {
@@ -80,6 +80,7 @@ describe('Definições', () => {
       aoGuardarPerfil: async () => {},
       aoMudarLembrete: async () => {},
       aoAparencia: () => {},
+      aoParametros: () => {},
       aoTerminarSessao: async () => {},
       aoSairEspaco: () => {},
       aoApagarConta: () => {},
@@ -98,14 +99,10 @@ describe('Definições', () => {
     expect(screen.getByRole('switch', { name: 'Lembrete diário' })).not.toBeChecked();
   });
 
-  it('mudar a hora: valida HH:MM e grava', async () => {
+  it('mudar a hora: escolhe-se na roda (sem teclado) e grava', async () => {
     await montar(<DefinicoesRota />);
     await fireEvent.press(screen.getByRole('button', { name: 'Hora: 21:00' }));
-    await fireEvent.changeText(screen.getByLabelText('Hora'), '2590');
-    await fireEvent.press(screen.getByRole('button', { name: 'Guardar a hora' }));
-    expect(screen.getByText('Escreve a hora assim: 21:00.')).toBeTruthy();
-    expect(api.atualizarLembrete).not.toHaveBeenCalled();
-    await fireEvent.changeText(screen.getByLabelText('Hora'), '0730');
+    await escolherHora('Hora', '07:30');
     await fireEvent.press(screen.getByRole('button', { name: 'Guardar a hora' }));
     await waitFor(() => expect(api.atualizarLembrete).toHaveBeenCalledWith(true, '07:30'));
   });
