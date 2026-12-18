@@ -24,9 +24,10 @@ mudam aqui também. A política completa está em `store/privacidade.md`.
 As perguntas dos baralhos e a "pergunta de hoje" (`questions` sem `space_id`) são publicadas por
 nós e iguais para todos: não são dados de ninguém.
 
-**Perguntas às cegas, objetivos, contagens e cápsulas do tempo** são conteúdo do utilizador, como
-o diário e os momentos. Não trazem nenhuma categoria nova de dados, nenhuma permissão nova e nada
-é usado para rastreio.
+**Perguntas às cegas, objetivos e contagens** são conteúdo do utilizador, como o diário e os
+momentos. **As cápsulas do tempo** declaram-se como mensagens (Apple: Emails or Text Messages;
+Google: Outras mensagens na app), por serem cartas de um para o outro. Nenhuma permissão nova e
+nada é usado para rastreio.
 
 O que **não** existe: SDK de estatísticas, de relatórios de falhas ou de anúncios (ver
 `mobile/package.json`); localização (o "local" de um momento é texto escrito à mão); contactos;
@@ -46,7 +47,8 @@ Todos os tipos abaixo: **ligados à identidade do utilizador** (Linked to You), 
 | Contact Info | Email Address | Sim | Email da conta |
 | Contact Info | Name | Sim | Nome a mostrar (e o nome que a Google envia ao entrar) |
 | User Content | Photos or Videos | Sim | Fotos dos momentos e do ícone do espaço |
-| User Content | Other User Content | Sim | Textos do diário e dos momentos, perguntas criadas e respostas, objetivos, contagens, cápsulas do tempo, nome do espaço, data de início |
+| User Content | Emails or Text Messages | Sim | Cápsulas do tempo: cartas que um escreve para o outro, guardadas até ao dia de abrir |
+| User Content | Other User Content | Sim | Textos do diário e dos momentos, perguntas criadas e respostas, objetivos, contagens, nome do espaço, data de início |
 | Identifiers | User ID | Sim | Identificador da conta |
 | Identifiers | Device ID | Sim | Identificador do aparelho para avisos (token de notificações) |
 
@@ -61,7 +63,7 @@ Tudo o resto: **não recolhido**. Em particular:
 | Purchases | Não | Sem compras |
 | Usage Data (Product Interaction, Advertising Data) | Não | Sem estatísticas nem anúncios |
 | Diagnostics (Crash Data, Performance Data) | Não | Sem SDK de falhas |
-| User Content: Emails or Text Messages, Audio Data, Gameplay Content, Customer Support | Não | |
+| User Content: Audio Data, Gameplay Content, Customer Support | Não | |
 
 Outros campos do App Store Connect:
 
@@ -106,9 +108,9 @@ email e no ID de utilizador, também **Gestão da conta**.
 | Informações pessoais | Nome | Sim | Não | Sim | Nome a mostrar |
 | Informações pessoais | IDs de utilizador | Sim | Não | Sim | Identificador da conta |
 | Fotos e vídeos | Fotos | Sim | Não | Opcional | Fotos dos momentos e do ícone do espaço |
-| Mensagens | Outras mensagens na app | Não | Não | | Não há conversa na app. As cápsulas do tempo são cartas guardadas no espaço do casal e contam como conteúdo gerado pelo utilizador |
+| Mensagens | Outras mensagens na app | Sim | Não | Opcional | Cápsulas do tempo: cartas que um escreve para o outro, guardadas até ao dia de abrir (não há conversa na app) |
 | Ficheiros e documentos | | Não | Não | | |
-| Atividade na app | Outros conteúdos gerados pelo utilizador | Sim | Não | Sim | Textos do diário e dos momentos, perguntas criadas e respostas, objetivos, contagens, cápsulas do tempo, nome do espaço, data de início |
+| Atividade na app | Outros conteúdos gerados pelo utilizador | Sim | Não | Sim | Textos do diário e dos momentos, perguntas criadas e respostas, objetivos, contagens, nome do espaço, data de início |
 | Dispositivo ou outros IDs | Dispositivo ou outros IDs | Sim | Não | Opcional | Identificador do aparelho para avisos (só com a permissão de notificações) |
 
 Não recolhido: localização, informações financeiras, saúde e fitness, contactos, calendário,
