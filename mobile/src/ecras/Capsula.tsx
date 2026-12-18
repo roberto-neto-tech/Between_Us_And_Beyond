@@ -4,7 +4,7 @@
 import { useRef, useState } from 'react';
 import { AccessibilityInfo, ActivityIndicator, Animated, Easing, Platform, Text, View } from 'react-native';
 import type { Capsula as TipoCapsula } from '../api';
-import { textoAberta, textoAbre } from '../capsulas/seccoes';
+import { jaPodeSerAberta, textoAberta, textoAbre } from '../capsulas/seccoes';
 import { diaPorExtenso } from '../lib/datas';
 import { t } from '../textos';
 import { useTema } from '../tema';
@@ -21,8 +21,6 @@ export type PropsCapsula = {
   euId: string | null;
   /** O nome de quem escreveu ou de quem recebe (null: já não está cá). */
   nomeDe: (userId: string | null) => string | null;
-  /** Hoje (AAAA-MM-DD), na data do telemóvel. */
-  hoje: string;
   /** Espaço só para leitura: sem editar nem apagar. */
   fechado: boolean;
   aCarregar: boolean;
@@ -78,10 +76,10 @@ export function Capsula(p: PropsCapsula) {
   const texto = fechada ? null : minha || k.abertaEm !== null ? (aberta?.texto ?? k.texto) : (aberta?.texto ?? null);
   const nome = p.nomeDe(minha ? k.destinatarioId : k.autorId);
   const quem = nome ? t(minha ? 'capsulas_para' : 'capsulas_de', { nome }) : null;
-  const quando = abertaEm ? textoAberta(abertaEm) : minha && k.abreEm <= p.hoje ? t('capsulas_desde', { data: diaPorExtenso(k.abreEm) }) : textoAbre(k);
+  const quando = abertaEm ? textoAberta(abertaEm) : minha && jaPodeSerAberta(k) ? t('capsulas_desde', { data: diaPorExtenso(k.abreEm) }) : textoAbre(k);
   // Edita-se enquanto não fica pronta para quem a recebe; apaga-se enquanto ninguém a abriu (mesmo já pronta).
   const podeEditar = minha && k.editavel && !p.fechado;
-  const podeApagar = minha && abertaEm === null && k.destinatarioId !== null && !p.fechado;
+  const podeApagar = minha && abertaEm === null && !p.fechado;
 
   const abrir = async () => {
     if (ocupado.current) return;
@@ -203,8 +201,8 @@ export function Capsula(p: PropsCapsula) {
         testID="folha-apagar"
       >
         <ErroGeral texto={erroApagar} />
-        <Botao titulo={t('objetivos_apagar_sim')} variante="perigo" aoPremir={() => void confirmarApagar()} aCarregar={aApagar} testID="confirmar-apagar" />
-        <Botao titulo={t('objetivos_cancelar')} variante="neutro" aoPremir={() => setApagar(false)} desativado={aApagar} />
+        <Botao titulo={t('capsulas_apagar_sim')} variante="perigo" aoPremir={() => void confirmarApagar()} aCarregar={aApagar} testID="confirmar-apagar" />
+        <Botao titulo={t('capsulas_cancelar')} variante="neutro" aoPremir={() => setApagar(false)} desativado={aApagar} />
       </Folha>
     </View>
   );

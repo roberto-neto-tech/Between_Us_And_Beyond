@@ -4,7 +4,7 @@
 import { useMemo } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import type { Capsula } from '../api';
-import { seccoesCapsulas, textoAberta, textoAbre } from '../capsulas/seccoes';
+import { jaPodeSerAberta, seccoesCapsulas, textoAberta, textoAbre } from '../capsulas/seccoes';
 import { diaPorExtenso } from '../lib/datas';
 import { t } from '../textos';
 import { ajustarParaContraste, useTema } from '../tema';
@@ -23,8 +23,6 @@ export type PropsCapsulas = {
   par: { nome: string } | null;
   /** O código do espaço, para o convite enquanto não há par. */
   codigo: string | null;
-  /** Hoje (AAAA-MM-DD), na data do telemóvel. */
-  hoje: string;
   /** Espaço só para leitura: sem escrever. */
   fechado: boolean;
   aCarregar: boolean;
@@ -64,7 +62,7 @@ export function Capsulas(p: PropsCapsulas) {
       ? textoAberta(k.abertaEm)
       : paraAbrir
         ? t('capsulas_ja_podes')
-        : minha && k.abreEm <= p.hoje
+        : minha && jaPodeSerAberta(k)
           ? t('capsulas_desde', { data: diaPorExtenso(k.abreEm) })
           : textoAbre(k);
     return (
@@ -118,7 +116,7 @@ export function Capsulas(p: PropsCapsulas) {
                     </View>
                   </View>
                 </Cartao>
-                {p.codigo ? <Convite codigo={p.codigo} aoEnviar={p.aoEnviarCodigo} /> : null}
+                {p.codigo ? <Convite codigo={p.codigo} aoEnviar={p.aoEnviarCodigo} texto={t('capsulas_convite_texto')} /> : null}
               </>
             ) : null}
           </>

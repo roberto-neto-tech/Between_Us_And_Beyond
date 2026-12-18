@@ -246,6 +246,13 @@ export const pt = {
   capsulas_campo_carta_exemplo: 'O que queres que leia nesse dia?',
   capsulas_campo_data: 'Abre a',
   capsulas_campo_data_ajuda: 'De amanhã até daqui a 10 anos.',
+  capsulas_campo_titulo: 'Título',
+  capsulas_guardar: 'Guardar',
+  capsulas_falta: 'Corrige o que está assinalado lá em cima.',
+  capsulas_fechar: 'Fechar',
+  capsulas_apagar_sim: 'Apagar',
+  capsulas_cancelar: 'Cancelar',
+  capsulas_convite_texto: 'Envia-lhe este código.',
   erro_data_futura: 'Essa data ainda não chegou. Escolhe um dia até hoje.',
 
   perguntas_titulo: 'Perguntas às cegas',

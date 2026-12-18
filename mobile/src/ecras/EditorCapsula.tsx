@@ -88,7 +88,7 @@ export function EditorCapsula(p: PropsEditorCapsula) {
     if (ocupado.current) return;
     const { erros: e, dados } = validarCapsula(f, p.hoje, p.dataGuardada);
     setErros(e);
-    if (!dados) return setErroGeral(t('objetivos_falta'));
+    if (!dados) return setErroGeral(t('capsulas_falta'));
     ocupado.current = true;
     setAGravar(true);
     setErroGeral(null);
@@ -121,10 +121,10 @@ export function EditorCapsula(p: PropsEditorCapsula) {
   return (
     <View style={{ flex: 1, backgroundColor: c.fundo }}>
       <Ecra>
-        <BarraVoltar rotuloVoltar={t('objetivos_fechar')} aoVoltar={p.aoFechar} icone="fechar" />
+        <BarraVoltar rotuloVoltar={t('capsulas_fechar')} aoVoltar={p.aoFechar} icone="fechar" />
         <Titulo titulo={p.editar ? t('capsulas_editar_titulo') : t('capsulas_nova')} subtitulo={p.par ? t('capsulas_nova_texto', { par: p.par.nome }) : undefined} />
         <Campo
-          rotulo={t('objetivos_campo_titulo')}
+          rotulo={t('capsulas_campo_titulo')}
           placeholder={t('capsulas_campo_titulo_exemplo')}
           valor={f.titulo}
           aoMudar={(s) => mudar('titulo', s)}
@@ -164,7 +164,7 @@ export function EditorCapsula(p: PropsEditorCapsula) {
         />
         <View style={{ gap: esp.m, paddingTop: esp.s }}>
           <ErroGeral texto={erroGeral} />
-          <Botao titulo={t('objetivos_guardar')} aoPremir={() => void guardar()} aCarregar={aGravar} testID="guardar" />
+          <Botao titulo={t('capsulas_guardar')} aoPremir={() => void guardar()} aCarregar={aGravar} testID="guardar" />
           {p.podeApagar ? <Botao titulo={t('capsulas_apagar')} variante="perigo" aoPremir={() => setApagar(true)} desativado={aGravar} testID="apagar" /> : null}
         </View>
       </Ecra>
@@ -176,8 +176,8 @@ export function EditorCapsula(p: PropsEditorCapsula) {
         texto={t('capsulas_apagar_texto')}
         testID="folha-apagar"
       >
-        <Botao titulo={t('objetivos_apagar_sim')} variante="perigo" aoPremir={() => void confirmarApagar()} aCarregar={aApagar} testID="confirmar-apagar" />
-        <Botao titulo={t('objetivos_cancelar')} variante="neutro" aoPremir={() => setApagar(false)} desativado={aApagar} />
+        <Botao titulo={t('capsulas_apagar_sim')} variante="perigo" aoPremir={() => void confirmarApagar()} aCarregar={aApagar} testID="confirmar-apagar" />
+        <Botao titulo={t('capsulas_cancelar')} variante="neutro" aoPremir={() => setApagar(false)} desativado={aApagar} />
       </Folha>
     </View>
   );

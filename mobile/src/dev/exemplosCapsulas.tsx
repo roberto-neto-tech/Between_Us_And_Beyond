@@ -75,7 +75,6 @@ export function CapsulasExemplo({ estado }: { estado: string }) {
         capsula={CAPSULAS.find((x) => x.id === uma) ?? null}
         euId={EU}
         nomeDe={nomeDe}
-        hoje={hojeLocal()}
         fechado={false}
         aCarregar={false}
         erro={null}
@@ -96,7 +95,6 @@ export function CapsulasExemplo({ estado }: { estado: string }) {
       nomeDe={nomeDe}
       par={semPar ? null : { nome: 'Marina' }}
       codigo="K7MQ2P"
-      hoje={hojeLocal()}
       fechado={false}
       aCarregar={false}
       erro={null}

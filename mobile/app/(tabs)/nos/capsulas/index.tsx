@@ -7,7 +7,6 @@ import { api, type Capsula } from '../../../../src/api';
 import { Capsulas } from '../../../../src/ecras/Capsulas';
 import { useEspaco } from '../../../../src/estado/espaco';
 import { useSessao } from '../../../../src/estado/sessao';
-import { hojeLocal } from '../../../../src/lib/datas';
 import { useLista } from '../../../../src/objetivos/useLista';
 import { t } from '../../../../src/textos';
 
@@ -29,7 +28,6 @@ export default function CapsulasRota() {
       nomeDe={(id) => (id && id === par?.userId ? par.nome : id && id === eu?.userId ? eu.nome : null)}
       par={par}
       codigo={codigo}
-      hoje={hojeLocal()}
       fechado={espaco?.fechado ?? false}
       aCarregar={aCarregar}
       erro={erro}

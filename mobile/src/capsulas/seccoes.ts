@@ -35,6 +35,15 @@ export function textoAbre(c: Pick<Capsula, 'abreEm'>): string {
   return t('capsulas_abre', { data: diaPorExtenso(c.abreEm) });
 }
 
+/**
+ * Uma cápsula minha que quem a recebe já pode abrir. É o servidor que o diz, no fuso de quem recebe:
+ * deixa de ser `editavel` quando lá chega o dia (a data do meu telemóvel pode ir um dia à frente ou atrás).
+ * Sem destinatário, ninguém a vai abrir.
+ */
+export function jaPodeSerAberta(c: Pick<Capsula, 'destinatarioId' | 'editavel' | 'abertaEm'>): boolean {
+  return c.abertaEm === null && c.destinatarioId !== null && !c.editavel;
+}
+
 /** O dia (AAAA-MM-DD, na data do telemóvel) de um instante ISO. */
 export function diaLocalDe(iso: string): string {
   return paraDia(new Date(iso));

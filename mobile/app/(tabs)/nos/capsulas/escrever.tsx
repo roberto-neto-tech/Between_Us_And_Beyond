@@ -44,7 +44,7 @@ export default function EscreverCapsulaRota() {
       aoApagar={async () => {
         if (!k) return;
         await api.apagarCapsula(k.id);
-        // De volta à lista: o ecrã desta cápsula, por baixo do editor, já não tem o que mostrar.
+        // dismissTo e não back(): por baixo do editor está o ecrã desta cápsula, que já não existe; volta-se à lista.
         router.dismissTo('/nos/capsulas');
       }}
       erroDe={traduzirErro}

@@ -5,7 +5,6 @@ import { api, traduzirErro, type Capsula as TipoCapsula } from '../../../../src/
 import { Capsula } from '../../../../src/ecras/Capsula';
 import { useEspaco } from '../../../../src/estado/espaco';
 import { useSessao } from '../../../../src/estado/sessao';
-import { hojeLocal } from '../../../../src/lib/datas';
 import { useLista } from '../../../../src/objetivos/useLista';
 
 const pedir = () => api.capsulas();
@@ -24,7 +23,6 @@ export default function CapsulaRota() {
       capsula={capsula}
       euId={userId}
       nomeDe={(u) => (u && u === par?.userId ? par.nome : u && u === eu?.userId ? eu.nome : null)}
-      hoje={hojeLocal()}
       fechado={espaco?.fechado ?? false}
       aCarregar={aCarregar}
       erro={erro}

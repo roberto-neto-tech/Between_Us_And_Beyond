@@ -199,6 +199,10 @@ describe('Cápsulas (lista)', () => {
     expect(await screen.findByText('As cápsulas são cartas para o teu par')).toBeTruthy();
     expect(screen.getByTestId('convite')).toBeTruthy();
     expect(screen.getByLabelText('Código: K 7 M Q 2 P')).toBeTruthy();
+    // A frase do convite é a das cápsulas (não a do diário) e "Quando … entrar" só se diz uma vez.
+    expect(screen.getByText('Envia-lhe este código.')).toBeTruthy();
+    expect(screen.queryByText(/cada dia passa a ser a dois/)).toBeNull();
+    expect(screen.getAllByText(/Quando .* entrar/)).toHaveLength(1);
     expect(screen.queryByRole('button', { name: 'Escrever' })).toBeNull();
     expect(screen.queryByTestId('lista-vazia')).toBeNull();
   });
@@ -357,12 +361,43 @@ describe('Cápsula', () => {
     expect(mockRouter.back).not.toHaveBeenCalled();
   });
 
-  it('sem destinatário: só se lê', async () => {
+  it('sem destinatário: não se edita, mas apaga-se; num espaço fechado, nem uma coisa nem outra', async () => {
     mockParams.id = 'k7';
-    await montar(<CapsulaRota />);
+    const r = await montar(<CapsulaRota />);
     expect(await screen.findByText('Uma carta sem destino.')).toBeTruthy();
     expect(screen.queryByText(/^para /)).toBeNull();
+    // Ninguém a vai abrir: fica "Abre a …", nunca "Pode ser aberta desde …".
+    expect(screen.getByText(/^Abre a /)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Editar' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Apagar cápsula' })).toBeTruthy();
+    await r.unmount();
+
+    mockEspaco.espaco = { ...ESPACO, fechado: true };
+    await montar(<CapsulaRota />);
+    expect(await screen.findByText('Uma carta sem destino.')).toBeTruthy();
     expect(screen.queryByRole('button', { name: /^(Editar|Apagar)/ })).toBeNull();
+  });
+
+  it('"Pode ser aberta desde …" segue o servidor (o fuso de quem recebe), não a data do meu telemóvel', async () => {
+    // Para mim já é o dia, mas para quem recebe ainda não (ainda a posso mudar): "Abre a …".
+    const atras = capsula('k8', { autorId: EU, destinatarioId: PAR, titulo: 'Ainda não', abreEm: daquiA(0), texto: 'a', editavel: true });
+    // Para mim é só amanhã, mas quem recebe já a pode abrir: "Pode ser aberta desde …".
+    const frente = capsula('k9', { autorId: EU, destinatarioId: PAR, titulo: 'Já pode', abreEm: daquiA(1), texto: 'b' });
+    // Sem destinatário e com a data passada: ninguém a abre.
+    const semDestino = capsula('k0', { autorId: EU, destinatarioId: null, titulo: 'Sem destino', abreEm: daquiA(-5), texto: 'c' });
+    api.capsulas.mockResolvedValue([atras, frente, semDestino]);
+    const r = await montar(<CapsulasRota />);
+    expect(within(await screen.findByTestId('capsula-k8')).getByText(/^Abre a /)).toBeTruthy();
+    expect(within(screen.getByTestId('capsula-k9')).getByText(/^Pode ser aberta desde /)).toBeTruthy();
+    expect(within(screen.getByTestId('capsula-k0')).getByText(/^Abre a /)).toBeTruthy();
+    await r.unmount();
+    mockParams.id = 'k8';
+    const r2 = await montar(<CapsulaRota />);
+    expect(await screen.findByText(/^para Marina · Abre a /)).toBeTruthy();
+    await r2.unmount();
+    mockParams.id = 'k9';
+    await montar(<CapsulaRota />);
+    expect(await screen.findByText(/^para Marina · Pode ser aberta desde /)).toBeTruthy();
   });
 
   it('uma cápsula que já não existe', async () => {

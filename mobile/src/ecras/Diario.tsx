@@ -161,8 +161,8 @@ export function Diario(p: PropsDiario) {
   );
 }
 
-/** Convite ao par: o código e "Enviar" (Diário e Nós, enquanto o par não entra). */
-export function Convite({ codigo, aoEnviar }: { codigo: string; aoEnviar: () => void }) {
+/** Convite ao par: o código e "Enviar" (Diário, Nós e Cápsulas, enquanto o par não entra). `texto` troca a frase do diário. */
+export function Convite({ codigo, aoEnviar, texto }: { codigo: string; aoEnviar: () => void; texto?: string }) {
   const { c, d } = useTema();
   return (
     <Cartao testID="convite">
@@ -171,7 +171,7 @@ export function Convite({ codigo, aoEnviar }: { codigo: string; aoEnviar: () => 
           <Text accessibilityRole="header" style={{ ...d.tipo.secao, color: c.texto }}>
             {t('diario_convidar_titulo')}
           </Text>
-          <Text style={{ ...d.tipo.paragrafo, color: c.suave }}>{t('diario_convidar_texto')}</Text>
+          <Text style={{ ...d.tipo.paragrafo, color: c.suave }}>{texto ?? t('diario_convidar_texto')}</Text>
         </View>
         <Codigo codigo={codigo} />
         <Botao titulo={t('diario_enviar')} icone="partilhar" variante="secundario" aoPremir={aoEnviar} testID="enviar-codigo" />
