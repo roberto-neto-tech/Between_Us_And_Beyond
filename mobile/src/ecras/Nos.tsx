@@ -103,20 +103,16 @@ export function Nos(p: PropsNos) {
         )}
 
         {contagem ? (
-          <Cartao aoPremir={() => p.aoContagens?.()} rotulo={contagem.emoji ? `${textoDaContagem} ${contagem.emoji}` : textoDaContagem} testID="nos-contagem">
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: esp.m }}>
-              <IconeCaixa nome="calendario" testID="ic-contagem" />
-              <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: esp.xs }}>
-                <Text style={{ ...tipo.secao, color: c.texto, flexShrink: 1 }}>{textoDaContagem}</Text>
-                {contagem.emoji ? (
-                  <View testID="av-emoji-contagem" style={{ alignItems: 'center', justifyContent: 'center' }}>
-                    <Emoji emoji={contagem.emoji} tamanho={tipo.secao.fontSize} cor={c.texto} />
-                  </View>
-                ) : null}
-              </View>
-              <Icone nome="seta" tamanho={d.icone.p} cor={c.suave} />
-            </View>
-          </Cartao>
+          // Só é um botão (com seta) quando há para onde ir.
+          p.aoContagens ? (
+            <Cartao aoPremir={p.aoContagens} rotulo={contagem.emoji ? `${textoDaContagem} ${contagem.emoji}` : textoDaContagem} testID="nos-contagem">
+              <LinhaContagem texto={textoDaContagem} emoji={contagem.emoji} seta />
+            </Cartao>
+          ) : (
+            <Cartao testID="nos-contagem">
+              <LinhaContagem texto={textoDaContagem} emoji={contagem.emoji} />
+            </Cartao>
+          )
         ) : null}
 
         {perguntaHoje ? (
@@ -176,6 +172,25 @@ export function Nos(p: PropsNos) {
         aoGuardar={p.aoGuardarInicio}
         erroDe={p.erroDe}
       />
+    </View>
+  );
+}
+
+/** O recheio do cartão da próxima contagem: calendário, "Faltam 23 dias · Roma" e o emoji escolhido na sua caixa. */
+function LinhaContagem({ texto, emoji, seta = false }: { texto: string; emoji: string | null; seta?: boolean }) {
+  const { c, d } = useTema();
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: d.esp.m }}>
+      <IconeCaixa nome="calendario" testID="ic-contagem" />
+      <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: d.esp.xs }}>
+        <Text style={{ ...d.tipo.secao, color: c.texto, flexShrink: 1 }}>{texto}</Text>
+        {emoji ? (
+          <View testID="av-emoji-contagem" style={{ alignItems: 'center', justifyContent: 'center' }}>
+            <Emoji emoji={emoji} tamanho={d.tipo.secao.fontSize} cor={c.texto} />
+          </View>
+        ) : null}
+      </View>
+      {seta ? <Icone nome="seta" tamanho={d.icone.p} cor={c.suave} /> : null}
     </View>
   );
 }

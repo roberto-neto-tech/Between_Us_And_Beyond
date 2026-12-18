@@ -48,6 +48,7 @@
   "/dev/ecra?nome=nos&estado=para-os-dois",
   "/dev/ecra?nome=nos&estado=para-os-dois-hoje",
   "/dev/ecra?nome=nos&estado=para-os-dois-completo",
+  "/dev/ecra?nome=nos&estado=contagem-hoje",
   "/dev/ecra?nome=nome&estado=sugestoes",
   "/dev/ecra?nome=nome&estado=outro-longo",
   "/dev/ecra?nome=nome&estado=emoji",
@@ -88,6 +89,7 @@
   "/dev/ecra?nome=objetivos&estado=editor-novo",
   "/dev/ecra?nome=objetivos&estado=editor-par",
   "/dev/ecra?nome=contagens&estado=lista",
+  "/dev/ecra?nome=contagens&estado=hoje",
   "/dev/ecra?nome=contagens&estado=vazia",
   "/dev/ecra?nome=contagens&estado=editor"
 ]

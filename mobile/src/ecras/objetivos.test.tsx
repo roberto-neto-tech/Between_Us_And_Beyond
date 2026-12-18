@@ -284,6 +284,14 @@ describe('Contagens', () => {
     expect(ids(/^contagem-(aniversario|c\d)$/).slice(0, 2)).toEqual(['contagem-aniversario', 'contagem-c2']);
   });
 
+  it('no próprio dia: "É hoje!" e "Fazem hoje 3 anos", sem emoji escrito no texto', async () => {
+    mockEspaco.espaco = { ...ESPACO, inicioRelacao: anosAntesDe(0, 3).dia };
+    api.contagens.mockResolvedValue([contagem({ dia: daquiA(0) })]);
+    await montar(<ContagensRota />);
+    expect(await within(screen.getByTestId('contagem-c1')).findByText('É hoje!')).toBeTruthy();
+    expect(within(screen.getByTestId('contagem-aniversario')).getByText('Fazem hoje 3 anos')).toBeTruthy();
+  });
+
   it('sem início da relação não há aniversário; sem nada, convite para a primeira', async () => {
     api.contagens.mockResolvedValue([]);
     await montar(<ContagensRota />);

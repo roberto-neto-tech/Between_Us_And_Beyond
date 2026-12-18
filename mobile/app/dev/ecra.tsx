@@ -6,7 +6,7 @@
 //   |escrever-vazio|escrever-rascunho|escrever-limite|escrever-erro (Diário a dois, com a barra).
 // · momentos lista|lista-vazia|detalhe-meu|detalhe-par|apagar|editor-vazio|editor-preenchido|editor-limite
 //   |editor-erro|editor-falha-envio|editor-sair (Momentos, com a barra; fotos de assets/dev, sem rede).
-// · nos par|sem-par|sem-data|data|para-os-dois|para-os-dois-hoje|para-os-dois-completo · nome sugestoes|outro-longo|emoji|foto · definicoes inicial|hora
+// · nos par|sem-par|sem-data|data|para-os-dois|para-os-dois-hoje|para-os-dois-completo|contagem-hoje · nome sugestoes|outro-longo|emoji|foto · definicoes inicial|hora
 //   · aparencia prontos|cinco|apagar · tema vazio|preenchido|hex-invalido|escurecido · sobre inicial
 //   · anterior diario|momentos (Nós e as páginas de dentro, com a barra).
 // · sair inicial|palavra|copia|copia-erro|erro · apagar inicial|palavra|apple (sair do espaço e apagar a conta).
@@ -373,8 +373,10 @@ function NosExemplo({ ecra, estado }: { ecra: string; estado: string }) {
   let corpo;
   if (ecra === 'nos') {
     const semPar = estado === 'sem-par';
-    const paraOsDois = estado.startsWith('para-os-dois');
-    const completo = estado === 'para-os-dois-completo';
+    // contagem-hoje: tudo o que o completo tem, com a próxima contagem no próprio dia.
+    const contagemHoje = estado === 'contagem-hoje';
+    const paraOsDois = estado.startsWith('para-os-dois') || contagemHoje;
+    const completo = estado === 'para-os-dois-completo' || contagemHoje;
     corpo = (
       <Nos
         nome={semPar ? t('nomeApp') : 'Nosso Caminho'}
@@ -402,7 +404,7 @@ function NosExemplo({ ecra, estado }: { ecra: string; estado: string }) {
         perguntaHoje={estado === 'para-os-dois-hoje' || completo ? { id: 'h0', texto: 'Qual foi o momento do dia em que mais te lembraste de mim?' } : undefined}
         aoPerguntas={paraOsDois ? nada : undefined}
         aoPerguntaHoje={nada}
-        proximaContagem={completo ? { titulo: 'Roma', emoji: '✈️', dias: 23 } : undefined}
+        proximaContagem={completo ? { titulo: 'Roma', emoji: '✈️', dias: contagemHoje ? 0 : 23 } : undefined}
         aoContagens={completo ? nada : undefined}
         aoObjetivos={completo ? nada : undefined}
       />

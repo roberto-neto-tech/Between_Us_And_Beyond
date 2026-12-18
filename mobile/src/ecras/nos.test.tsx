@@ -2,6 +2,7 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react-native';
 import NomeRota from '../../app/(tabs)/nos/nome';
 import NosRota from '../../app/(tabs)/nos/index';
+import { Nos } from './Nos';
 import type { Contagem, Espaco, Perfil, Pergunta } from '../api';
 import { hojeLocal } from '../lib/datas';
 import { nomeDoEspaco } from '../lib/espaco';
@@ -219,6 +220,42 @@ describe('Nós → objetivos e contagens', () => {
     expect(mockRouter.push).toHaveBeenCalledWith('/nos/contagens');
     // Com o cartão, não é preciso a linha.
     expect(screen.queryByRole('button', { name: 'Contagens' })).toBeNull();
+  });
+
+  it('no próprio dia: "É hoje!" sem emoji escrito no texto', async () => {
+    api.contagens.mockResolvedValue([contagem({ dia: haDias(0) })]);
+    await montar(<NosRota />);
+    expect(await screen.findByText('É hoje! · Roma')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'É hoje! · Roma ✈️' })).toBeTruthy();
+  });
+
+  it('sem destino (aoContagens), o cartão da contagem não é um botão', async () => {
+    const nada = () => {};
+    await montar(
+      <Nos
+        nome="Nosso Caminho"
+        icone={null}
+        eu={{ nome: 'Roberto' }}
+        par={{ nome: 'Marina' }}
+        codigo={null}
+        inicioRelacao={null}
+        hoje={hojeLocal()}
+        lembrete="21:00"
+        tema="Linho"
+        temAnterior={false}
+        aoNomeIcone={nada}
+        aoEnviarCodigo={nada}
+        aoDefinicoes={nada}
+        aoTema={nada}
+        aoAnterior={nada}
+        aoSobre={nada}
+        aoGuardarInicio={async () => {}}
+        erroDe={() => ''}
+        proximaContagem={{ titulo: 'Roma', emoji: null, dias: 23 }}
+      />,
+    );
+    expect(screen.getByText('Faltam 23 dias · Roma')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Faltam 23 dias · Roma' })).toBeNull();
   });
 
   it('o aniversário automático entra na escolha da próxima contagem', async () => {

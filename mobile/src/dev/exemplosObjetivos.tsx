@@ -1,6 +1,6 @@
 // Estados de exemplo dos objetivos e das contagens para /dev/ecra (dados fictícios, sem backend):
 // nome=objetivos&estado= lista | lista-vazia | filtro | cumprido-folha | editor-novo | editor-par
-// nome=contagens&estado= lista | vazia | editor
+// nome=contagens&estado= lista | hoje | vazia | editor (hoje: uma contagem e o aniversário no próprio dia)
 import { traduzirErro, type Contagem, type Objetivo } from '../api';
 import { Contagens } from '../ecras/Contagens';
 import { EditorContagem } from '../ecras/EditorContagem';
@@ -107,10 +107,11 @@ export function ContagensExemplo({ estado }: { estado: string }) {
     );
   }
   const vazia = estado === 'vazia';
+  const hoje = estado === 'hoje';
   return (
     <Contagens
-      contagens={vazia ? [] : CONTAGENS}
-      inicioRelacao={vazia ? null : anosAntes(41, 3)}
+      contagens={vazia ? [] : hoje ? [{ ...CONTAGENS[0], dia: daquiA(0) }, ...CONTAGENS.slice(1)] : CONTAGENS}
+      inicioRelacao={vazia ? null : anosAntes(hoje ? 0 : 41, 3)}
       hoje={hojeLocal()}
       euId={EU}
       fechado={false}

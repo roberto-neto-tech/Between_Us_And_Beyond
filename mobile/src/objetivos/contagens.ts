@@ -32,7 +32,7 @@ export function diasAte(dia: string, hoje: string): number {
   return -diasAtras(dia, hoje) || 0;
 }
 
-/** "É hoje ❤", "É amanhã" ou "Faltam N dias". */
+/** "É hoje!", "É amanhã" ou "Faltam N dias". */
 export function textoContagem(n: number): string {
   if (n === 0) return t('contagens_hoje');
   if (n === 1) return t('contagens_amanha');
@@ -51,7 +51,7 @@ export function aniversario(inicio: string | null, hoje: string): { dia: string;
   return { dia, anos: Number(dia.slice(0, 4)) - a, dias: diasAte(dia, hoje) };
 }
 
-/** "Fazem hoje 3 anos ❤", "É amanhã: fazem 3 anos" ou "Faltam N dias para fazerem 3 anos". */
+/** "Fazem hoje 3 anos", "É amanhã: fazem 3 anos" ou "Faltam N dias para fazerem 3 anos". */
 export function textoAniversario(a: { anos: number; dias: number }): string {
   const anos = a.anos === 1 ? t('contagens_um_ano') : t('contagens_anos', { n: a.anos });
   if (a.dias === 0) return t('contagens_aniversario_hoje', { anos });

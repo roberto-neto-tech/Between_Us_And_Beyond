@@ -15,7 +15,11 @@ import { formDe, formVazio } from '../../../src/momentos/validar';
 import { t } from '../../../src/textos';
 
 export default function EditarMomentoRota() {
-  const { id, titulo, categoria } = useLocalSearchParams<{ id?: string; titulo?: string; categoria?: string }>();
+  const p = useLocalSearchParams<{ id?: string; titulo?: string | string[]; categoria?: string | string[] }>();
+  const { id } = p;
+  // Um parâmetro repetido no endereço chega como lista: vale o primeiro.
+  const titulo = Array.isArray(p.titulo) ? p.titulo[0] : p.titulo;
+  const categoria = Array.isArray(p.categoria) ? p.categoria[0] : p.categoria;
   const router = useRouter();
   const { userId } = useSessao();
   const { espaco } = useEspaco();

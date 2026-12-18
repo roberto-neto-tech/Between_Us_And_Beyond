@@ -27,7 +27,7 @@ jest.mock('../lib/avisos', () => ({ aoAtualizarDiario: () => () => {} }));
 const mockEscolher = jest.fn();
 jest.mock('../momentos/escolherFotos', () => ({ escolherFotos: (max: number) => mockEscolher(max) }));
 const mockRouter = { push: jest.fn(), back: jest.fn(), replace: jest.fn(), canGoBack: () => true };
-const mockParams: { id?: string; titulo?: string; categoria?: string } = {};
+const mockParams: { id?: string; titulo?: string | string[]; categoria?: string | string[] } = {};
 // usePreventRemove falso: guarda se está a travar e a função chamada quando uma saída é travada.
 const mockTravar = { ativo: false, aoTravar: null as null | ((o: { data: { action: unknown }; repeat: () => void }) => void), libertar: jest.fn() };
 jest.mock('expo-router', () => ({
@@ -221,6 +221,14 @@ describe('Editor de momentos', () => {
     expect(mockTravar.ativo).toBe(false);
     await fireEvent.press(screen.getByRole('button', { name: 'Guardar' }));
     await waitFor(() => expect(api.guardarMomento).toHaveBeenCalledWith(expect.objectContaining({ titulo: 'Ir a Roma', categoria: 'Viagem' })));
+  });
+
+  it('parâmetros repetidos no endereço: vale o primeiro', async () => {
+    mockParams.titulo = ['Ir a Roma', 'Outro'];
+    mockParams.categoria = ['Viagem', 'Casa'];
+    await comEstado(<EditarMomentoRota />);
+    expect((await screen.findByLabelText('Título')).props.value).toBe('Ir a Roma');
+    expect(screen.getByLabelText('Categoria').props.value).toBe('Viagem');
   });
 
   it('a editar um momento, o pré-preenchimento não conta', async () => {

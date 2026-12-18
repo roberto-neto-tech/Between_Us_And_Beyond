@@ -13,10 +13,10 @@ describe('contagens_datas_dificeis', () => {
     expect(proximaData(bissexto, '2028-02-01')).toBe('2028-02-29');
   });
 
-  it('anual que é hoje: hoje, com "É hoje ❤"', () => {
+  it('anual que é hoje: hoje, com "É hoje!"', () => {
     const anos = c({ dia: '1994-12-21', anual: true });
     expect(proximaData(anos, '2026-12-21')).toBe('2026-12-21');
-    expect(textoContagem(diasAte('2026-12-21', '2026-12-21'))).toBe('É hoje ❤');
+    expect(textoContagem(diasAte('2026-12-21', '2026-12-21'))).toBe('É hoje!');
     expect(proximaData(anos, '2026-12-22')).toBe('2027-12-21');
     expect(proximaData(anos, '2026-12-20')).toBe('2026-12-21');
   });
@@ -43,7 +43,7 @@ describe('contagens_datas_dificeis', () => {
     expect(diasAte('2026-12-12', '2026-12-13')).toBe(-1);
     // Mudança de hora (último domingo de março) não tira nem põe um dia.
     expect(diasAte('2027-03-29', '2027-03-27')).toBe(2);
-    expect(textoContagem(0)).toBe('É hoje ❤');
+    expect(textoContagem(0)).toBe('É hoje!');
     expect(textoContagem(1)).toBe('É amanhã');
     expect(textoContagem(2)).toBe('Faltam 2 dias');
     expect(textoContagem(23)).toBe('Faltam 23 dias');
@@ -63,10 +63,10 @@ describe('contagens_datas_dificeis', () => {
   });
 
   it('textoAniversario', () => {
-    expect(textoAniversario({ anos: 3, dias: 0 })).toBe('Fazem hoje 3 anos ❤');
+    expect(textoAniversario({ anos: 3, dias: 0 })).toBe('Fazem hoje 3 anos');
     expect(textoAniversario({ anos: 3, dias: 1 })).toBe('É amanhã: fazem 3 anos');
     expect(textoAniversario({ anos: 4, dias: 364 })).toBe('Faltam 364 dias para fazerem 4 anos');
-    expect(textoAniversario({ anos: 1, dias: 0 })).toBe('Fazem hoje 1 ano ❤');
+    expect(textoAniversario({ anos: 1, dias: 0 })).toBe('Fazem hoje 1 ano');
     expect(textoAniversario({ anos: 1, dias: 1 })).toBe('É amanhã: fazem 1 ano');
     expect(textoAniversario({ anos: 1, dias: 365 })).toBe('Faltam 365 dias para fazerem 1 ano');
   });
