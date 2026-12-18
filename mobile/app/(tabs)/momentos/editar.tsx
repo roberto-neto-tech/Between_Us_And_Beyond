@@ -9,9 +9,10 @@ import { hojeLocal } from '../../../src/lib/datas';
 import { escolherFotos } from '../../../src/momentos/escolherFotos';
 import { fonteDaFoto } from '../../../src/momentos/fontes';
 import type { FotoEditor } from '../../../src/momentos/tipos';
+import { categoriasSugeridas } from '../../../src/momentos/categorias';
 import { erroAoGuardar, useMomentos } from '../../../src/momentos/useMomentos';
 import { formDe, formVazio } from '../../../src/momentos/validar';
-import { t } from '../../../src/textos';
+import { SUGESTOES_CATEGORIA, t } from '../../../src/textos';
 
 export default function EditarMomentoRota() {
   const { id } = useLocalSearchParams<{ id?: string }>();
@@ -68,6 +69,7 @@ export default function EditarMomentoRota() {
     <EditorMomento
       key={m?.id ?? 'novo'}
       editar={!!m}
+      categorias={categoriasSugeridas(momentos, SUGESTOES_CATEGORIA)}
       inicial={m ? formDe(m) : formVazio(hojeLocal())}
       fonteDe={fonteDe}
       aoEscolherFotos={escolherFotos}

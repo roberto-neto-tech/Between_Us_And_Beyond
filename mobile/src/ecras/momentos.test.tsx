@@ -221,6 +221,17 @@ describe('Editor de momentos', () => {
     expect(api.guardarMomento).not.toHaveBeenCalled();
   });
 
+  it('as categorias já usadas aparecem primeiro nas sugestões, sem repetir as fixas', async () => {
+    api.momentos.mockResolvedValue([...LISTA, momento({ id: 'm3', categoria: 'Concerto', dia: '2026-12-01', fotos: [] })]);
+    await comEstado(<EditarMomentoRota />);
+    await screen.findByRole('header', { name: 'Novo momento' });
+    await waitFor(() => expect(screen.getByRole('radio', { name: 'Concerto' })).toBeTruthy());
+    const nomes = screen.getAllByRole('radio').map((r) => r.props.accessibilityLabel);
+    expect(nomes).toEqual(['Concerto', 'Restaurante', 'Passeio', 'Viagem', 'Data especial', 'Casa']);
+    await fireEvent.press(screen.getByRole('radio', { name: 'Concerto' }));
+    expect(screen.getByTestId('campo-categoria').props.value).toBe('Concerto');
+  });
+
   it('guardar: envia as fotos novas, grava e abre o momento', async () => {
     mockEscolher.mockResolvedValue(fotos(2));
     await comEstado(<EditarMomentoRota />);
