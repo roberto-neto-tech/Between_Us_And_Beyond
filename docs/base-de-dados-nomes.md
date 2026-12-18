@@ -225,7 +225,7 @@ objetivos e contagens e das cápsulas do tempo.
 | Trigger | `questions_reject_closed_space` | Só nas `custom` |
 | Funções (RPC) | `answer_question(p_question, p_text)` | Grava a minha resposta e cria o aviso |
 | | `question_answers_list(p_space)` → `question_id, deck, question_body, question_active, my_answer, my_updated_at, partner_answered, partner_answer, partner_updated_at` | `partner_answer` só vem se eu já respondi |
-| | `nos_summary()` → `questions_waiting, goals_done, goals_total, capsules_to_open` | Só números; `capsules_to_open` a zero até à migração das cápsulas |
+| | `nos_summary()` → `questions_waiting, goals_done, goals_total, capsules_to_open` | Só números; `capsules_to_open` a zero até à migração das cápsulas (abaixo) |
 | Auxiliares (`private`) | `private.publish_cutoff()`, `private.question_visible(p_question)`, `private.question_has_answers(p_question)`, `private.reject_closed_space()` | Não se chamam por `.rpc(` |
 
 | Onde | Valores e chaves |
@@ -263,6 +263,33 @@ vez do `restrict` do desenho, para a limpeza diária poder apagar um espaço com
 Não há funções para criar, editar ou apagar: a app escreve nas tabelas (`.from('goals')`,
 `.from('countdowns')`). Ao sair de um espaço, o que criei sai comigo e o que cumpri do par fica
 cumprido com `done_by` nulo.
+
+### Cápsulas do tempo (`20261218000400_time_capsules.sql`, testes em `160_time_capsules.test.sql`)
+
+| O quê | Nome | Notas |
+| --- | --- | --- |
+| Tabela | `time_capsules` | `space_id`, `author_id`, `recipient_id`, `title`, `body`, `open_on`, `opened_at`, `ready_notified_at`, `created_at`, `updated_at`. Sem políticas nem permissões para a app: só as funções lhe chegam |
+| Índices | `time_capsules_space_idx`, `time_capsules_author_idx`, `time_capsules_recipient_idx`, `time_capsules_pending_notice_idx` | O último é parcial: `(open_on)` das que estão por abrir e por avisar |
+| Funções (RPC) | `write_capsule(p_title, p_body, p_open_on)` → `uuid` | Para o par ativo no meu espaço |
+| | `update_capsule(p_id, p_title, p_body, p_open_on)` | Só quem escreveu, até ficar pronta para quem recebe. O intervalo da data só se verifica se a data mudar; mudar a data apaga o aviso `capsule_ready` pendente |
+| | `delete_capsule(p_id)` | Só quem escreveu, enquanto ninguém a abriu (mesmo já pronta, mesmo num espaço fechado) |
+| | `capsules_list(p_space)` → `id, author_id, recipient_id, title, body, open_on, opened_at, created_at, ready, editable` | `body` só vem se a escrevi, ou se é para mim e o dia já chegou no meu fuso |
+| | `open_capsule(p_id)` → as mesmas colunas | Só quem recebe, a partir do dia; a primeira vez marca `opened_at` e avisa quem escreveu |
+| | `nos_summary()` | `capsules_to_open` passa a contar as que tenho para abrir |
+| Função (só `service_role`) | `create_capsule_notices(p_now)` → `int` | Às 9h locais de quem recebe, no dia de abrir; chamada por `send-notifications` |
+| Auxiliar (`private`) | `private.today_of(p_user)` | O dia de hoje no fuso do perfil (Lisboa se não houver) |
+
+| Onde | Valores e chaves |
+| --- | --- |
+| `notifications.kind` | mais `capsule_ready`, `capsule_opened` |
+| `notifications.data` (tipos novos) | `capsule_ready`: `capsule_id`; `capsule_opened`: `author_name`, `author_pronoun` de quem abriu (nunca o título nem a carta) |
+| Limites | título 1–60, carta 1–5000 (depois de `btrim`); abertura de amanhã a 10 anos, no fuso de quem escreve |
+| `export_my_data()` | mais `time_capsules [{id, space_id, title, body, open_on, opened_at, created_at}]` (só as que escrevi) |
+| Códigos de erro | `no_partner`, `empty_title`, `title_too_long`, `open_date_out_of_range`, `capsule_locked`, `capsule_not_ready`, `not_found` (novos); `no_space`, `space_closed`, `empty_text`, `text_too_long` como no diário (aqui o limite é 5000) |
+
+"Para abrir" (`ready`), o fecho da edição (`editable`) e o aviso das 9h seguem o fuso de quem recebe.
+Ao sair de um espaço, as cápsulas que escrevi saem comigo (abertas ou não) e as que o par me escreveu
+ficam com ele.
 
 ## O que ficou em português, de propósito
 
