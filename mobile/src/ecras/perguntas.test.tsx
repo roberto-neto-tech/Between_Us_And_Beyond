@@ -5,6 +5,7 @@ import PerguntaRota from '../../app/(tabs)/nos/perguntas/[id]';
 import BaralhoRota from '../../app/(tabs)/nos/perguntas/baralho/[baralho]';
 import PerguntasRota from '../../app/(tabs)/nos/perguntas/index';
 import type { Baralho, Espaco, Perfil, Pergunta, RespostaPergunta } from '../api';
+import { Pergunta as EcraPergunta } from './Pergunta';
 import { hojeLocal } from '../lib/datas';
 import { t } from '../textos';
 import { montar } from '../ui/testUtil';
@@ -101,6 +102,19 @@ describe('Perguntas (lista de baralhos)', () => {
     expect(mockRouter.push).toHaveBeenCalledWith('/nos/perguntas/baralho/divertidas');
   });
 
+  it('espaço fechado: sem ponto nem convite para responder, na lista e na pergunta de hoje', async () => {
+    mockEspaco.espaco = { ...ESPACO, fechado: true };
+    api.respostasPerguntas.mockResolvedValue([r(D1, { parRespondeu: true }), r(HOJE, { parRespondeu: true })]);
+    await montar(<PerguntasRota />);
+    expect(await screen.findByText('0 de 2 respondidas pelos dois')).toBeTruthy();
+    expect(screen.queryByTestId('ponto-divertidas')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Divertidas: 0 de 2 respondidas pelos dois.' })).toBeTruthy();
+    expect(screen.getByText('Marina respondeu · ficou por revelar')).toBeTruthy();
+    expect(screen.queryByTestId('ic-cadeado-estado')).toBeNull();
+    expect(screen.queryByText(/responde para ver/i)).toBeNull();
+    expect(screen.queryByLabelText(/responde para ver/i)).toBeNull();
+  });
+
   it('os baralhos ficam pela ordem da app e não pela do servidor; os vazios não aparecem', async () => {
     api.respostasPerguntas.mockResolvedValue([r(V1, { minha: 'Os Açores' })]);
     await montar(<PerguntasRota />);
@@ -160,6 +174,25 @@ describe('Baralho', () => {
     await montar(<BaralhoRota />);
     expect(await screen.findByText('Respondeste · à espera de Marina')).toBeTruthy();
     expect(screen.getByText('Marina respondeu · responde para ver')).toBeTruthy();
+  });
+
+  it('espaço fechado: "respondeu" fica neutro, sem convite para responder', async () => {
+    mockEspaco.espaco = { ...ESPACO, fechado: true };
+    mockParams.baralho = 'divertidas';
+    api.respostasPerguntas.mockResolvedValue([r(D2, { parRespondeu: true })]);
+    await montar(<BaralhoRota />);
+    expect(await screen.findByText('Marina respondeu · ficou por revelar')).toBeTruthy();
+    expect(screen.queryByTestId('ic-cadeado-estado')).toBeNull();
+    expect(screen.queryByText(/responde para ver/i)).toBeNull();
+    expect(screen.queryByLabelText(/responde para ver/i)).toBeNull();
+  });
+
+  it('sem a minha resposta, a do par nunca aparece, mesmo que venha nos dados', async () => {
+    mockParams.baralho = 'divertidas';
+    api.respostasPerguntas.mockResolvedValue([r(D1, { parRespondeu: true, parResposta: 'segredo' })]);
+    await montar(<BaralhoRota />);
+    expect(await screen.findByText('Marina respondeu · responde para ver')).toBeTruthy();
+    expect(screen.queryByText('segredo')).toBeNull();
   });
 
   it('"Perguntas de outros dias" só tem as de dias passados', async () => {
@@ -313,6 +346,41 @@ describe('Pergunta', () => {
     expect(await screen.findByText(t('erro_pergunta_inexistente'))).toBeTruthy();
     expect(screen.queryByText('A pergunta de amanhã')).toBeNull();
     expect(screen.queryByLabelText('A tua resposta')).toBeNull();
+  });
+
+  it('pergunta de amanhã a que o par (noutro fuso) já respondeu: continua sem abrir', async () => {
+    mockParams.id = 'h1';
+    api.respostasPerguntas.mockResolvedValue([r(AMANHA, { parRespondeu: true })]);
+    await montar(<PerguntaRota />);
+    expect(await screen.findByText(t('erro_pergunta_inexistente'))).toBeTruthy();
+    expect(screen.queryByText('A pergunta de amanhã')).toBeNull();
+    expect(screen.queryByLabelText('A tua resposta')).toBeNull();
+    expect(screen.queryByText('Já respondeu. Responde para ver.')).toBeNull();
+  });
+
+  it('sem a minha resposta, a do par nunca aparece, mesmo que chegue ao ecrã', async () => {
+    const nada = () => {};
+    await montar(
+      <EcraPergunta
+        pergunta={{ texto: 'Qual é a tua mania mais engraçada?', origem: 'Divertidas' }}
+        minha={null}
+        parRespondeu
+        parResposta="segredo"
+        eu={{ nome: 'Roberto' }}
+        par={{ nome: 'Marina' }}
+        podeResponder
+        retirada={false}
+        aCarregar={false}
+        erro={null}
+        aoRecarregar={nada}
+        aoGuardar={async () => {}}
+        erroDe={String}
+        aoVoltar={nada}
+      />,
+    );
+    expect(screen.queryByText('segredo')).toBeNull();
+    expect(screen.getByTestId('bloco-desfocado', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.getByText('Já respondeu. Responde para ver.')).toBeTruthy();
   });
 
   it('espaco_fechado_so_leitura', async () => {

@@ -144,6 +144,7 @@ export const pt = {
   perguntas_a_espera: 'Respondeste · à espera de {par}',
   perguntas_a_espera_sem_par: 'Respondeste · à espera do teu par',
   perguntas_par_respondeu: '{par} respondeu · responde para ver',
+  perguntas_par_respondeu_fechado: '{par} respondeu · ficou por revelar',
   perguntas_reveladas: 'Reveladas',
   perguntas_baralho_vazio: 'Ainda não há perguntas neste baralho.',
   perguntas_outros_dias_vazio: 'As perguntas dos dias que passarem ficam aqui.',

@@ -16,15 +16,20 @@ export default function PerguntaRota() {
   const { espaco, eu, par } = useEspaco();
   const { perguntas, respostas, aCarregar, erro, recarregar, responder } = usePerguntas();
   const hoje = hojeLocal();
+  const noCatalogo = perguntas.find((x) => x.id === id) ?? null;
   // Do catálogo, só o que já se vê hoje neste telemóvel (a de amanhã ainda não abre).
-  const doCatalogo = perguntas.find((x) => x.id === id && visivelHoje(x, hoje)) ?? null;
-  // Sem ela no catálogo (foi retirada), ainda se lê pelo que ficou respondido no espaço.
-  const r = respostas.get(id);
+  const doCatalogo = noCatalogo && visivelHoje(noCatalogo, hoje) ? noCatalogo : null;
+  const resposta = respostas.get(id);
+  // Fora do catálogo (foi retirada), ainda se lê pelo que ficou respondido no espaço. Nunca por aqui
+  // uma pergunta que existe mas ainda não se vê hoje: a de amanhã a que o par, noutro fuso, já respondeu.
+  const retirada = resposta && (!noCatalogo || !resposta.ativa) ? resposta : null;
   const fonte = doCatalogo
     ? { texto: doCatalogo.texto, baralho: doCatalogo.baralho, deHoje: doCatalogo.publicarEm === hoje, ativa: true }
-    : r
-      ? { texto: r.pergunta, baralho: r.baralho, deHoje: false, ativa: r.ativa }
+    : retirada
+      ? { texto: retirada.pergunta, baralho: retirada.baralho, deHoje: false, ativa: retirada.ativa }
       : null;
+  // Sem pergunta para mostrar, também não passa nada das respostas.
+  const r = fonte ? resposta : undefined;
   const fechado = espaco?.fechado ?? false;
   return (
     <Pergunta

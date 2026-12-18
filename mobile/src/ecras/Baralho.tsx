@@ -92,13 +92,13 @@ export function Baralho(p: PropsBaralho) {
   const item = (i: Item) => (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: esp.m }}>
       <View style={{ flex: 1 }}>
-        <Cartao aoPremir={() => p.aoAbrir(i.id)} rotulo={`${i.texto} ${textoDoEstado(i.estado, p.par)}`} testID={`pergunta-${i.id}`}>
+        <Cartao aoPremir={() => p.aoAbrir(i.id)} rotulo={`${i.texto} ${textoDoEstado(i.estado, p.par, !p.fechado)}`} testID={`pergunta-${i.id}`}>
           <View style={{ gap: esp.m }}>
             <View style={{ gap: esp.xs }}>
               {i.dia ? <Text style={{ ...tipo.meta, color: c.suave }}>{i.dia}</Text> : null}
               <Text style={{ ...tipo.secao, color: c.texto }}>{i.texto}</Text>
             </View>
-            <LinhaEstado estado={i.estado} par={p.par} />
+            <LinhaEstado estado={i.estado} par={p.par} podeResponder={!p.fechado} />
             {i.estado === 'reveladas' && i.minha !== null && i.parResposta !== null ? (
               <View style={{ gap: esp.s }}>
                 <Inicio nome={p.eu.nome} quem="eu" texto={i.minha} />

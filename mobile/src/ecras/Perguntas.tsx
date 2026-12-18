@@ -44,7 +44,8 @@ export function Perguntas(p: PropsPerguntas) {
     linhas.push({
       lista: b,
       resumo: r.total === 0 ? t('perguntas_nossas_convite') : t('perguntas_resumo', { n: r.respondidasPelosDois, m: r.total }),
-      ponto: r.parEsperaPorMim,
+      // Num espaço fechado já não se responde: nada chama a atenção.
+      ponto: r.parEsperaPorMim && !p.fechado,
     });
   }
   const minhas = respondidas(p.respostas).length;
@@ -62,14 +63,14 @@ export function Perguntas(p: PropsPerguntas) {
         {deHoje ? (
           <Cartao
             aoPremir={() => p.aoAbrirPergunta(deHoje.id)}
-            rotulo={`${t('perguntas_hoje')}: ${deHoje.texto} ${textoDoEstado(estadoDe(p.respostas.get(deHoje.id)), p.par)}`}
+            rotulo={`${t('perguntas_hoje')}: ${deHoje.texto} ${textoDoEstado(estadoDe(p.respostas.get(deHoje.id)), p.par, !p.fechado)}`}
             estilo={{ borderColor: c.linhaForte }}
             testID="pergunta-hoje"
           >
             <View style={{ gap: esp.m }}>
               <Chip texto={t('perguntas_hoje')} />
               <Text style={{ ...tipo.tituloM, color: c.texto }}>{deHoje.texto}</Text>
-              <LinhaEstado estado={estadoDe(p.respostas.get(deHoje.id))} par={p.par} />
+              <LinhaEstado estado={estadoDe(p.respostas.get(deHoje.id))} par={p.par} podeResponder={!p.fechado} />
             </View>
           </Cartao>
         ) : null}
@@ -106,20 +107,20 @@ export function Perguntas(p: PropsPerguntas) {
   );
 }
 
-/** O estado de uma pergunta por palavras. */
-export function textoDoEstado(estado: EstadoPergunta, par: Pessoa | null): string {
+/** O estado de uma pergunta por palavras. Sem poder responder (espaço fechado), não convida a responder. */
+export function textoDoEstado(estado: EstadoPergunta, par: Pessoa | null, podeResponder = true): string {
   if (estado === 'reveladas') return t('perguntas_reveladas');
-  if (estado === 'par_respondeu' && par) return t('perguntas_par_respondeu', { par: par.nome });
+  if (estado === 'par_respondeu' && par) return t(podeResponder ? 'perguntas_par_respondeu' : 'perguntas_par_respondeu_fechado', { par: par.nome });
   if (estado === 'a_espera') return par ? t('perguntas_a_espera', { par: par.nome }) : t('perguntas_a_espera_sem_par');
   return t('perguntas_por_responder');
 }
 
-/** O estado de uma pergunta numa linha: calmo, menos quando o par espera por mim (destaque). */
-export function LinhaEstado({ estado, par }: { estado: EstadoPergunta; par: Pessoa | null }) {
+/** O estado de uma pergunta numa linha: calmo, menos quando o par espera por mim e eu posso responder (destaque). */
+export function LinhaEstado({ estado, par, podeResponder = true }: { estado: EstadoPergunta; par: Pessoa | null; podeResponder?: boolean }) {
   const { c, d } = useTema();
-  const texto = textoDoEstado(estado, par);
+  const texto = textoDoEstado(estado, par, podeResponder);
   if (estado === 'reveladas') return <Chip texto={texto} variante="neutro" testID="chip-reveladas" />;
-  if (estado === 'par_respondeu' && par) {
+  if (estado === 'par_respondeu' && par && podeResponder) {
     const cor = ajustarParaContraste(c.destaqueTexto, c.cartao);
     return (
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: d.esp.xs }}>

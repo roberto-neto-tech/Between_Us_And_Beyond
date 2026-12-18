@@ -93,12 +93,15 @@ export function Pergunta(p: PropsPergunta) {
   const nota = (s: string) => <Text style={{ ...tipo.subtitulo, color: c.suave }}>{s}</Text>;
   const n = texto.length;
   const podeEditar = p.podeResponder && p.minha !== null && !aEditar;
-  const reveladas = p.minha !== null && p.parRespondeu;
+  // Às cegas, também aqui: a resposta do par só se mostra com a minha guardada, venha o que vier nos dados.
+  const parResposta = p.minha !== null ? p.parResposta : null;
+  const parRespondeu = p.parRespondeu || p.parResposta !== null;
+  const reveladas = p.minha !== null && parRespondeu;
   // Destaque só enquanto é um convite (o par já respondeu e eu ainda posso); senão, neutro.
   const chip = !p.par ? null : reveladas ? (
     <Chip texto={t('perguntas_reveladas')} variante="neutro" testID="chip-estado" />
   ) : (
-    <Chip texto={t('diario_as_cegas')} variante={p.podeResponder && p.parRespondeu ? 'destaque' : 'neutro'} testID="chip-estado" />
+    <Chip texto={t('diario_as_cegas')} variante={p.podeResponder && parRespondeu ? 'destaque' : 'neutro'} testID="chip-estado" />
   );
 
   return (
@@ -165,9 +168,9 @@ export function Pergunta(p: PropsPergunta) {
             <>
               <View style={{ height: 1, backgroundColor: c.linha, marginTop: esp.l }} />
               <Metade nome={p.par.nome} inicial={p.par.nome} quem="par" topo={esp.l} recuo>
-                {p.parResposta !== null ? (
-                  mao(p.parResposta)
-                ) : p.parRespondeu ? (
+                {parResposta !== null ? (
+                  mao(parResposta)
+                ) : parRespondeu ? (
                   <TextoEscondido
                     linha={tipo.mao.lineHeight}
                     convite={p.podeResponder}
