@@ -1,6 +1,7 @@
 // Avisos no aparelho (push): permissão, registo do token, toques nos avisos e atualização do diário.
 // Os avisos vêm da função `send-notifications` com `data: {kind, day}` (partner_wrote | revealed | reminder)
 // e, nos das perguntas (partner_answered | answers_revealed), também `question_id`.
+// Os das cápsulas (capsule_ready | capsule_opened) só trazem o tipo: o toque abre a lista das cápsulas.
 // Nunca trazem texto escrito por alguém: aqui só se lê `kind`, `day` e `question_id`.
 import Constants from 'expo-constants';
 import * as Device from 'expo-device';
@@ -15,15 +16,18 @@ export type DadosAviso = { tipo: string; dia?: string; perguntaId?: string };
 export type ResultadoPermissao = 'ok' | 'recusado' | 'indisponivel';
 
 const AVISOS_DE_PERGUNTAS = ['partner_answered', 'answers_revealed'];
+const AVISOS_DE_CAPSULAS = ['capsule_ready', 'capsule_opened'];
 
 /**
- * Os avisos das perguntas levam à pergunta (ou à lista, se não vier o id). Todos os outros levam
+ * Os avisos das perguntas levam à pergunta (ou à lista, se não vier o id); os das cápsulas levam
+ * sempre à lista das cápsulas, nunca a uma cápsula. Todos os outros levam
  * ao diário (é lá que se vê quem escreveu, o que foi revelado e o dia de hoje).
  */
 export function destinoDoAviso(d: DadosAviso | null | undefined): Href {
   if (d && AVISOS_DE_PERGUNTAS.includes(d.tipo)) {
     return (d.perguntaId ? `/nos/perguntas/${encodeURIComponent(d.perguntaId)}` : '/nos/perguntas') as Href;
   }
+  if (d && AVISOS_DE_CAPSULAS.includes(d.tipo)) return '/nos/capsulas' as Href;
   return '/(tabs)/diario';
 }
 

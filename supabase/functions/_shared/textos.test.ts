@@ -34,6 +34,18 @@ for (const [nome, tipo, dados, body] of casosPerguntas) {
   Deno.test(nome, () => assertEquals(textoAviso(tipo, dados), { title: P, body }));
 }
 
+const C = "Cápsulas do tempo";
+const casosCapsulas: Array<[string, TipoAviso, Record<string, unknown>, string]> = [
+  ["capsule_ready", "capsule_ready", { capsule_id: "c1" }, "Tens uma cápsula para abrir 💌"],
+  ["capsule_opened ele", "capsule_opened", { author_name: "Roberto", author_pronoun: "he" }, "O Roberto abriu a tua cápsula ❤"],
+  ["capsule_opened ela", "capsule_opened", { author_name: "Marina", author_pronoun: "she" }, "A Marina abriu a tua cápsula ❤"],
+  ["capsule_opened neutro", "capsule_opened", { author_name: "Alex", author_pronoun: "neutral" }, "Alex abriu a tua cápsula ❤"],
+  ["capsule_opened sem nome", "capsule_opened", {}, "O teu par abriu a tua cápsula ❤"],
+];
+for (const [nome, tipo, dados, body] of casosCapsulas) {
+  Deno.test(nome, () => assertEquals(textoAviso(tipo, dados), { title: C, body }));
+}
+
 Deno.test("nunca_tem_texto", () => {
   const { body, title } = textoAviso("partner_wrote", { author_name: "Marina", author_pronoun: "she", text: "segredo" });
   assertEquals(body.includes("segredo") || title.includes("segredo"), false);
@@ -80,4 +92,21 @@ Deno.test("mensagem_push_pergunta_id_estranho", () => {
   // `question_id` só segue quando é texto; os tipos antigos ficam sem a chave
   assertEquals(mensagemPush("ExponentPushToken[abc]", "answers_revealed", { question_id: 7 }).data, { kind: "answers_revealed", day: null });
   assertEquals("question_id" in (mensagemPush("ExponentPushToken[abc]", "reminder", {}).data as object), false);
+});
+
+Deno.test("mensagem_push_capsula_sem_titulo", () => {
+  // o toque abre a lista das cápsulas: nem o id, nem o título, nem a carta seguem no aviso
+  const m = mensagemPush("ExponentPushToken[abc]", "capsule_ready", { capsule_id: "c1", title: "segredo", body: "segredo" });
+  assertEquals(m, {
+    to: "ExponentPushToken[abc]",
+    title: C,
+    body: "Tens uma cápsula para abrir 💌",
+    sound: "default",
+    channelId: "default",
+    data: { kind: "capsule_ready", day: null },
+  });
+  assertEquals(JSON.stringify(m).includes("segredo"), false);
+  const aberta = mensagemPush("ExponentPushToken[abc]", "capsule_opened", { author_name: "Marina", author_pronoun: "she", title: "segredo" });
+  assertEquals(aberta.data, { kind: "capsule_opened", day: null });
+  assertEquals(JSON.stringify(aberta).includes("segredo"), false);
 });

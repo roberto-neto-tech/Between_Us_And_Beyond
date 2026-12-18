@@ -93,6 +93,10 @@ describe('destinoDoAviso', () => {
   it.each(['partner_answered', 'answers_revealed'])('destino_pergunta_sem_id: %s → a lista', (tipo) => {
     expect(destinoDoAviso({ tipo })).toBe('/nos/perguntas');
   });
+  it.each(['capsule_ready', 'capsule_opened'])('destino_capsulas: %s → a lista das cápsulas', (tipo) => {
+    expect(destinoDoAviso({ tipo })).toBe('/nos/capsulas');
+    expect(destinoDoAviso({ tipo, perguntaId: 'q1', dia: '2026-12-07' })).toBe('/nos/capsulas');
+  });
 });
 
 describe('dadosDoAviso', () => {
