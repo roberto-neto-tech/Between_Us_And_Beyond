@@ -160,7 +160,8 @@ begin
 end $$;
 
 -- Só quem escreveu, no seu espaço ativo, enquanto ninguém a abriu (mesmo que já esteja pronta para
--- quem recebe, e mesmo com o espaço fechado: o que é meu posso apagar). Depois de aberta, fica.
+-- quem recebe). Depois de aberta, fica. O servidor deixa apagar mesmo com o espaço fechado (o que é
+-- meu posso apagar), mas a app esconde lá o botão Apagar: na app, o espaço fechado é só de leitura.
 create function delete_capsule(p_id uuid) returns void
 language plpgsql security definer set search_path = public as $$
 declare

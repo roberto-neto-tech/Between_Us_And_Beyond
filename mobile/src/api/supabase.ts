@@ -95,12 +95,18 @@ async function userId(): Promise<string> {
   return data.session.user.id;
 }
 
-async function espacoAtivoId(): Promise<string> {
+/** O espaço ativo de quem tem sessão, ou `null` se ainda não está em nenhum. */
+async function espacoAtivoOuNenhum(): Promise<string | null> {
   const uid = await userId();
   const r = await supabase.from('members').select('space_id').eq('user_id', uid).eq('status', 'active').maybeSingle();
   const d = ok(r);
-  if (!d) throw new ErroApp('sem_espaco');
-  return d.space_id as string;
+  return d ? (d.space_id as string) : null;
+}
+
+async function espacoAtivoId(): Promise<string> {
+  const id = await espacoAtivoOuNenhum();
+  if (!id) throw new ErroApp('sem_espaco');
+  return id;
 }
 
 async function chamarFuncao(nome: string, corpo?: Record<string, unknown>): Promise<void> {
@@ -399,8 +405,14 @@ export const apiSupabase: Api = {
 
   // --- perguntas às cegas ---
   async perguntas() {
-    // A RLS já deixa passar só o catálogo ativo e publicado e as perguntas nossas.
-    const r = await supabase.from('questions').select('*').order('deck').order('position').order('created_at');
+    // A RLS deixa passar o catálogo ativo e publicado e as perguntas de todos os meus espaços, também
+    // os arquivados: aqui ficam só o catálogo (sem espaço) e as do espaço ativo.
+    const espacoId = await espacoAtivoOuNenhum();
+    const visiveis = supabase.from('questions').select('*');
+    const r = await (espacoId ? visiveis.or(`space_id.is.null,space_id.eq.${espacoId}`) : visiveis.is('space_id', null))
+      .order('deck')
+      .order('position')
+      .order('created_at');
     return ((ok(r) ?? []) as LinhaPergunta[]).map(perguntaDe);
   },
   async respostasPerguntas(espacoId) {

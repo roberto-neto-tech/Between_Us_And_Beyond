@@ -6,6 +6,7 @@ const mockApagar = jest.fn();
 const mockApagarLinhas = jest.fn();
 const mockLer = jest.fn();
 const mockOrdem = jest.fn();
+const mockFiltro = jest.fn();
 const mockInserir = jest.fn();
 const mockAtualizar = jest.fn();
 const mockInvocar = jest.fn();
@@ -23,6 +24,8 @@ jest.mock('../lib/supabase', () => ({
         const fim = () => mockLer(tabela, colunas);
         Object.assign(pedido, {
           eq: () => pedido,
+          or: (filtro: string) => (mockFiltro(tabela, 'or', filtro), pedido),
+          is: (coluna: string, valor: unknown) => (mockFiltro(tabela, 'is', coluna, valor), pedido),
           order: (coluna: string, opc?: unknown) => (mockOrdem(tabela, coluna, opc), pedido),
           maybeSingle: fim,
           then: (res: (v: unknown) => unknown, rej: (e: unknown) => unknown) => Promise.resolve(fim()).then(res, rej),
@@ -190,6 +193,17 @@ describe('perguntas às cegas', () => {
     expect(mockRpc).toHaveBeenLastCalledWith('question_answers_list', { p_space: 'e-antigo' });
     mockRpc.mockResolvedValue({ data: null, error: null });
     expect(await api.respostasPerguntas()).toEqual([]);
+  });
+
+  it('perguntas: só o catálogo e as do espaço ativo (as de um espaço arquivado ficam de fora)', async () => {
+    await abrirApp().perguntas();
+    expect(mockFiltro.mock.calls).toEqual([['questions', 'or', 'space_id.is.null,space_id.eq.e1']]);
+  });
+
+  it('perguntas: sem espaço ativo, só o catálogo', async () => {
+    mockLer.mockImplementation(async (tabela: string) => ({ data: tabela === 'members' ? null : [], error: null }));
+    expect(await abrirApp().perguntas()).toEqual([]);
+    expect(mockFiltro.mock.calls).toEqual([['questions', 'is', 'space_id', null]]);
   });
 
   it('apagarPergunta sem linhas dá pergunta_com_respostas', async () => {
