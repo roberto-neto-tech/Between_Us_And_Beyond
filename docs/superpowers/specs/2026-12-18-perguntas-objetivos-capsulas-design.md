@@ -72,12 +72,15 @@ especial:
 - (b) Um separador novo "Juntos". Mais visível, mas 4 separadores para 3 coisas pequenas.
 
 **Perguntas: onde ficam os textos dos baralhos**
-- (a) **Na app** (escolhida, decisão de construção): os baralhos são uma lista fixa em
-  `mobile/src/textos/`, cada pergunta com uma chave estável (`rom-01`). O servidor só guarda
-  respostas por chave. Simples, funciona sem rede para mostrar a lista, e as traduções vêm depois
-  com o resto. Custo: mudar o texto de uma pergunta exige uma versão nova da app.
-- (b) Baralhos numa tabela do servidor. Permite mudar textos sem build, mas obriga a seeds,
-  traduções no servidor e mais uma consulta. Não compensa agora.
+- (a) Na app, numa lista fixa em `mobile/src/textos/`. Simples, mas cada pergunta nova obriga a
+  uma versão nova da app.
+- (b) **No servidor, com data de publicação** (escolhida pelo Roberto a 18/12): permite uma
+  "pergunta de hoje" e perguntas novas publicadas para todos sem build.
+- (c) Ir buscar a um site ou webservice de forma automática. Posta de parte: direitos de autor dos
+  conjuntos que existem, quase só em inglês, sem controlo do que entra, e dependência de um
+  serviço de fora. O questionário de Proust (domínio público) entra, traduzido, como baralho.
+- **Administração:** por agora o Roberto publica perguntas no painel do Supabase (Table Editor),
+  ou pede ao Claude lotes de perguntas. Um ecrã de administração dentro da app fica para depois.
 
 **Respostas e cápsulas escondidas**
 - (a) **Funções `security definer` sem políticas na tabela** (escolhida): a mesma técnica do
@@ -97,35 +100,60 @@ especial:
   `capsulas/`), ecrãs em `mobile/src/ecras/`, como os existentes.
 
 ### 5.2 Perguntas às cegas
-- **Baralhos** (na app, PT-PT, escritos para a app, de bom gosto, sem conteúdo sexual):
-  Divertidas · Românticas · Profundas · Futuro · Viagens — **15 perguntas cada** — e **As nossas**
-  (perguntas criadas por qualquer um dos dois, até 200 caracteres).
-- **Lista de baralhos:** cada um mostra "respondidas pelos dois / total" e um ponto quando o par
-  respondeu a alguma que tu ainda não.
-- **Baralho:** lista das perguntas com o estado de cada uma:
+- **Catálogo no servidor**, igual para todos os casais. Textos em PT-PT, escritos para a app, de bom
+  gosto e sem conteúdo sexual. A Marina pode revê-los depois.
+  - **Baralhos:** Divertidas · Românticas · Profundas · Futuro · Viagens, com 15 perguntas cada;
+    **Proust**, com o questionário de Proust traduzido; **As nossas**, com perguntas criadas por
+    qualquer um dos dois, até 200 caracteres, que só o casal vê.
+  - **Pergunta de hoje:** um baralho especial com uma pergunta por dia (`publish_on`). Arranca com
+    cerca de 60 já agendadas a partir de 21/12/2026. Aparece no topo de Perguntas e com um destaque
+    em Nós ("Pergunta de hoje"). **Sem aviso no telemóvel todos os dias.** As de dias passados ficam
+    num baralho "Perguntas de outros dias".
+  - Uma pergunta com `publish_on` no futuro não aparece antes do dia, contado na data local do
+    telemóvel. O servidor pode devolver até ao dia seguinte, porque o texto da pergunta não é
+    segredo.
+  - **Publicar uma pergunta nova:** no painel do Supabase, inserir uma linha em `questions`
+    (baralho, texto, posição, data de publicação opcional). Aparece a todos na data indicada, ou
+    logo se não tiver data. Para tirar uma pergunta põe-se `active = false`, sem apagar. As
+    respostas que já tenham ficam na lista "Respondidas". O passo a passo fica em
+    `docs/perguntas-admin.md`.
+- **Lista de baralhos:** cada baralho mostra "respondidas pelos dois / total" e um ponto quando o
+  par respondeu a alguma que tu ainda não.
+- **Baralho:** lista das perguntas, cada uma com o seu estado:
   - *Por responder*;
   - *Respondeste · à espera de {par}*;
-  - *{Par} respondeu · responde para ver* (destaque);
+  - *{Par} respondeu · responde para ver* (em destaque);
   - *Reveladas* (mostra o início das duas respostas).
-- **Pergunta:** a pergunta em destaque; a minha resposta (até 1000 caracteres, letra manuscrita
-  como o diário); a resposta do par aparece **desfocada com um texto de enfeite** (o mesmo
-  componente de desfoque do diário — nunca o texto verdadeiro) até eu guardar a minha. Depois de
-  guardar, as duas aparecem.
+- **Pergunta:**
+  - a pergunta em destaque e a minha resposta (até 1000 caracteres, em letra manuscrita como o
+    diário);
+  - a resposta do par aparece **desfocada, com um texto de enfeite** (o mesmo componente de
+    desfoque do diário, nunca o texto verdadeiro) até eu guardar a minha. Depois de guardar,
+    aparecem as duas.
 - Posso **editar** a minha resposta depois; não há apagar (fica para a separação, como no diário).
-- **Avisos** (sem nunca levar a resposta): ao primeiro guardar de uma resposta, se o par ainda não
-  respondeu → "{Par} respondeu a uma pergunta · responde para ver"; se o par já tinha respondido →
-  "As vossas respostas estão reveladas". Editar não avisa.
-- **Perguntas nossas:** criar (qualquer um), apagar só quem criou e só enquanto ninguém lhe
+- **Avisos**, que nunca levam a resposta nem a pergunta:
+  - ao primeiro guardar de uma resposta, se o par ainda não respondeu → "{Par} respondeu a uma
+    pergunta · responde para ver";
+  - se o par já tinha respondido → "As vossas respostas estão reveladas";
+  - editar não avisa.
+- **Perguntas nossas:** qualquer um cria; apaga só quem a criou e só enquanto ninguém lhe
   respondeu.
 - **Servidor:**
-  - `question_answers (space_id, question_key, author_id, body, created_at, updated_at)`, único
-    por (espaço, chave, autor), sem políticas; `question_key` é a chave de um baralho fixo
-    (formato `^[a-z]{3}-[0-9]{2}$`) ou o id de uma pergunta nossa.
-  - `custom_questions (id, space_id, author_id, body, created_at)` com RLS: os membros do espaço
-    leem e criam; apagar só o autor e sem respostas.
-  - Funções: `answer_question(p_key, p_text)` (valida a chave, grava, cria o aviso) e
-    `question_answers_list(p_space default null)` → por chave: `my_answer`, `partner_answered`,
-    `partner_answer` (só se eu já respondi), datas.
+  - `questions`: `id uuid`, `deck` (`fun`, `romantic`, `deep`, `future`, `travel`, `proust`,
+    `daily`, `custom`), `body` (até 300), `position`, `publish_on date` (opcional), `active`,
+    `space_id` e `author_id` (só nas `custom`), `created_at`.
+    - RLS: lê as globais ativas e as `custom` do meu espaço;
+    - criar e apagar só `custom` do meu espaço, pelas regras acima;
+    - as globais só se mudam no painel.
+  - Migração com as perguntas de arranque (ids fixos).
+  - `question_answers`: `space_id`, `question_id` (referencia `questions`, `on delete restrict`),
+    `author_id`, `body`, `created_at`, `updated_at`. Uma por (espaço, pergunta, autor). Sem
+    políticas.
+  - Funções:
+    - `answer_question(p_question, p_text)` valida que a pergunta é visível para mim, grava e cria
+      o aviso;
+    - `question_answers_list(p_space default null)` devolve, por pergunta, `my_answer`,
+      `partner_answered` e `partner_answer` (este só se eu já respondi), com as datas.
 
 ### 5.3 Objetivos e contagens
 - **Objetivos:** título (até 120), categoria (Viagem · Marcos · Encontros · Casa · Outros), nota
@@ -205,13 +233,13 @@ especial:
   apaga um aviso `capsule_ready` que ainda não tenha saído.
 - **Espaço:** quem chama as funções está sempre num só espaço ativo (`my_space()`), como no
   diário. O parâmetro `p_space` existe só para ler o espaço anterior arquivado, em modo de leitura.
-- **Textos das perguntas:** escreve-os quem constrói. A Marina revê-os depois de os ver na app, e
-  as correções entram num build seguinte.
+- **Textos das perguntas:** escreve-os quem constrói. A Marina revê-os depois de os ver na app.
+  As correções fazem-se no servidor, sem build.
 
 ## 6. Deixado a quem constrói (com a regra de decidir e registar)
 
 - Nomes exatos de rotas, componentes e chaves de `t()`; estrutura dos ecrãs dentro do estilo atual.
-- Os 75 textos das perguntas (PT-PT, curtos, calorosos; a Marina pode rever depois).
+- Os textos das perguntas de arranque: 75 dos baralhos, Proust e cerca de 60 de "pergunta de hoje" (PT-PT, curtos, calorosos; a Marina pode rever depois).
 - Animação do envelope (simples; respeitar "reduzir movimento").
 - Índices, limites exatos de listagem e a hora do aviso `capsule_ready` (sugestão: 9h locais,
   na mesma tarefa dos lembretes).
